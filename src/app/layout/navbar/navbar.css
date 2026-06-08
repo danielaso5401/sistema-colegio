@@ -1,0 +1,178 @@
+/* =========================
+   LAYOUT GENERAL
+========================= */
+.container {
+  height: 100vh;
+  overflow: hidden;
+  /* 🔥 evita desbordes */
+}
+
+mat-sidenav-content {
+  height: 100%;
+  overflow: auto;
+  /* 🔥 scroll interno */
+}
+
+/* =========================
+   SIDENAV
+========================= */
+.sidenav {
+  width: 240px;
+  background: #111827;
+  color: #e5e7eb;
+  padding: 15px 10px;
+  border-right: 1px solid #1f2933;
+  display: flex;
+  flex-direction: column;
+}
+
+/* quitar bordes raros de Angular */
+.mat-drawer {
+  border-top-right-radius: 0 !important;
+}
+
+/* =========================
+   MENU ITEMS
+========================= */
+.sidenav button {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+
+  padding: 10px;
+  margin-bottom: 8px;
+  border-radius: 10px;
+
+  justify-content: flex-start;
+  color: #9ca3af;
+
+  transition: all 0.25s ease;
+}
+
+/* iconos */
+.sidenav mat-icon {
+  font-size: 20px;
+}
+
+/* hover */
+.sidenav button:hover {
+  background: #1f2937;
+  color: #ffffff;
+}
+
+/* activo */
+.sidenav button.active {
+  background: linear-gradient(135deg, #7c3aed, #06b6d4);
+  color: #ffffff;
+  font-weight: 500;
+}
+
+/* icono activo */
+.sidenav button.active mat-icon {
+  color: #ffffff;
+}
+
+/* botón especial (primero) */
+.sidenav button:first-child:hover {
+  opacity: 0.9;
+}
+
+/* =========================
+   TOOLBAR
+========================= */
+mat-toolbar {
+  background: linear-gradient(135deg, #7c3aed, #2563eb) !important;
+  color: #ffffff;
+
+  display: flex;
+  align-items: center;
+  gap: 8px;
+
+  position: sticky;
+  top: 0;
+  z-index: 1000;
+}
+
+.menu-icon {
+  color: white;
+  border-radius: 8px;
+
+  transition: 
+    transform 0.2s ease,
+    background 0.2s ease,
+    box-shadow 0.2s ease,
+    opacity 0.2s ease;
+
+  opacity: 0.85;
+}
+.spacer {
+  flex: 1 1 auto;
+}
+.button_logout {
+  background: rgba(124, 58, 237, 0.15);
+  color: #e5e7eb;
+
+  border-radius: 12px;
+  border: 1px solid rgba(124, 58, 237, 0.3);
+
+  transition: 0.3s ease;
+}
+
+.button_logout:hover {
+  background: linear-gradient(135deg, #ef4444, #ff0a0a);
+  transform: translateY(-2px);
+  box-shadow: 0 6px 15px rgba(239, 68, 68, 0.2);
+}
+/* HOVER */
+.menu-icon:hover {
+  opacity: 1;
+  transform: scale(1.1);
+
+  background: rgba(255, 255, 255, 0.15);
+  box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+}
+
+/* título */
+.title {
+  margin-left: 10px;
+  font-size: 18px;
+  font-weight: 500;
+}
+
+.logo-container {
+  margin-top: auto;
+  /* 🔥 empuja hacia abajo */
+  display: flex;
+  justify-content: center;
+  /* centrado horizontal */
+  padding: 1px 0;
+}
+
+/* LOGO */
+.logo {
+  height: 140px;
+  width: auto;
+  object-fit: contain;
+}
+
+.logo {
+  opacity: 0.8;
+  transition: 0.3s;
+}
+
+.logo:hover {
+  opacity: 1;
+  transform: scale(1.05);
+}
+
+/* =========================
+   CONTENIDO
+========================= */
+.content {
+  padding: 20px;
+  background: #f3f4f6;
+
+  width: 100%;
+  box-sizing: border-box; /* 🔥 clave */
+}

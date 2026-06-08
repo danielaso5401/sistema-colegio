@@ -1,0 +1,22 @@
+<div class="login-wrapper">
+
+  <div class="login-card">
+
+    <!-- ESCUDO -->
+    <img src="assets/images/logo_colegio.png" class="logo">
+
+    <h2>Iniciar sesión</h2>
+
+    <input [(ngModel)]="username" placeholder="Usuario">
+    <input [(ngModel)]="password" type="password" placeholder="Contraseña">
+
+    <!-- 🔥 LINK OLVIDÉ -->
+    <div class="forgot-container">
+      <span (click)="irRecuperar()">¿Olvidaste tu contraseña?</span>
+    </div>
+
+    <button (click)="login()">Ingresar</button>
+
+  </div>
+
+</div>

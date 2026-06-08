@@ -1,0 +1,39 @@
+<mat-sidenav-container class="container">
+
+  <!-- MENU -->
+  <mat-sidenav #menu mode="side" [opened]="isOpen" class="sidenav">
+    <div class="logo-container">
+      <img src="assets/images/logo_colegio.png" alt="Escudo" class="logo">
+    </div>
+    <button mat-button *ngFor="let item of menuItems" (click)="selectItem(item.id)"
+      [ngClass]="{ 'active': selected === item.id }">
+      <mat-icon>{{ item.icon }}</mat-icon>
+      <span>{{ item.label }}</span>
+    </button>
+  </mat-sidenav>
+
+  <!-- CONTENIDO -->
+  <mat-sidenav-content>
+
+    <mat-toolbar color="primary">
+      <button mat-icon-button (click)="toggleMenu()">
+        <mat-icon class="menu-icon">menu</mat-icon>
+      </button>
+
+      <span class="title">Sistema Escolar</span>
+
+      <span class="spacer"></span>
+
+      <button class="button_logout" mat-icon-button matTooltip="Cerrar sesión" (click)="logout()">
+        <mat-icon>logout</mat-icon>
+      </button>
+
+    </mat-toolbar>
+
+    <div class="content">
+      <app-dashboard></app-dashboard>
+    </div>
+
+  </mat-sidenav-content>
+
+</mat-sidenav-container>
