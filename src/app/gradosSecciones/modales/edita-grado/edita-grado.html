@@ -1,0 +1,38 @@
+<div class="modal-overlay" (click)="closeModal()">
+  <div class="modal-container" (click)="$event.stopPropagation()">
+    <div class="modal-header">
+      <h2>Modificar Grado</h2>
+      <button class="btn-close" (click)="closeModal()">
+        <span class="material-icons">close</span>
+      </button>
+    </div>
+
+    <form (ngSubmit)="onSubmit()">
+      <div class="modal-body">
+        <div class="form-group">
+          <label for="editNombreGrado">Nombre del Grado</label>
+          <input 
+            type="text" 
+            id="editNombreGrado" 
+            name="nombre" 
+            [(ngModel)]="grado.nombre" 
+            required>
+        </div>
+
+        <div class="form-group">
+          <label for="editNivelGrado">Nivel</label>
+          <select id="editNivelGrado" name="nivel" [(ngModel)]="grado.nivel" required>
+            <option value="Inicial">Inicial</option>
+            <option value="Primaria">Primaria</option>
+            <option value="Secundaria">Secundaria</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button type="button" class="btn-secondary" (click)="closeModal()">Cancelar</button>
+        <button type="submit" class="btn-primary-modal">Actualizar Cambios</button>
+      </div>
+    </form>
+  </div>
+</div><p>edita-grado works!</p>

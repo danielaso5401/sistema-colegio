@@ -1,1 +1,134 @@
-<p>lista-estudiantes works!</p>
+<div class="gestion-container">
+  
+  <div class="header-row">
+    <div class="title-section">
+      <h1>Gestión de Estudiantes</h1>
+      <p>Administra el registro de estudiantes</p>
+    </div>
+    <button class="btn-primary" (click)="agregarEstudiante()">
+      <mat-icon>add</mat-icon> Nuevo Estudiante
+    </button>
+  </div>
+
+  <div class="kpi-grid">
+    <div class="kpi-card">
+      <div class="kpi-content">
+        <span class="kpi-label">Total Estudiantes</span>
+        <h2 class="kpi-number">{{ totalEstudiantes }}</h2>
+      </div>
+      <mat-icon class="kpi-icon blue-icon">person_add_alt</mat-icon>
+    </div>
+
+    <div class="kpi-card">
+      <div class="kpi-content">
+        <span class="kpi-label">Activos</span>
+        <h2 class="kpi-number green-text">{{ estudiantesActivos }}</h2>
+      </div>
+      <div class="status-dot green-dot"></div>
+    </div>
+
+    <div class="kpi-card">
+      <div class="kpi-content">
+        <span class="kpi-label">Inactivos</span>
+        <h2 class="kpi-number red-text">{{ estudiantesInactivos }}</h2>
+      </div>
+      <div class="status-dot red-dot"></div>
+    </div>
+  </div>
+
+  <div class="filter-bar">
+    <div class="search-input-wrapper">
+      <mat-icon class="search-icon">search</mat-icon>
+      <input 
+        type="text" 
+        [(ngModel)]="searchQuery" 
+        placeholder="Buscar por nombre o código...">
+    </div>
+
+    <select [(ngModel)]="selectedGrado" class="filter-select">
+      <option value="Todos">Todos los grados</option>
+      <option *ngFor="let grado of grados" [value]="grado">{{ grado }}</option>
+    </select>
+
+    <select [(ngModel)]="selectedEstado" class="filter-select">
+      <option value="Todos">Todos los estados</option>
+      <option *ngFor="let estado of estados" [value]="estado">{{ estado }}</option>
+    </select>
+  </div>
+
+  <div class="table-responsive">
+    <table class="students-table">
+      <thead>
+        <tr>
+          <th>CÓDIGO</th>
+          <th class="text-center">QR</th> <th>NOMBRE</th>
+          <th>GRADO</th>
+          <th>SECCIÓN</th>
+          <th>ESTADO</th>
+          <th>CONTACTO</th>
+          <th class="text-center">ACCIONES</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let student of estudiantesFiltrados">
+          <td class="font-medium">{{ student.codigo }}</td>
+          
+          <td class="text-center">
+            <div class="qr-container-table">
+              <a [href]="'https://quickchart.io/qr?text=' + student.codigo + '&size=300&margin=1'" 
+                 target="_blank" 
+                 title="Click para expandir e imprimir QR">
+                <img [src]="'https://quickchart.io/qr?text=' + student.codigo + '&size=60&margin=0'" 
+                     class="qr-mini-img" 
+                     alt="QR {{ student.codigo }}">
+              </a>
+            </div>
+          </td>
+
+          <td>
+            <div class="student-profile-row">
+              <div class="table-avatar-wrapper">
+                <img *ngIf="student.foto; else letraPlaceholder" [src]="student.foto" class="table-avatar-img">
+                <ng-template #letraPlaceholder>
+                  <div class="table-avatar-fallback">{{ student.nombre.charAt(0) }}</div>
+                </ng-template>
+              </div>
+              <div class="student-profile-meta">
+                <span class="name-text">{{ student.nombre }}</span>
+                <span class="email-text">{{ student.email }}</span>
+              </div>
+            </div>
+          </td>
+
+          <td>{{ student.grado }}</td>
+          <td>{{ student.seccion }}</td>
+          <td>
+            <span class="badge" [ngClass]="student.estado === 'Activo' ? 'badge-active' : 'badge-inactive'">
+              {{ student.estado }}
+            </span>
+          </td>
+          <td class="text-muted">{{ student.contacto || '---' }}</td>
+          <td>
+            <div class="action-buttons">
+              <button class="btn-action btn-view" (click)="verEstudiante(student)" title="Ver Ficha">
+                <mat-icon>remove_red_eye</mat-icon>
+              </button>
+              <button class="btn-action btn-edit" (click)="editarEstudiante(student)" title="Editar Datos">
+                <mat-icon>edit_square</mat-icon>
+              </button>
+              <button class="btn-action btn-delete" (click)="eliminarEstudiante(student)" title="Eliminar Registro">
+                <mat-icon>delete</mat-icon>
+              </button>
+            </div>
+          </td>
+        </tr>
+
+        <tr *ngIf="estudiantesFiltrados.length === 0">
+          <td colspan="8" class="no-results"> No se encontraron estudiantes con los filtros seleccionados.
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+</div>

@@ -1,0 +1,96 @@
+<div class="modal-profile-container">
+  <div class="profile-header-actions">
+    <button class="btn-close-minimal" (click)="cerrar()" title="Cerrar ventana">
+      <mat-icon>close</mat-icon>
+    </button>
+  </div>
+
+  <div class="profile-body">
+    
+    <div class="profile-identity-split">
+      
+      <div class="identity-left">
+        <div class="avatar-container-img" *ngIf="data.foto; else inicialPlaceholder">
+          <img [src]="data.foto" class="profile-real-img" alt="Foto de {{ data.nombre }}">
+        </div>
+        <ng-template #inicialPlaceholder>
+          <div class="avatar-circle">
+            {{ data.nombre.charAt(0) }}
+          </div>
+        </ng-template>
+        
+        <h2 class="profile-name">{{ data.nombre }}</h2>
+        <span class="badge-status" [ngClass]="data.estado === 'Activo' ? 'status-active' : 'status-inactive'">
+          <span class="pulse-dot"></span>
+          {{ data.estado }}
+        </span>
+      </div>
+
+      <div class="identity-right">
+        <div class="profile-qr-box">
+          <a [href]="'https://quickchart.io/qr?text=' + data.codigo + '&size=500&margin=2'" 
+             target="_blank" 
+             title="Click para expandir QR">
+            <img [src]="'https://quickchart.io/qr?text=' + data.codigo + '&size=90&margin=1'" 
+                 class="profile-qr-img" 
+                 alt="QR">
+          </a>
+          <span class="qr-hint-text">QR Acceso</span>
+        </div>
+      </div>
+
+    </div>
+
+    <hr class="divider">
+
+    <div class="details-grid">
+      
+      <div class="detail-card">
+        <div class="detail-icon-box blue-box">
+          <mat-icon>fingerprint</mat-icon>
+        </div>
+        <div class="detail-info">
+          <label>Código Estudiante</label>
+          <span class="value-code">{{ data.codigo }}</span>
+        </div>
+      </div>
+
+      <div class="detail-card">
+        <div class="detail-icon-box purple-box">
+          <mat-icon>school</mat-icon>
+        </div>
+        <div class="detail-info">
+          <label>Aula / Asignación</label>
+          <span class="value-text">{{ data.grado }} "{{ data.seccion }}"</span>
+        </div>
+      </div>
+
+      <div class="detail-card full-row">
+        <div class="detail-icon-box gray-box">
+          <mat-icon>mail</mat-icon>
+        </div>
+        <div class="detail-info">
+          <label>Correo Electrónico</label>
+          <span class="value-text email-link">{{ data.email }}</span>
+        </div>
+      </div>
+
+      <div class="detail-card full-row">
+        <div class="detail-icon-box green-box">
+          <mat-icon>call</mat-icon>
+        </div>
+        <div class="detail-info">
+          <label>Teléfono de Contacto</label>
+          <span class="value-text">{{ data.contacto || 'No registrado' }}</span>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <div class="profile-footer">
+    <button class="btn-action-close" (click)="cerrar()">
+      Entendido
+    </button>
+  </div>
+</div>

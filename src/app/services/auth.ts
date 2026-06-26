@@ -7,7 +7,7 @@ export class AuthService {
 
   login(username: string, password: string): boolean {
     // 🔥 simulación (luego lo conectas a backend)
-    if (username === '' && password === '') {
+    if (username === 'admin' && password === 'admin') {
       localStorage.setItem('token', 'true');
       return true;
     }

@@ -1,1 +1,146 @@
-<p>crear-estudiante works!</p>
+<div class="modal-create-container">
+  
+  <div class="form-header-minimal">
+    <div class="title-section">
+      <h1>Registrar Nuevo Estudiante</h1>
+      <p>Completa la información académica para dar de alta al alumno</p>
+    </div>
+    <button type="button" class="btn-close-x" (click)="cancelar()" title="Cerrar ventana">
+      <mat-icon>close</mat-icon>
+    </button>
+  </div>
+
+  <form (ngSubmit)="guardarEstudiante()" #estudianteForm="ngForm" class="student-form-modern">
+    
+    <div class="form-layout-split">
+      
+      <div class="photo-upload-section">
+        <label class="section-photo-label">Fotografía del Alumno</label>
+        
+        <div class="avatar-preview-wrapper">
+  
+          <div *ngIf="cargandoFoto" class="avatar-loader-container">
+            <div class="spinner-circle"></div>
+            <span>Procesando...</span>
+          </div>
+
+          <ng-container *ngIf="!cargandoFoto">
+            <img *ngIf="nuevoEstudiante.foto; else placeholderAvatar" 
+                [src]="nuevoEstudiante.foto" 
+                class="avatar-preview-img" 
+                alt="Previsualización">
+                
+            <ng-template #placeholderAvatar>
+              <div class="avatar-preview-placeholder">
+                <mat-icon>add_a_photo</mat-icon>
+              </div>
+            </ng-template>
+          </ng-container>
+
+        </div>
+
+        <button type="button" class="btn-upload-trigger" (click)="fileInput.click()">
+          <mat-icon>upload</mat-icon> Seleccionar Imagen
+        </button>
+        <input 
+          #fileInput 
+          type="file" 
+          accept="image/*" 
+          (change)="onFotoSeleccionada($event)" 
+          style="display: none;">
+        
+        <p class="upload-instructions">Formatos permitidos: JPG, PNG. Máximo 2MB.</p>
+      </div>
+
+      <div class="form-fields-section">
+        <div class="form-grid-modern">
+          
+          <div class="form-group-modern">
+            <label for="codigo">Código Identificador</label>
+            <div class="input-with-icon-wrapper">
+              <mat-icon class="input-icon">fingerprint</mat-icon>
+              <input 
+                type="text" 
+                id="codigo" 
+                name="codigo" 
+                [(ngModel)]="nuevoEstudiante.codigo" 
+                readonly 
+                class="input-readonly-modern">
+            </div>
+          </div>
+
+          <div class="form-group-modern">
+            <label for="estado">Estado Inicial</label>
+            <select id="estado" name="estado" [(ngModel)]="nuevoEstudiante.estado" class="form-select-modern">
+              <option *ngFor="let estado of estados" [value]="estado">{{ estado }}</option>
+            </select>
+          </div>
+
+          <div class="form-group-modern full-width">
+            <label for="nombre">Nombre Completo *</label>
+            <input 
+              type="text" 
+              id="nombre" 
+              name="nombre" 
+              [(ngModel)]="nuevoEstudiante.nombre" 
+              required 
+              placeholder="Ej. María García López"
+              class="form-input-modern">
+          </div>
+
+          <div class="form-group-modern full-width">
+            <label for="email">Correo Electrónico Académico *</label>
+            <input 
+              type="email" 
+              id="email" 
+              name="email" 
+              [(ngModel)]="nuevoEstudiante.email" 
+              required 
+              placeholder="nombre@colegio.edu.pe"
+              class="form-input-modern">
+          </div>
+
+          <div class="form-group-modern">
+            <label for="contacto">Teléfono de Contacto</label>
+            <input 
+              type="text" 
+              id="contacto" 
+              name="contacto" 
+              [(ngModel)]="nuevoEstudiante.contacto" 
+              placeholder="Ej. 987654321"
+              class="form-input-modern">
+          </div>
+
+          <div class="form-group-modern">
+            <label for="grado">Grado *</label>
+            <select id="grado" name="grado" [(ngModel)]="nuevoEstudiante.grado" required class="form-select-modern">
+              <option value="" disabled selected>Selecciona</option>
+              <option *ngFor="let grado of grados" [value]="grado">{{ grado }}</option>
+            </select>
+          </div>
+
+          <div class="form-group-modern">
+            <label for="seccion">Sección *</label>
+            <select id="seccion" name="seccion" [(ngModel)]="nuevoEstudiante.seccion" required class="form-select-modern">
+              <option value="" disabled selected>Selecciona</option>
+              <option *ngFor="let seccion of secciones" [value]="seccion">{{ seccion }}</option>
+            </select>
+          </div>
+
+        </div>
+      </div>
+
+    </div>
+
+    <div class="form-actions-modern">
+      <button type="button" class="btn-cancel-modern" (click)="cancelar()">
+        Cancelar
+      </button>
+      <button type="submit" class="btn-submit-modern" [disabled]="!estudianteForm.form.valid">
+        <mat-icon>check_circle</mat-icon> Registrar Estudiante
+      </button>
+    </div>
+
+  </form>
+
+</div>

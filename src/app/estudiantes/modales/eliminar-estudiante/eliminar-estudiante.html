@@ -1,0 +1,15 @@
+<div class="modal-container alert-modal">
+  <div class="modal-body text-center">
+    <div class="icon-alert-wrapper">
+      <mat-icon>delete_forever</mat-icon>
+    </div>
+    <h2>¿Eliminar Registro Académico?</h2>
+    <p class="alert-description">
+      Estás a punto de eliminar permanentemente al estudiante <strong>{{ data.nombre }}</strong> con código <code>{{ data.codigo }}</code>. Esta acción no se puede deshacer.
+    </p>
+  </div>
+  <div class="modal-footer flex-center">
+    <button class="btn-secondary" (click)="cancelar()">No, Cancelar</button>
+    <button class="btn-danger" (click)="confirmar()">Sí, Eliminar de todas formas</button>
+  </div>
+</div>

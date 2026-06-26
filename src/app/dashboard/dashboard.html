@@ -1,8 +1,68 @@
-<div class="dashboard">
+<div class="dashboard-header">
+  <h1>Dashboard Académico</h1>
+  <p>Vista general del sistema educativo</p>
+</div>
 
+<div class="metrics-container">
+  <div class="metric-card" *ngFor="let metric of metrics">
+    <div class="metric-body">
+      <div class="metric-text">
+        <span class="metric-title">{{ metric.title }}</span>
+        <h2 class="metric-value">{{ metric.value }}</h2>
+      </div>
+      <div class="metric-icon" [style.backgroundColor]="metric.iconBg">
+        <mat-icon>{{ metric.icon }}</mat-icon>
+      </div>
+    </div>
+    <div class="metric-footer" [ngClass]="metric.isPositive ? 'trend-up' : 'trend-down'">
+      <span class="trend-arrow">{{ metric.isPositive ? '▲' : '▼' }}</span>
+      <span class="trend-percentage">{{ metric.percentage }}</span>
+    </div>
+  </div>
+</div>
+
+<div class="dashboard">
   <div class="card" *ngFor="let chart of charts">
     <h3>{{ chart.title }}</h3>
     <canvas [id]="chart.id"></canvas>
+  </div>
+</div>
+
+<div class="dashboard-bottom-grid">
+  
+  <div class="panel-card">
+    <div class="panel-header">
+      <mat-icon class="icon-ranking">emoji_events</mat-icon>
+      <h2>Ranking Académico</h2>
+    </div>
+    <div class="panel-body">
+      <div class="ranking-item" *ngFor="let student of ranking">
+        <div class="ranking-left">
+          <div class="position-badge">{{ student.position }}</div>
+          <div class="student-info">
+            <span class="student-name">{{ student.name }}</span>
+            <span class="student-grade">{{ student.grade }}</span>
+          </div>
+        </div>
+        <div class="student-score">{{ student.score | number:'1.1-1' }}</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="panel-card">
+    <div class="panel-header">
+      <mat-icon class="icon-alerts">error_outline</mat-icon>
+      <h2>Alertas Recientes</h2>
+    </div>
+    <div class="panel-body alerts-body">
+      <div class="alert-item" *ngFor="let alert of alerts">
+        <div class="alert-indicator" [ngClass]="alert.type"></div>
+        <div class="alert-content">
+          <p class="alert-text">{{ alert.text }}</p>
+          <span class="alert-time">{{ alert.time }}</span>
+        </div>
+      </div>
+    </div>
   </div>
 
 </div>

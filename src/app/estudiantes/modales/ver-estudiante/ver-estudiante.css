@@ -1,0 +1,288 @@
+.modal-profile-container {
+  font-family: 'Inter', system-ui, -apple-system, sans-serif;
+  background: #ffffff;
+  border-radius: 20px;
+  overflow: hidden;
+}
+
+/* Botón cerrar superior */
+.profile-header-actions {
+  display: flex;
+  justify-content: flex-end;
+  padding: 16px 16px 0 0;
+}
+
+.btn-close-minimal {
+  background: #f1f5f9;
+  border: none;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #64748b;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.btn-close-minimal:hover {
+  background: #e2e8f0;
+  color: #0f172a;
+}
+
+.btn-close-minimal mat-icon {
+  font-size: 18px;
+  width: 18px;
+  height: 18px;
+}
+
+/* Cuerpo del Perfil */
+.profile-body {
+  padding: 0 32px 24px 32px;
+}
+
+/* ACOPLE: Contenedor flex superior en dos columnas (Split) */
+.profile-identity-split {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 0 4px;
+}
+
+/* Columna Izquierda: Identidad y Foto */
+.identity-left {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  text-align: left;
+}
+
+/* Columna Derecha: Contenedor del QR */
+.identity-right {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Redimensionamiento optimizado para el Avatar con Degradado */
+.avatar-circle {
+  width: 72px;
+  height: 72px;
+  background: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%);
+  color: #ffffff;
+  font-size: 28px;
+  font-weight: 700;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 10px 15px -3px rgba(37, 99, 235, 0.2);
+  margin-bottom: 12px;
+}
+
+/* Redimensionamiento optimizado para la Foto Real */
+.avatar-container-img {
+  width: 72px;
+  height: 72px;
+  border-radius: 50%;
+  overflow: hidden;
+  box-shadow: 0 10px 15px -3px rgba(15, 23, 42, 0.15);
+  border: 3px solid #ffffff;
+  outline: 1px solid #e2e8f0;
+  margin-bottom: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: #f8fafc;
+}
+
+/* Ajuste técnico de la imagen interna */
+.profile-real-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.profile-name {
+  font-size: 18px;
+  font-weight: 700;
+  color: #0f172a;
+  margin: 0 0 6px 0;
+  letter-spacing: -0.02em;
+}
+
+/* Badge de Estado Elegante con Efecto de Pulso */
+.badge-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 12px;
+  border-radius: 30px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.status-active {
+  background-color: #ecfdf5;
+  color: #065f46;
+}
+
+.status-inactive {
+  background-color: #fef2f2;
+  color: #991b1b;
+}
+
+.pulse-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+}
+.status-active .pulse-dot { background-color: #10b981; }
+.status-inactive .pulse-dot { background-color: #ef4444; }
+
+/* ACOPLE: Caja del QR minimalista lateralizada */
+.profile-qr-box {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 8px;
+  background-color: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+}
+
+/* Imagen del QR optimizada en proporciones */
+.profile-qr-img {
+  width: 76px;
+  height: 76px;
+  display: block;
+  background-color: #ffffff;
+  border-radius: 4px;
+  padding: 2px;
+  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+  cursor: pointer;
+  transition: transform 0.2s ease;
+}
+
+.profile-qr-img:hover {
+  transform: scale(1.05);
+}
+
+/* Nota pequeña aclaratoria inferior */
+.qr-hint-text {
+  font-size: 9px;
+  font-weight: 500;
+  color: #94a3b8;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
+.divider {
+  border: 0;
+  height: 1px;
+  background: #f1f5f9;
+  margin: 14px 0;
+}
+
+/* Cuadrícula de Información */
+.details-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 16px;
+}
+
+.detail-card {
+  background: #f8fafc;
+  border: 1px solid #f1f5f9;
+  border-radius: 12px;
+  padding: 14px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.detail-card.full-row {
+  grid-column: span 2;
+}
+
+/* Cajas de Iconos de Colores Pastel */
+.detail-icon-box {
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.detail-icon-box mat-icon {
+  font-size: 20px;
+  width: 20px;
+  height: 20px;
+}
+
+.blue-box { background: #eff6ff; color: #2563eb; }
+.purple-box { background: #faf5ff; color: #9333ea; }
+.gray-box { background: #f1f5f9; color: #475569; }
+.green-box { background: #ecfdf5; color: #10b981; }
+
+.detail-info {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.detail-info label {
+  font-size: 11px;
+  font-weight: 600;
+  color: #94a3b8;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.value-text {
+  font-size: 14px;
+  font-weight: 600;
+  color: #1e293b;
+}
+
+.value-code {
+  font-family: 'JetBrains Mono', 'Fira Code', monospace;
+  font-size: 13px;
+  font-weight: 600;
+  color: #0f172a;
+}
+
+.email-link {
+  color: #2563eb;
+}
+
+/* Footer del Modal */
+.profile-footer {
+  background-color: #f8fafc;
+  padding: 16px 32px;
+  display: flex;
+  justify-content: flex-end;
+  border-top: 1px solid #f1f5f9;
+}
+
+.btn-action-close {
+  background-color: #0f172a;
+  color: #ffffff;
+  border: none;
+  padding: 10px 24px;
+  border-radius: 10px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.15s ease;
+}
+
+.btn-action-close:hover {
+  background-color: #1e293b;
+}

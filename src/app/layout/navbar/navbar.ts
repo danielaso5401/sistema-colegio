@@ -4,8 +4,7 @@ import { MatToolbarModule } from '@angular/material/toolbar';
 import { MatIconModule } from '@angular/material/icon';
 import { MatButtonModule } from '@angular/material/button';
 import { CommonModule } from '@angular/common';
-import { Dashboard } from '../../dashboard/dashboard';
-import { Router } from '@angular/router';
+import { Router, RouterOutlet, RouterLink, RouterLinkActive } from '@angular/router'; // <-- MODIFICADO: Añadidos RouterLink y RouterLinkActive
 import Swal from 'sweetalert2';
 
 @Component({
@@ -17,7 +16,9 @@ import Swal from 'sweetalert2';
     MatIconModule,
     MatButtonModule,
     MatSidenavModule,
-    Dashboard,
+    RouterOutlet,     // Para inyectar el contenido dinámico
+    RouterLink,       // Para usar [routerLink] en el HTML
+    RouterLinkActive  // Para usar routerLinkActive="active"
   ],
   templateUrl: './navbar.html',
   styleUrl: './navbar.css',
@@ -25,32 +26,29 @@ import Swal from 'sweetalert2';
 export class Navbar {
 
   isOpen = false;
-  selected = 'inicio';
 
   constructor(private router: Router) {}
 
+  // ACOPLE: Todas las opciones con sus respectivas rutas absolutas bajo la base '/app/'
   menuItems = [
-    { id: 'inicio', label: 'Inicio', icon: 'home' },
-    { id: 'estudiantes', label: 'Estudiantes', icon: 'school' },
-    { id: 'profesores', label: 'Profesores', icon: 'groups' },
-    { id: 'cursos', label: 'Cursos', icon: 'menu_book' },
-    { id: 'horarios', label: 'Horarios', icon: 'schedule' },
-    { id: 'asistencia', label: 'Asistencia', icon: 'fact_check' },
-    { id: 'notas', label: 'Notas', icon: 'grade' },
-    { id: 'pagos', label: 'Pagos', icon: 'payments' },
-    { id: 'reportes', label: 'Reportes', icon: 'bar_chart' },
-    { id: 'eventos', label: 'Eventos', icon: 'event' },
-    { id: 'mensajes', label: 'Mensajes', icon: 'mail' },
-    { id: 'configuracion', label: 'Configuración', icon: 'settings' },
-    { id: 'usuarios', label: 'Usuarios', icon: 'people' }
+    { id: 'inicio', label: 'Inicio', icon: 'home', route: '/app/dashboard' },
+    { id: 'estudiantes', label: 'Estudiantes', icon: 'school', route: '/app/estudiantes' },
+    { id: 'profesores', label: 'Profesores', icon: 'groups', route: '/app/profesores' },
+    { id: 'gradosSecciones', label: 'Grados y Secciones', icon: 'layers', route: '/app/grados-secciones' },
+    { id: 'cursos', label: 'Cursos', icon: 'menu_book', route: '/app/cursos' },
+    { id: 'horarios', label: 'Horarios', icon: 'schedule', route: '/app/horarios' },
+    { id: 'asistencia', label: 'Asistencia', icon: 'fact_check', route: '/app/asistencia' },
+    { id: 'notas', label: 'Notas', icon: 'grade', route: '/app/notas' },
+    { id: 'pagos', label: 'Pagos', icon: 'payments', route: '/app/pagos' },
+    { id: 'reportes', label: 'Reportes', icon: 'bar_chart', route: '/app/reportes' },
+    { id: 'eventos', label: 'Eventos', icon: 'event', route: '/app/eventos' },
+    { id: 'mensajes', label: 'Mensajes', icon: 'mail', route: '/app/mensajes' },
+    { id: 'configuracion', label: 'Configuración', icon: 'settings', route: '/app/configuracion' },
+    { id: 'usuarios', label: 'Usuarios', icon: 'people', route: '/app/usuarios' }
   ];
 
   toggleMenu() {
     this.isOpen = !this.isOpen;
-  }
-
-  selectItem(item: string) {
-    this.selected = item;
   }
 
   logout() {
@@ -64,11 +62,10 @@ export class Navbar {
     }).then((result) => {
 
       if (result.isConfirmed) {
-
-        // 🧹 limpiar sesión
+        // 🧹 Limpiar sesión
         localStorage.removeItem('token');
 
-        // 🔁 redirigir al login
+        // 🔁 Redirigir al login
         this.router.navigate(['/login']);
 
         Swal.fire({
@@ -77,7 +74,6 @@ export class Navbar {
           showConfirmButton: false,
           timer: 1500
         });
-
       }
     });
   }

@@ -1,0 +1,14 @@
+.alert-modal { font-family: Inter, system-ui, sans-serif; padding: 12px; }
+.icon-alert-wrapper {
+  width: 56px; height: 56px; background-color: #fef2f2; color: #dc2626; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center; margin: 12px auto 16px auto;
+}
+.icon-alert-wrapper mat-icon { font-size: 32px; width: 32px; height: 32px; }
+.alert-modal h2 { font-size: 19px; font-weight: 700; color: #111827; margin: 0 0 10px 0; text-align: center; }
+.alert-description { font-size: 14px; color: #4b5563; line-height: 1.5; margin: 0 0 16px 0; text-align: center; }
+.alert-description code { background: #f3f4f6; padding: 2px 6px; border-radius: 4px; font-family: monospace; font-weight: 600; color: #1f2937; }
+
+.modal-footer.flex-center { display: flex; justify-content: center; gap: 12px; padding: 12px 0 4px 0; border-top: none; }
+.btn-secondary { background: white; border: 1px solid #cbd5e1; padding: 11px 20px; border-radius: 8px; font-weight: 600; cursor: pointer; color: #475569; }
+.btn-danger { background-color: #dc2626; color: white; border: none; padding: 11px 20px; border-radius: 8px; font-weight: 600; cursor: pointer; }
+.btn-danger:hover { background-color: #b91c1c; }

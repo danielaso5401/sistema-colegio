@@ -1,0 +1,61 @@
+<div class="modal-container">
+  <div class="modal-header">
+    <div class="title-wrapper">
+      <mat-icon>edit_note</mat-icon>
+      <h2>Modificar Estudiante</h2>
+    </div>
+    <button class="btn-close" (click)="cancelar()">×</button>
+  </div>
+
+  <form (ngSubmit)="guardar()" #editForm="ngForm">
+    <div class="modal-body">
+      <div class="edit-grid">
+        <div class="form-group">
+          <label>Código (No editable)</label>
+          <input type="text" [value]="estudianteEditado.codigo" readonly class="input-readonly">
+        </div>
+        
+        <div class="form-group">
+          <label>Estado</label>
+          <select name="estado" [(ngModel)]="estudianteEditado.estado" class="form-select">
+            <option *ngFor="let est of estados" [value]="est">{{ est }}</option>
+          </select>
+        </div>
+
+        <div class="form-group full-width">
+          <label>Nombre Completo</label>
+          <input type="text" name="nombre" [(ngModel)]="estudianteEditado.nombre" required class="form-input">
+        </div>
+
+        <div class="form-group full-width">
+          <label>Correo Electrónico</label>
+          <input type="email" name="email" [(ngModel)]="estudianteEditado.email" required class="form-input">
+        </div>
+
+        <div class="form-group">
+          <label>Grado</label>
+          <select name="grado" [(ngModel)]="estudianteEditado.grado" required class="form-select">
+            <option *ngFor="let g of grados" [value]="g">{{ g }}</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label>Sección</label>
+          <select name="seccion" [(ngModel)]="estudianteEditado.seccion" required class="form-select">
+            <option *ngFor="let s of secciones" [value]="s">{{ s }}</option>
+          </select>
+        </div>
+
+        <div class="form-group full-width">
+          <label>Teléfono de Contacto</label>
+          <input type="text" name="contacto" [(ngModel)]="estudianteEditado.contacto" class="form-input">
+        </div>
+      </div>
+    </div>
+
+    <div class="modal-footer">
+      <button type="button" class="btn-secondary" (click)="cancelar()">Cancelar</button>
+      <button type="submit" class="btn-primary" [disabled]="!editForm.form.valid">Actualizar Cambios</button>
+    </div>
+  </form>
+</div>
