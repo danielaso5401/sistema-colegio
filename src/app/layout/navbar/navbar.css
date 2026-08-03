@@ -63,7 +63,7 @@ mat-sidenav-content {
 
 /* activo */
 .sidenav button.active {
-  background: linear-gradient(135deg, #7c3aed, #06b6d4);
+  background: linear-gradient(135deg, #3a73ed, #259feb);
   color: #ffffff;
   font-weight: 500;
 }
@@ -82,7 +82,7 @@ mat-sidenav-content {
    TOOLBAR
 ========================= */
 mat-toolbar {
-  background: linear-gradient(135deg, #7c3aed, #2563eb) !important;
+  background: linear-gradient(135deg, #3a73ed,#259feb) !important;
   color: #ffffff;
 
   display: flex;
@@ -110,11 +110,11 @@ mat-toolbar {
   flex: 1 1 auto;
 }
 .button_logout {
-  background: rgba(124, 58, 237, 0.15);
+  background: rgba(114, 104, 131, 0.085);
   color: #e5e7eb;
 
   border-radius: 12px;
-  border: 1px solid rgba(124, 58, 237, 0.3);
+  border: 1px solid rgba(246, 241, 255, 0.3);
 
   transition: 0.3s ease;
 }
@@ -172,7 +172,9 @@ mat-toolbar {
 .content {
   padding: 20px;
   background: #f3f4f6;
-
   width: 100%;
-  box-sizing: border-box; /* 🔥 clave */
+  max-width: 100%;
+  overflow-x: hidden;   /* 👈 clave: bloquea el desplazamiento lateral global */
+  box-sizing: border-box;
+  min-height: 100%;
 }

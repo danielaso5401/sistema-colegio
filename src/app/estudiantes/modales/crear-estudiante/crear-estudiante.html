@@ -1,0 +1,288 @@
+<div class="modal-create-container">
+
+  <!-- HEADER -->
+  <div class="form-header-minimal">
+
+    <div class="title-section">
+      <h1>Registrar Nuevo Estudiante</h1>
+      <p>Completa la información académica para dar de alta al alumno</p>
+    </div>
+
+    <button type="button" class="btn-close-x" (click)="cancelar()">
+
+      <mat-icon>close</mat-icon>
+
+    </button>
+
+  </div>
+
+  <form (ngSubmit)="guardarEstudiante()" #estudianteForm="ngForm" class="student-form-modern">
+
+    <div class="form-layout-three">
+
+      <!-- ===================================== -->
+      <!-- FOTO -->
+      <!-- ===================================== -->
+
+      <div class="photo-upload-section">
+
+        <label class="section-photo-label">
+          Fotografía del Alumno
+        </label>
+
+        <div class="avatar-preview-wrapper">
+
+          <div *ngIf="cargandoFoto" class="avatar-loader-container">
+
+            <div class="spinner-circle"></div>
+            <span>Procesando...</span>
+
+          </div>
+
+          <ng-container *ngIf="!cargandoFoto">
+
+            <img *ngIf="nuevoEstudiante.foto; else placeholderAvatar" [src]="nuevoEstudiante.foto"
+              class="avatar-preview-img">
+
+            <ng-template #placeholderAvatar>
+
+              <div class="avatar-preview-placeholder">
+                <mat-icon>add_a_photo</mat-icon>
+              </div>
+
+            </ng-template>
+
+          </ng-container>
+
+        </div>
+
+        <button type="button" class="btn-upload-trigger" (click)="fileInput.click()">
+
+          <mat-icon>upload</mat-icon>
+          Seleccionar Imagen
+
+        </button>
+
+        <input #fileInput type="file" accept="image/*" (change)="onFotoSeleccionada($event)" hidden>
+
+        <p class="upload-instructions">
+          Formatos permitidos JPG o PNG.
+        </p>
+
+      </div>
+
+      <!-- ===================================== -->
+      <!-- DATOS DEL ESTUDIANTE -->
+      <!-- ===================================== -->
+
+      <div class="form-fields-section">
+
+        <div class="form-grid-modern">
+
+          <div class="form-group-modern">
+
+            <label>Código</label>
+
+            <div class="input-with-icon-wrapper">
+
+              <mat-icon class="input-icon">
+                fingerprint
+              </mat-icon>
+
+              <input class="input-readonly-modern" [(ngModel)]="nuevoEstudiante.codigo" name="codigo" readonly>
+
+            </div>
+
+          </div>
+
+          <div class="form-group-modern">
+
+            <label>Estado</label>
+
+            <select class="form-select-modern" name="estado" [(ngModel)]="nuevoEstudiante.estado">
+
+              <option *ngFor="let estado of estados" [value]="estado">
+
+                {{estado}}
+
+              </option>
+
+            </select>
+
+          </div>
+
+          <div class="form-group-modern full-width">
+
+            <label>Nombre Completo *</label>
+
+            <input class="form-input-modern" [(ngModel)]="nuevoEstudiante.nombre" name="nombre" required>
+
+          </div>
+
+          <div class="form-group-modern full-width">
+
+            <label>Correo Electrónico *</label>
+
+            <input class="form-input-modern" type="email" [(ngModel)]="nuevoEstudiante.email" name="email" required>
+
+          </div>
+
+          <div class="form-group-modern">
+
+            <label>Teléfono</label>
+
+            <input class="form-input-modern" [(ngModel)]="nuevoEstudiante.contacto" name="contacto">
+
+          </div>
+
+          <div class="form-group-modern">
+
+            <label>Grado</label>
+
+            <select class="form-select-modern" [(ngModel)]="nuevoEstudiante.grado" name="grado">
+
+              <option *ngFor="let grado of grados" [value]="grado">
+
+                {{grado}}
+
+              </option>
+
+            </select>
+
+          </div>
+
+          <div class="form-group-modern">
+
+            <label>Sección</label>
+
+            <select class="form-select-modern" [(ngModel)]="nuevoEstudiante.seccion" name="seccion">
+
+              <option *ngFor="let seccion of secciones" [value]="seccion">
+
+                {{seccion}}
+
+              </option>
+
+            </select>
+
+          </div>
+
+        </div>
+
+      </div>
+      <!-- ===================== -->
+      <!-- DATOS DEL APODERADO -->
+      <!-- ===================== -->
+      <div class="section-card">
+
+        <div class="section-header">
+          <div>
+            <h3>Apoderados</h3>
+            <span>Registre uno o más apoderados del estudiante.</span>
+          </div>
+
+          <button type="button" class="btn-add" (click)="agregarApoderado()">
+
+            <mat-icon>add</mat-icon>
+            Agregar
+          </button>
+
+        </div>
+
+        <div class="apoderado-card" *ngFor="let padre of padres; let i = index">
+
+          <div class="card-title">
+
+            <h4>
+              Apoderado {{ i + 1 }}
+            </h4>
+
+            <button *ngIf="padres.length > 1" type="button" class="btn-delete" (click)="eliminarApoderado(i)">
+
+              <mat-icon>delete</mat-icon>
+
+            </button>
+
+          </div>
+
+          <div class="form-grid">
+
+            <div class="form-group">
+              <label>DNI</label>
+              <input type="text" maxlength="8" [(ngModel)]="padre.dni" name="dni{{i}}">
+            </div>
+
+            <div class="form-group">
+              <label>Parentesco</label>
+
+              <select [(ngModel)]="padre.parentesco" name="parentesco{{i}}">
+
+                <option *ngFor="let item of parentescos" [value]="item">
+
+                  {{ item }}
+
+                </option>
+
+              </select>
+
+            </div>
+
+            <div class="form-group">
+              <label>Nombres</label>
+
+              <input type="text" [(ngModel)]="padre.nombres" name="nombres{{i}}">
+            </div>
+
+            <div class="form-group">
+              <label>Apellidos</label>
+
+              <input type="text" [(ngModel)]="padre.apellidos" name="apellidos{{i}}">
+            </div>
+
+            <div class="form-group">
+              <label>Teléfono</label>
+
+              <input type="text" [(ngModel)]="padre.telefono" name="telefono{{i}}">
+            </div>
+
+            <div class="form-group">
+              <label>Correo Electrónico</label>
+
+              <input type="email" [(ngModel)]="padre.email" name="email{{i}}">
+            </div>
+
+            <div class="form-group full-width">
+
+              <label>Dirección</label>
+
+              <textarea rows="3" [(ngModel)]="padre.direccion" name="direccion{{i}}">
+
+        </textarea>
+
+            </div>
+
+          </div>
+
+        </div>
+        
+</div>
+    <button
+        type="button"
+        class="btn-cancel-modern"
+        (click)="cancelar()">
+
+        Cancelar
+
+    </button>
+
+    <button
+        type="submit"
+        class="btn-submit-modern"
+        [disabled]="!estudianteForm.form.valid">
+
+        <mat-icon>save</mat-icon>
+
+        Guardar Estudiante
+
+    </button>
+  </div>

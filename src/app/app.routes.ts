@@ -8,6 +8,8 @@ import { Dashboard } from './dashboard/dashboard';
 import { ListaEstudiantes } from './estudiantes/lista-estudiantes/lista-estudiantes';
 import { ListaProfesores } from './profesores/lista-profesores/lista-profesores';
 import { GradosSecciones } from './gradosSecciones/grados-secciones/grados-secciones';
+import { ListaCursos } from './cursos/lista-cursos/lista-cursos';
+import { Usuarios } from './usuarios/usuarios';
 
 export const routes: Routes = [
   { path: 'login', component: Login },
@@ -25,7 +27,9 @@ export const routes: Routes = [
       { path: 'dashboard', component: Dashboard },
       { path: 'estudiantes', component: ListaEstudiantes },
       { path: 'profesores', component: ListaProfesores},
-      { path: 'grados-secciones', component: GradosSecciones}
+      { path: 'grados-secciones', component: GradosSecciones},
+      { path: 'cursos', component: ListaCursos },
+      { path: 'usuarios', component: Usuarios }  // Asegúrate de importar UsuariosComponent al inicio del archivo
     ]
   },
 

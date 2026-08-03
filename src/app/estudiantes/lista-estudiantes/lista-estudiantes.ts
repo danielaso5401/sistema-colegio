@@ -1,13 +1,13 @@
-import { Component, ChangeDetectorRef } from '@angular/core';
+import { Component, ChangeDetectorRef, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { MatIconModule } from '@angular/material/icon';
 import { MatDialog, MatDialogModule } from '@angular/material/dialog';
-import { CrearEstudiante } from '../crear-estudiante/crear-estudiante';
+import { CrearEstudiante } from '../modales/crear-estudiante/crear-estudiante';
 import { EliminarEstudiante } from '../modales/eliminar-estudiante/eliminar-estudiante';
 import { EditarEstudiante } from '../modales/editar-estudiante/editar-estudiante';
 import { VerEstudiante } from '../modales/ver-estudiante/ver-estudiante';
-
+import { StudentService } from '../../services/student';
 
 interface Estudiante {
   codigo: string;
@@ -22,13 +22,19 @@ interface Estudiante {
 
 @Component({
   selector: 'app-lista-estudiantes',
+  standalone: true,
   imports: [CommonModule, FormsModule, MatIconModule, MatDialogModule],
   templateUrl: './lista-estudiantes.html',
-  styleUrl: './lista-estudiantes.css',
+  styleUrl: './lista-estudiantes.css'
 })
-export class ListaEstudiantes {
+export class ListaEstudiantes implements OnInit {
   
-  constructor(private dialog: MatDialog, private cdr: ChangeDetectorRef) {}
+  constructor(
+    private dialog: MatDialog,
+    private cdr: ChangeDetectorRef,
+    private studentService: StudentService
+  ) {}
+
   // Filtros vinculados mediante ngModel
   searchQuery: string = '';
   selectedGrado: string = 'Todos';
@@ -37,89 +43,11 @@ export class ListaEstudiantes {
   grados: string[] = ['3ro', '4to', '5to'];
   estados: string[] = ['Activo', 'Inactivo'];
   
-  // Datos de los alumnos reflejados en tu tabla
-  estudiantes: Estudiante[] = [
-  { 
-    codigo: 'EST-2024-001', 
-    nombre: 'María García López', 
-    email: 'maria@email.com', 
-    grado: '5to', 
-    seccion: 'A', 
-    estado: 'Activo', 
-    contacto: '987654321',
-    foto: 'https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=150'
-  },
-  { 
-    codigo: 'EST-2024-002', 
-    nombre: 'Carlos López Prado', 
-    email: 'carlos@email.com', 
-    grado: '5to', 
-    seccion: 'B', 
-    estado: 'Activo', 
-    contacto: '951753462',
-    foto: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=150'
-  },
-  { 
-    codigo: 'EST-2024-003', 
-    nombre: 'Ana Rodríguez Chávez', 
-    email: 'ana@email.com', 
-    grado: '4to', 
-    seccion: 'A', 
-    estado: 'Activo', 
-    contacto: '963258741',
-    foto: 'https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=150'
-  },
-  { 
-    codigo: 'EST-2024-004', 
-    nombre: 'Pedro Martínez Ticona', 
-    email: 'pedro@email.com', 
-    grado: '5to', 
-    seccion: 'A', 
-    estado: 'Inactivo', 
-    contacto: '984512637',
-    foto: 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=150'
-  },
-  { 
-    codigo: 'EST-2024-005', 
-    nombre: 'Luis Fuentes Vega', 
-    email: 'luis@email.com', 
-    grado: '3ro', 
-    seccion: 'B', 
-    estado: 'Activo', 
-    contacto: '978451236',
-    foto: 'https://images.unsplash.com/photo-1539571696357-5a69c17a67c6?w=150'
-  },
-  { 
-    codigo: 'EST-2024-006', 
-    nombre: 'Sofía Castro Flores', 
-    email: 'sofia@email.com', 
-    grado: '4to', 
-    seccion: 'B', 
-    estado: 'Activo', 
-    contacto: '965821437',
-    foto: 'https://images.unsplash.com/photo-1544005313-94ddf0286df2?w=150'
-  },
-  { 
-    codigo: 'EST-2024-007', 
-    nombre: 'Diego Torres Roca', 
-    email: 'diego@email.com', 
-    grado: '3ro', 
-    seccion: 'A', 
-    estado: 'Activo', 
-    contacto: '941258367',
-    foto: 'https://images.unsplash.com/photo-1522075469751-3a6694fb2f61?w=150'
-  },
-  { 
-    codigo: 'EST-2024-008', 
-    nombre: 'Elena Medina Paz', 
-    email: 'elena@email.com', 
-    grado: '5to', 
-    seccion: 'B', 
-    estado: 'Activo', 
-    contacto: '932145698',
-    foto: 'https://images.unsplash.com/photo-1554151228-14d9def656e4?w=150'
+  // Datos de los alumnos reflejados en tu tabla  
+  estudiantes: Estudiante[] = [];
+  ngOnInit(): void {
+    this.obtenerEstudiantes();
   }
-  ];
 
   // Getters para resolver las tarjetas de conteo superiores automáticamente
   get totalEstudiantes(): number {
@@ -148,8 +76,12 @@ export class ListaEstudiantes {
   }
   agregarEstudiante(): void {
     const dialogRef = this.dialog.open(CrearEstudiante, {
-      width: '720px',
-      disableClose: true 
+      width: '1400px',
+      maxWidth: '95vw',
+      maxHeight: '95vh',
+      disableClose: true,
+      autoFocus: false,
+      panelClass: 'modal-estudiante'
     });
 
     dialogRef.afterClosed().subscribe((resultado: any) => {
@@ -161,8 +93,6 @@ export class ListaEstudiantes {
         this.searchQuery = ''; 
         this.selectedGrado = 'Todos';
         this.selectedEstado = 'Todos';
-
-        this.cdr.detectChanges(); 
       }
     });
   }
@@ -175,7 +105,7 @@ export class ListaEstudiantes {
   });
   }
 
-editarEstudiante(estudiante: Estudiante): void {
+  editarEstudiante(estudiante: Estudiante): void {
   const dialogRef = this.dialog.open(EditarEstudiante, {
     width: '550px',
     disableClose: true,
@@ -190,9 +120,9 @@ editarEstudiante(estudiante: Estudiante): void {
       this.cdr.detectChanges();
     }
   });
-}
+  }
 
-eliminarEstudiante(estudiante: Estudiante): void {
+  eliminarEstudiante(estudiante: Estudiante): void {
   const dialogRef = this.dialog.open(EliminarEstudiante, {
     width: '420px',
     data: estudiante
@@ -206,5 +136,33 @@ eliminarEstudiante(estudiante: Estudiante): void {
       this.cdr.detectChanges(); 
     }
   });
-}
+  }
+  obtenerEstudiantes(): void {
+
+    this.studentService.getAllView().subscribe({
+
+      next: (response: any[]) => {
+
+        this.estudiantes = response.map(item => ({
+          codigo: item.codigo,
+          nombre: item.estudiante,
+          email: item.email,
+          grado: item.grado,
+          seccion: item.seccion,
+          estado: item.estado === 'ACTIVO' ? 'Activo' : 'Inactivo',
+          contacto: item.telefono,
+          foto: item.photo_url
+        }));
+        this.cdr.detectChanges();
+
+      },
+      
+      error: (err) => {
+        console.error(err);
+      }
+
+    });
+
+  }
+
 }

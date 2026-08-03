@@ -1,0 +1,123 @@
+
+<div class="modal-container">
+
+    <div class="modal-header">
+
+        <div>
+
+            <h2>Editar Curso</h2>
+
+            <p>Actualiza la información del curso.</p>
+
+        </div>
+
+        <button
+        class="btn-close"
+        (click)="cancelar()">
+
+            ✕
+
+        </button>
+
+    </div>
+
+    <div class="form-grid">
+
+        <div class="form-group">
+
+            <label>Código</label>
+
+            <input
+            [(ngModel)]="curso.codigo">
+
+        </div>
+
+        <div class="form-group">
+
+            <label>Nombre</label>
+
+            <input
+            [(ngModel)]="curso.nombre">
+
+        </div>
+
+        <div class="form-group full-width">
+
+            <label>Descripción</label>
+
+            <textarea
+            rows="3"
+            [(ngModel)]="curso.descripcion">
+            </textarea>
+
+        </div>
+
+        <div class="form-group">
+
+            <label>Nivel</label>
+
+            <select
+            [(ngModel)]="curso.nivel">
+
+                <option>INICIAL</option>
+                <option>PRIMARIA</option>
+                <option>SECUNDARIA</option>
+
+            </select>
+
+        </div>
+
+        <div class="form-group">
+
+            <label>Horas</label>
+
+            <input
+            type="number"
+            [(ngModel)]="curso.horas">
+
+        </div>
+
+        <div class="form-group full-width">
+
+            <label>Estado</label>
+
+            <select
+            [(ngModel)]="curso.estado">
+
+                <option>ACTIVO</option>
+                <option>INACTIVO</option>
+
+            </select>
+
+        </div>
+
+    </div>
+    
+    <div class="loading-overlay" *ngIf="loading">
+        <mat-spinner diameter="55"></mat-spinner>
+        <p>Actualizando curso...</p>
+    </div>
+
+    <div class="modal-footer">
+
+        <button
+        class="btn-secondary"
+        (click)="cancelar()"
+        [disabled]="loading">
+
+            Cancelar
+
+        </button>
+
+        <button
+        class="btn-primary"
+        (click)="guardar()"
+        [disabled]="loading">
+
+            Guardar Cambios
+
+        </button>
+
+    </div>
+
+</div>

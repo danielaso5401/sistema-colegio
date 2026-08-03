@@ -5,6 +5,7 @@ import { MatIconModule } from '@angular/material/icon';
 import { MatButtonModule } from '@angular/material/button';
 import { CommonModule } from '@angular/common';
 import { Router, RouterOutlet, RouterLink, RouterLinkActive } from '@angular/router'; // <-- MODIFICADO: Añadidos RouterLink y RouterLinkActive
+import { AuthService } from '../../services/auth';
 import Swal from 'sweetalert2';
 
 @Component({
@@ -27,7 +28,7 @@ export class Navbar {
 
   isOpen = false;
 
-  constructor(private router: Router) {}
+  constructor(private router: Router, private authService: AuthService) {}
 
   // ACOPLE: Todas las opciones con sus respectivas rutas absolutas bajo la base '/app/'
   menuItems = [
@@ -63,7 +64,7 @@ export class Navbar {
 
       if (result.isConfirmed) {
         // 🧹 Limpiar sesión
-        localStorage.removeItem('token');
+        this.authService.logout(); // <-- Asegúrate de tener un método para limpiar la sesión en tu AuthService
 
         // 🔁 Redirigir al login
         this.router.navigate(['/login']);

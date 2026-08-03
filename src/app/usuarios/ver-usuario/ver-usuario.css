@@ -1,0 +1,385 @@
+/* ===========================
+   OVERLAY
+=========================== */
+
+.modal-overlay {
+  position: fixed;
+
+  inset: 0;
+
+  background: rgba(15, 23, 42, 0.45);
+
+  display: flex;
+
+  align-items: center;
+
+  justify-content: center;
+
+  z-index: 1000;
+
+  font-family: 'Inter', system-ui, sans-serif;
+}
+
+/* ===========================
+   CONTAINER
+=========================== */
+
+.modal-contenido {
+  width: 520px;
+
+  max-height: 90vh;
+
+  background: #ffffff;
+
+  border-radius: 20px;
+
+  overflow: hidden;
+
+  box-shadow: 0 20px 45px rgba(15, 23, 42, 0.18);
+
+  display: flex;
+
+  flex-direction: column;
+}
+
+/* ===========================
+   HEADER
+=========================== */
+
+.modal-header {
+  display: flex;
+
+  justify-content: flex-end;
+
+  padding: 16px 16px 0;
+
+  background: white;
+
+  border: none;
+}
+
+.modal-header h2 {
+  display: none;
+}
+
+.btn-cerrar {
+  width: 34px;
+
+  height: 34px;
+
+  border: none;
+
+  border-radius: 50%;
+
+  background: #f1f5f9;
+
+  color: #64748b;
+
+  display: flex;
+
+  justify-content: center;
+
+  align-items: center;
+
+  cursor: pointer;
+
+  transition: 0.25s;
+}
+
+.btn-cerrar:hover {
+  background: #e2e8f0;
+
+  color: #0f172a;
+}
+
+.btn-cerrar mat-icon {
+  width: 18px;
+
+  height: 18px;
+
+  font-size: 18px;
+}
+
+/* ===========================
+ BODY
+=========================== */
+
+.modal-body {
+  padding: 0 32px 28px;
+
+  overflow-y: auto;
+}
+
+/* ===========================
+ PERFIL
+=========================== */
+
+.perfil-header {
+  display: flex;
+
+  align-items: left;
+
+  justify-content: center;
+
+  text-align: center;
+
+  margin-bottom: 25px;
+}
+
+.avatar-grande {
+  width: 86px;
+
+  height: 86px;
+
+  border-radius: 22px;
+
+  background: linear-gradient(135deg, #2563eb, #1d4ed8);
+
+  color: white;
+
+  font-size: 28px;
+
+  font-weight: 800;
+
+  display: flex;
+
+  align-items: center;
+
+  justify-content: center;
+
+  margin-right: 18px;
+
+  box-shadow: 0 15px 30px rgba(37, 99, 235, 0.22);
+}
+
+.perfil-info {
+  display: flex;
+
+  flex-direction: column;
+
+  align-items: flex-start;
+}
+
+.perfil-info h3 {
+  margin: 8px 0 10px;
+
+  font-size: 24px;
+
+  font-weight: 700;
+
+  color: #0f172a;
+}
+
+.username-text {
+  color: #64748b;
+
+  font-size: 13px;
+
+  margin-bottom: 10px;
+}
+
+/* ===========================
+ SECCIONES
+=========================== */
+
+.seccion {
+  margin-bottom: 20px;
+}
+
+.seccion h4 {
+  display: flex;
+
+  align-items: center;
+
+  gap: 8px;
+
+  color: #334155;
+
+  font-size: 14px;
+
+  font-weight: 700;
+
+  margin-bottom: 14px;
+}
+
+.seccion h4 mat-icon {
+  color: #2563eb;
+
+  font-size: 20px;
+
+  width: 20px;
+
+  height: 20px;
+}
+
+/* ===========================
+ GRID DATOS
+=========================== */
+
+.fila-doble {
+  display: grid;
+
+  grid-template-columns: repeat(2, 1fr);
+
+  gap: 16px;
+}
+
+.dato {
+  display: flex;
+
+  flex-direction: column;
+
+  padding: 16px;
+
+  margin-bottom: 4px;
+
+  background: #f8fafc;
+
+  border: 1px solid #e2e8f0;
+
+  border-radius: 14px;
+
+  transition: 0.25s;
+}
+
+.dato:hover {
+  border-color: #bfdbfe;
+
+  box-shadow: 0 8px 20px rgba(15, 23, 42, 0.05);
+}
+
+.dato-label {
+  font-size: 11px;
+
+  color: #94a3b8;
+
+  font-weight: 600;
+
+  text-transform: uppercase;
+
+  letter-spacing: 0.05em;
+
+  margin-bottom: 5px;
+}
+
+.dato-valor {
+  font-size: 14px;
+
+  font-weight: 600;
+
+  color: #1e293b;
+
+  line-height: 1.4;
+}
+
+/* ===========================
+ BADGES
+=========================== */
+
+.badge {
+  display: inline-flex;
+
+  align-items: center;
+
+  gap: 8px;
+
+  padding: 6px 14px;
+
+  border-radius: 30px;
+
+  font-size: 12px;
+
+  font-weight: 600;
+
+  width: fit-content;
+}
+
+.badge-admin {
+  background: #f3e8ff;
+
+  color: #9333ea;
+}
+
+.badge-user {
+  background: #dbeafe;
+
+  color: #2563eb;
+}
+
+.badge-active {
+  background: #dcfce7;
+
+  color: #15803d;
+}
+
+.badge-inactive {
+  background: #fee2e2;
+
+  color: #b91c1c;
+}
+
+/* ===========================
+ FOOTER
+=========================== */
+
+.modal-footer {
+  display: flex;
+
+  justify-content: flex-end;
+
+  background: #f8fafc;
+
+  border-top: 1px solid #e2e8f0;
+
+  padding: 18px 32px;
+}
+
+.btn-secundario {
+  border: none;
+
+  border-radius: 10px;
+
+  background: #0f172a;
+
+  color: white;
+
+  padding: 11px 28px;
+
+  font-size: 14px;
+
+  font-weight: 600;
+
+  cursor: pointer;
+
+  transition: 0.25s;
+}
+
+.btn-secundario:hover {
+  background: #1e293b;
+}
+
+/* ===========================
+ RESPONSIVE
+=========================== */
+
+@media (max-width: 600px) {
+  .modal-contenido {
+    width: 95%;
+  }
+
+  .modal-body {
+    padding: 0 20px 20px;
+  }
+
+  .fila-doble {
+    grid-template-columns: 1fr;
+  }
+
+  .modal-footer {
+    padding: 16px 20px;
+  }
+
+  .btn-secundario {
+    width: 100%;
+  }
+}

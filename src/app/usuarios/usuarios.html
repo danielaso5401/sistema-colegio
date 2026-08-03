@@ -1,0 +1,157 @@
+<div class="gestion-container">
+
+  <div class="header-row">
+    <div class="title-section">
+      <h1>Gestión de Usuarios</h1>
+      <p>Administra los accesos y roles del sistema</p>
+    </div>
+    <button class="btn-primary" (click)="abrirModalCrear()">
+      <mat-icon>add</mat-icon> Nuevo Usuario
+    </button>
+  </div>
+
+  <div class="kpi-grid">
+    <div class="kpi-card">
+      <div class="kpi-content">
+        <span class="kpi-label">Total Usuarios</span>
+        <h2 class="kpi-number">{{ totalUsuarios }}</h2>
+      </div>
+      <mat-icon class="kpi-icon blue-icon">person</mat-icon>
+    </div>
+
+    <div class="kpi-card">
+      <div class="kpi-content">
+        <span class="kpi-label">Activos</span>
+        <h2 class="kpi-number green-text">{{ totalActivos }}</h2>
+      </div>
+      <div class="status-dot green-dot"></div>
+    </div>
+
+    <div class="kpi-card">
+      <div class="kpi-content">
+        <span class="kpi-label">Administradores</span>
+        <h2 class="kpi-number purple-text">{{ totalAdministradores }}</h2>
+      </div>
+      <mat-icon class="kpi-icon purple-icon">shield</mat-icon>
+    </div>
+
+    <div class="kpi-card">
+      <div class="kpi-content">
+        <span class="kpi-label">Inactivos</span>
+        <h2 class="kpi-number red-text">{{ totalInactivos }}</h2>
+      </div>
+      <div class="status-dot red-dot"></div>
+    </div>
+  </div>
+
+  <div class="filter-bar">
+    <div class="search-input-wrapper">
+      <mat-icon class="search-icon">search</mat-icon>
+      <input
+        type="text"
+        [(ngModel)]="busqueda"
+        (ngModelChange)="aplicarFiltros()"
+        placeholder="Buscar por nombre, username o email...">
+    </div>
+
+    <select [(ngModel)]="filtroRol" (ngModelChange)="aplicarFiltros()" class="filter-select">
+      <option value="">Todos los roles</option>
+      <option value="ADMIN">ADMIN</option>
+      <option value="USER">USER</option>
+    </select>
+
+    <select [(ngModel)]="filtroEstado" (ngModelChange)="aplicarFiltros()" class="filter-select">
+      <option value="">Todos los estados</option>
+      <option value="ACTIVO">ACTIVO</option>
+      <option value="INACTIVO">INACTIVO</option>
+    </select>
+  </div>
+
+  <div class="table-responsive">
+    <table class="students-table">
+      <thead>
+        <tr>
+          <th>USUARIO</th>
+          <th>USERNAME</th>
+          <th>ROL</th>
+          <!-- <th>ORGANIZACIÓN</th> -->
+          <th>ESTADO</th>
+          <th class="text-center">ACCIONES</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let usuario of usuariosFiltrados">
+          <td>
+            <div class="student-profile-row">
+              <div class="table-avatar-wrapper">
+                <div class="table-avatar-fallback">
+                  {{ usuario.first_name.charAt(0) }}{{ usuario.last_name.charAt(0) }}
+                </div>
+              </div>
+              <div class="student-profile-meta">
+                <span class="name-text">{{ usuario.first_name }} {{ usuario.last_name }}</span>
+                <span class="email-text">{{ usuario.email }}</span>
+              </div>
+            </div>
+          </td>
+
+          <td class="font-medium">&#64;{{ usuario.username }}</td>
+
+          <td>
+            <span class="badge" [ngClass]="usuario.role === 'ADMIN' ? 'badge-admin' : 'badge-user'">
+              {{ usuario.role }}
+            </span>
+          </td>
+
+          <!-- <td class="text-muted">#{{ usuario.id_organization }}</td> -->
+
+          <td>
+            <span class="badge" [ngClass]="usuario.status === 'ACTIVO' ? 'badge-active' : 'badge-inactive'">
+              {{ usuario.status }}
+            </span>
+          </td>
+
+          <td>
+            <div class="action-buttons">
+              <button class="btn-action btn-view" (click)="verUsuario(usuario)" title="Ver Usuario">
+                <mat-icon>remove_red_eye</mat-icon>
+              </button>
+              <button class="btn-action btn-edit" (click)="abrirModalEditar(usuario)" title="Editar Usuario">
+                <mat-icon>edit_square</mat-icon>
+              </button>
+              <button class="btn-action btn-delete" (click)="eliminarUsuario(usuario)" title="Eliminar Usuario">
+                <mat-icon>delete</mat-icon>
+              </button>
+            </div>
+          </td>
+        </tr>
+
+        <tr *ngIf="usuariosFiltrados.length === 0">
+          <td colspan="6" class="no-results">
+            No se encontraron usuarios con los filtros seleccionados.
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+</div>
+
+<app-crear-usuario
+  *ngIf="mostrarModalCrear"
+  (cerrar)="cerrarModalCrear()"
+  (usuarioCreado)="onUsuarioCreado()">
+</app-crear-usuario>
+
+<app-actualizar-usuario
+  *ngIf="mostrarModalEditar && usuarioSeleccionado"
+  [usuario]="usuarioSeleccionado"
+  (cerrar)="cerrarModalEditar()"
+  (usuarioActualizado)="onUsuarioActualizado()">
+</app-actualizar-usuario>
+
+<app-ver-usuario
+  *ngIf="mostrarModalVer && usuarioSeleccionado"
+  [usuario]="usuarioSeleccionado"
+  (cerrar)="cerrarModalVer()">
+</app-ver-usuario>

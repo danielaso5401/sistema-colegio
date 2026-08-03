@@ -16,6 +16,29 @@ export class CrearEstudiante {
   grados: string[] = ['3ro', '4to', '5to'];
   secciones: string[] = ['A', 'B', 'C'];
   estados: string[] = ['Activo', 'Inactivo'];
+  parentescos: string[] = [
+    'Padre',
+    'Madre',
+    'Tutor',
+    'Abuelo',
+    'Abuela',
+    'Tío',
+    'Tía',
+    'Hermano',
+    'Hermana',
+    'Otro'
+  ];
+  padres: any[] = [
+    {
+      dni: '',
+      nombres: '',
+      apellidos: '',
+      parentesco: 'Padre',
+      telefono: '',
+      email: '',
+      direccion: ''
+    }
+  ];
   cargandoFoto: boolean = false;
   nuevoEstudiante = {
     codigo: '',
@@ -27,7 +50,6 @@ export class CrearEstudiante {
     contacto: '',
     foto: '' // Nueva propiedad para la URL Base64 de la foto
   };
-
   constructor(private dialogRef: MatDialogRef<CrearEstudiante>) {
     this.nuevoEstudiante.codigo = `EST-2026-00${Math.floor(Math.random() * 90) + 10}`;
   }
@@ -49,13 +71,13 @@ export class CrearEstudiante {
       const reader = new FileReader();
       reader.onload = () => {
         this.nuevoEstudiante.foto = reader.result as string;
-        
+
         // Desactivamos el loader (agregamos un sutil retraso para que se note el efecto visual estable)
         setTimeout(() => {
           this.cargandoFoto = false;
         }, 400);
       };
-      
+
       reader.onerror = () => {
         this.cargandoFoto = false;
         alert('Ocurrió un error al procesar la imagen.');
@@ -65,13 +87,57 @@ export class CrearEstudiante {
     }
   }
 
+  // guardarEstudiante(): void {
+  //   console.log('Enviando registro de estudiante completo:', this.nuevoEstudiante);
+  //   // Retornamos el clon exacto con la foto integrada a la lista
+  //   this.dialogRef.close({ ...this.nuevoEstudiante });
+  // }
   guardarEstudiante(): void {
-    console.log('Enviando registro de estudiante completo:', this.nuevoEstudiante);
-    // Retornamos el clon exacto con la foto integrada a la lista
-    this.dialogRef.close({ ...this.nuevoEstudiante });
+
+    const request = {
+
+      estudiante: this.nuevoEstudiante,
+
+      apoderados: this.padres
+
+    };
+
+    console.log(request);
+
+    this.dialogRef.close(request);
+
   }
 
   cancelar(): void {
     this.dialogRef.close();
   }
+  agregarApoderado(): void {
+
+    this.padres.push({
+
+      dni: '',
+
+      nombres: '',
+
+      apellidos: '',
+
+      parentesco: 'Padre',
+
+      telefono: '',
+
+      email: '',
+
+      direccion: ''
+
+    });
+
+  }
+  eliminarApoderado(index: number): void {
+
+    if (this.padres.length > 1) {
+      this.padres.splice(index, 1);
+    }
+
+  }
+  
 }

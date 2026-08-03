@@ -1,0 +1,107 @@
+<div class="modal-overlay" (click)="cerrarModal()">
+  <div class="modal-contenido" (click)="$event.stopPropagation()">
+
+    <div class="modal-header">
+      <h2>Nuevo Usuario</h2>
+      <button class="btn-cerrar" (click)="cerrarModal()">
+        <mat-icon>close</mat-icon>
+      </button>
+    </div>
+
+    <div class="modal-body">
+      <form [formGroup]="form">
+
+        <div class="seccion">
+          <h3><span class="numero">1</span> Información Personal</h3>
+          <div class="fila-doble">
+            <div class="campo">
+              <label>Nombres</label>
+              <input type="text" formControlName="first_name" placeholder="Ej: Erik" />
+            </div>
+            <div class="campo">
+              <label>Apellidos</label>
+              <input type="text" formControlName="last_name" placeholder="Ej: Huaita" />
+            </div>
+          </div>
+          <div class="campo">
+            <label>Email *</label>
+            <input type="email" formControlName="email" placeholder="correo@dominio.com" />
+            <small class="error" *ngIf="form.get('email')?.touched && form.get('email')?.invalid">
+              Ingresa un email válido
+            </small>
+          </div>
+        </div>
+
+        <div class="seccion">
+          <h3><span class="numero">2</span> Cuenta de Acceso</h3>
+          <div class="fila-doble">
+            <div class="campo">
+              <label>Username *</label>
+              <input type="text" formControlName="username" placeholder="ej: erikhuaita" />
+            </div>
+            <div class="campo">
+              <label>Contraseña *</label>
+              <div class="campo-password">
+                <input
+                  [type]="mostrarPassword ? 'text' : 'password'"
+                  formControlName="password"
+                  placeholder="Mínimo 8 caracteres" />
+                <button type="button" (click)="togglePassword()">
+                    <mat-icon>{{ mostrarPassword ? 'visibility_off' : 'visibility' }}</mat-icon>
+                </button>
+              </div>
+              <small class="error" *ngIf="form.get('password')?.touched && form.get('password')?.invalid">
+                Mínimo 8 caracteres
+              </small>
+            </div>
+          </div>
+          <a class="link-generar" (click)="generarPassword()">
+            <mat-icon>autorenew</mat-icon> Generar contraseña
+          </a>
+        </div>
+
+        <div class="seccion">
+          <h3><span class="numero">3</span> Rol y Permisos</h3>
+          <div class="fila-doble">
+            <div class="campo">
+              <label>Rol</label>
+              <select formControlName="role">
+                <option value="USER">USER</option>
+                <option value="ADMIN">ADMIN</option>
+              </select>
+            </div>
+            <div class="campo">
+              <label>Estado</label>
+              <select formControlName="status">
+                <option value="ACTIVO">ACTIVO</option>
+                <option value="INACTIVO">INACTIVO</option>
+              </select>
+            </div>
+          </div>
+          <div class="campo">
+            <label>ID Organización</label>
+            <input type="number" formControlName="id_organization" />
+          </div>
+        </div>
+
+        <!-- <div class="seccion payload">
+          <p><mat-icon>link</mat-icon> Payload que se enviará</p>
+          <pre>{{ payload | json }}</pre>
+        </div> -->
+
+        <p class="error-general" *ngIf="errorMensaje">{{ errorMensaje }}</p>
+      </form>
+    </div>
+
+    <div class="modal-footer">
+      <span class="campos-obligatorios">* Campos obligatorios</span>
+      <div class="botones">
+        <button class="btn-secundario" (click)="cerrarModal()">Cancelar</button>
+        <button class="btn-primario" [disabled]="enviando" (click)="guardar()">
+          <mat-icon>check</mat-icon> {{ enviando ? 'Creando...' : 'Crear Usuario' }}
+        </button>
+      </div>
+    </div>
+
+  </div>
+</div>

@@ -1,125 +1,261 @@
-/* FONDO GENERAL */
+/*=====================================================
+=                    LOGIN
+=====================================================*/
+
 .login-wrapper {
   height: 100vh;
   display: flex;
   justify-content: center;
   align-items: center;
-
-  background: linear-gradient(135deg, #7c3aed, #2563eb);
+  background: linear-gradient(135deg,#3a73ed,#2563eb);
 }
 
-/* TARJETA */
-.login-card {
-  background: white;
-  padding: 60px 50px;
-  border-radius: 20px;
+.login-card{
+  width:420px;
+  max-width:90%;
 
-  width: 420px;           /* 🔥 más ancho */
-  max-width: 90%;         /* 🔥 responsive */
+  background:#fff;
+  border-radius:20px;
+  padding:50px;
 
-  display: flex;
-  flex-direction: column;
-  align-items: center;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
 
-  box-shadow: 0 20px 40px rgba(0,0,0,0.25);
+  box-shadow:0 20px 40px rgba(0,0,0,.25);
 }
 
-/* LOGO */
-.logo {
-  height: 250px;          /* 🔥 balanceado */
-  margin-bottom: 20px;
+/*=====================================================
+=                    LOGO
+=====================================================*/
+
+.logo{
+  width:180px;
+  margin-bottom:20px;
 }
 
-/* TITULO */
-.login-card h2 {
-  margin-bottom: 25px;
-  font-size: 26px;        /* 🔥 más grande */
-  font-weight: 600;
-  color: #111827;
+.login-card h2{
+  margin:0 0 30px;
+  font-size:28px;
+  font-weight:700;
+  color:#111827;
 }
 
-/* INPUTS */
-.login-card input {
-  width: 100%;
-  padding: 14px 16px;     /* 🔥 más grandes */
-  margin-bottom: 16px;
+/*=====================================================
+=                    INPUTS
+=====================================================*/
 
-  font-size: 15px;
+.login-card input{
+  width:100%;
+  height:48px;
 
-  border-radius: 10px;
-  border: 1px solid #d1d5db;
+  border:1px solid #d1d5db;
+  border-radius:10px;
 
-  outline: none;
-  transition: 0.25s;
+  padding:0 15px;
+
+  font-size:15px;
+
+  outline:none;
+
+  transition:.25s;
+
+  box-sizing:border-box;
+  background:#fff;
 }
 
-/* FOCUS */
-.login-card input:focus {
-  border-color: #7c3aed;
-  box-shadow: 0 0 0 3px rgba(124, 58, 237, 0.2);
+.login-card input:focus{
+  border-color:#3a73ed;
+  box-shadow:0 0 0 3px rgba(124,58,237,.15);
 }
 
-/* BOTON */
-.login-card button {
-  width: 100%;
-  padding: 14px;
+/* separación del usuario */
 
-  font-size: 16px;
-  font-weight: 600;
-
-  border: none;
-  border-radius: 10px;
-
-  background: linear-gradient(135deg, #7c3aed, #2563eb);
-  color: white;
-
-  cursor: pointer;
-  transition: 0.25s;
+.login-card > input{
+  margin-bottom:16px;
 }
 
-/* HOVER */
-.login-card button:hover {
-  transform: translateY(-3px);
-  box-shadow: 0 8px 20px rgba(0,0,0,0.25);
+/*=====================================================
+=              INPUT PASSWORD
+=====================================================*/
+
+.password-container{
+
+  width:100%;
+  position:relative;
+
+  margin-bottom:16px;
+
 }
 
-/* CLICK */
-.login-card button:active {
-  transform: scale(0.97);
-}
-/* CONTENEDOR OLVIDÉ */
-.forgot-container {
-  width: 100%;
-  text-align: right;
-  margin-bottom: 15px;
+.password-container input{
+
+  padding-right:50px;
+
 }
 
-/* TEXTO */
-.forgot-container span {
-  font-size: 13px;
-  color: #6b7280;
-  cursor: pointer;
-  transition: 0.2s;
+.btn-show-password{
+
+  position:absolute;
+
+  top:50%;
+  right:12px;
+
+  transform:translateY(-50%);
+
+  background:none;
+  border:none;
+
+  padding:0;
+
+  width:30px;
+  height:30px;
+
+  display:flex;
+  justify-content:center;
+  align-items:center;
+
+  cursor:pointer;
+
+  color:#6b7280;
+
 }
 
-/* HOVER */
-.forgot-container span:hover {
-  color: #7c3aed;
-  text-decoration: underline;
-}
-.mi-popup {
-  border-radius: 15px;
-  font-family: Arial;
-  padding: 20px;
+.btn-show-password:hover{
+
+  color:#3a73ed;
+
 }
 
-.mi-title {
-  color: #d33;
-  font-size: 22px;
+.btn-show-password mat-icon{
+
+  font-size:22px;
+  width:22px;
+  height:22px;
+
 }
 
-.mi-btn {
-  background-color: #7c3aed !important;
-  border-radius: 8px !important;
-  padding: 10px 20px !important;
+/*=====================================================
+=              OLVIDE CONTRASEÑA
+=====================================================*/
+
+.forgot-container{
+
+  width:100%;
+  display:flex;
+  justify-content:flex-end;
+
+  margin-bottom:20px;
+
+}
+
+.forgot-container span{
+
+  font-size:13px;
+  color:#6b7280;
+
+  cursor:pointer;
+
+  transition:.2s;
+
+}
+
+.forgot-container span:hover{
+
+  color:#3a73ed;
+
+  text-decoration:underline;
+
+}
+
+/*=====================================================
+=                  BOTON LOGIN
+=====================================================*/
+
+.login-btn{
+
+  width:100%;
+  height:48px;
+
+  border:none;
+  border-radius:10px;
+
+  background:linear-gradient(135deg,#3a73ed,#259feb);
+
+  color:#fff;
+
+  font-size:16px;
+  font-weight:600;
+
+  cursor:pointer;
+
+  transition:.25s;
+
+}
+
+.login-btn:hover{
+
+  transform:translateY(-2px);
+
+  box-shadow:0 10px 25px rgba(37,99,235,.30);
+
+}
+
+.login-btn:active{
+
+  transform:scale(.98);
+
+}
+
+/*=====================================================
+=                  SWEET ALERT
+=====================================================*/
+
+.mi-popup{
+
+  border-radius:15px;
+  font-family:'Inter',sans-serif;
+
+}
+
+.mi-title{
+
+  font-size:22px;
+  color:#d33;
+
+}
+
+.mi-btn{
+
+  background:#3a73ed !important;
+  border-radius:8px !important;
+  padding:10px 20px !important;
+
+}
+
+/*=====================================================
+=                  RESPONSIVE
+=====================================================*/
+
+@media(max-width:480px){
+
+.login-card{
+
+    width:95%;
+    padding:35px 25px;
+
+}
+
+.logo{
+
+    width:140px;
+
+}
+
+.login-card h2{
+
+    font-size:24px;
+
+}
+
 }

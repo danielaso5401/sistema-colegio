@@ -1,0 +1,133 @@
+<div class="modal-profile-container">
+
+    <div class="profile-header-actions">
+
+        <button class="btn-close-minimal" (click)="cerrar()">
+            <mat-icon>close</mat-icon>
+        </button>
+
+    </div>
+
+    <div class="profile-body">
+
+        <div class="profile-identity">
+
+            <div class="course-icon">
+                <mat-icon>menu_book</mat-icon>
+            </div>
+
+            <div class="profile-title">
+                <h2 class="profile-name">
+                    {{data.nombre}}
+                </h2>
+
+                <span
+                    class="badge-status"
+                    [ngClass]="data.estado === 'ACTIVO' ? 'status-active' : 'status-inactive'">
+
+                    <span class="pulse-dot"></span>
+
+                    {{data.estado}}
+
+                </span>
+
+            </div>
+
+        </div>
+
+        <hr class="divider">
+
+        <div class="details-grid">
+
+            <div class="detail-card">
+
+                <div class="detail-icon-box blue-box">
+                    <mat-icon>tag</mat-icon>
+                </div>
+
+                <div class="detail-info">
+                    <label>Código</label>
+                    <span class="value-code">
+                        {{data.codigo}}
+                    </span>
+                </div>
+
+            </div>
+
+            <div class="detail-card">
+
+                <div class="detail-icon-box purple-box">
+                    <mat-icon>school</mat-icon>
+                </div>
+
+                <div class="detail-info">
+                    <label>Nivel</label>
+                    <span class="value-text">
+                        {{data.nivel}}
+                    </span>
+                </div>
+
+            </div>
+
+            <div class="detail-card">
+
+                <div class="detail-icon-box orange-box">
+                    <mat-icon>schedule</mat-icon>
+                </div>
+
+                <div class="detail-info">
+                    <label>Horas</label>
+                    <span class="value-text" id="horas-value">
+                        {{data.horas}}
+                    </span>
+                </div>
+
+            </div>
+
+            <div class="detail-card">
+
+                <div class="detail-icon-box green-box">
+                    <mat-icon>business</mat-icon>
+                </div>
+
+                <div class="detail-info">
+                    <label>Organización</label>
+                    <span class="value-text">
+                        {{data.organizacion}}
+                    </span>
+                </div>
+
+            </div>
+
+            <div class="detail-card full-row">
+
+                <div class="detail-icon-box gray-box">
+                    <mat-icon>description</mat-icon>
+                </div>
+
+                <div class="detail-info">
+                    <label>Descripción</label>
+                    <span class="value-text">
+                        {{data.descripcion}}
+                    </span>
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <div class="profile-footer">
+
+        <button
+            class="btn-action-close"
+            (click)="cerrar()">
+
+            Entendido
+
+        </button>
+
+    </div>
+
+</div>

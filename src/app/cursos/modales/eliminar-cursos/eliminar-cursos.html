@@ -1,0 +1,48 @@
+<div class="delete-modal">
+
+    <div class="icon-container">
+        <mat-icon>delete_forever</mat-icon>
+    </div>
+
+    <h2>Eliminar Curso</h2>
+
+    <p>
+        ¿Está seguro que desea eliminar el curso
+        <strong>{{ curso.nombre }}</strong>?
+    </p>
+
+    <div class="course-info">
+
+        <div class="info-item">
+            <span>Código</span>
+            <strong>{{ curso.codigo }}</strong>
+        </div>
+
+        <div class="info-item">
+            <span>Nivel</span>
+            <strong>{{ curso.nivel }}</strong>
+        </div>
+
+    </div>
+
+    <div class="actions">
+
+        <button
+            class="btn-cancel"
+            (click)="cancelar()">
+
+            Cancelar
+
+        </button>
+
+        <button
+            class="btn-delete"
+            (click)="confirmar()">
+
+            Eliminar
+
+        </button>
+
+    </div>
+
+</div>

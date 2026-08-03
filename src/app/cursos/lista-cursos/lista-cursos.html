@@ -1,1 +1,234 @@
-<p>lista-cursos works!</p>
+<div class="page">
+
+    <!-- Header -->
+    <div class="header">
+
+        <div>
+            <h2>Cursos</h2>
+            <p>Administración de cursos del sistema</p>
+        </div>
+
+        <button class="btn-primary" (click)="crearCurso()">
+            <mat-icon>add</mat-icon>
+            Nuevo Curso
+        </button>
+
+    </div>
+
+    <!-- Tarjetas -->
+    <div class="cards">
+
+        <div class="card">
+
+            <div class="card-header">
+
+                <div class="card-icon blue">
+                    <mat-icon>menu_book</mat-icon>
+                </div>
+
+                <span>Total Cursos</span>
+
+            </div>
+
+            <h2>{{ totalCursos }}</h2>
+
+        </div>
+
+        <div class="card">
+
+            <div class="card-header">
+
+                <div class="card-icon green">
+                    <mat-icon>check_circle</mat-icon>
+                </div>
+
+                <span>Activos</span>
+
+            </div>
+
+            <h2>{{ activos }}</h2>
+
+        </div>
+
+        <div class="card">
+
+            <div class="card-header">
+
+                <div class="card-icon red">
+                    <mat-icon>cancel</mat-icon>
+                </div>
+
+                <span>Inactivos</span>
+
+            </div>
+
+            <h2>{{ inactivos }}</h2>
+
+        </div>
+
+    </div>
+
+    <!-- Filtros -->
+    <div class="filters">
+
+        <input
+            [(ngModel)]="searchQuery"
+            (ngModelChange)="pageIndex = 0"
+            placeholder="Buscar curso">
+
+        <select
+            [(ngModel)]="selectedNivel"
+            (ngModelChange)="pageIndex = 0">
+
+            <option value="Todos">Todos</option>
+
+            <option
+                *ngFor="let nivel of niveles"
+                [value]="nivel">
+
+                {{ nivel }}
+
+            </option>
+
+        </select>
+
+        <select
+            [(ngModel)]="selectedEstado"
+            (ngModelChange)="pageIndex = 0">
+
+            <option value="Todos">Todos</option>
+
+            <option
+                *ngFor="let estado of estados"
+                [value]="estado">
+
+                {{ estado }}
+
+            </option>
+
+        </select>
+
+    </div>
+
+    <!-- Tabla + Paginador -->
+    <div class="table-container">
+
+        <table>
+
+            <thead>
+
+                <tr>
+
+                    <th>Código</th>
+                    <th>Curso</th>
+                    <th>Nivel</th>
+                    <th>Horas</th>
+                    <th>Organización</th>
+                    <th>Estado</th>
+                    <th style="width:140px;">Acciones</th>
+
+                </tr>
+
+            </thead>
+
+            <tbody>
+
+                <tr *ngFor="let curso of cursosPaginados">
+
+                    <td>
+                        <strong>{{ curso.codigo }}</strong>
+                    </td>
+
+                    <td>
+
+                        <div class="course-info">
+
+                            <div class="course-name">
+                                {{ curso.nombre }}
+                            </div>
+
+                            <div class="course-description">
+                                {{ curso.descripcion }}
+                            </div>
+
+                        </div>
+
+                    </td>
+
+                    <td>{{ curso.nivel }}</td>
+
+                    <td>{{ curso.horas }}</td>
+
+                    <td>{{ curso.organizacion }}</td>
+
+                    <td>
+
+                        <span
+                            class="badge"
+                            [class.active]="curso.estado === 'ACTIVO'"
+                            [class.inactive]="curso.estado !== 'ACTIVO'">
+
+                            {{ curso.estado }}
+
+                        </span>
+
+                    </td>
+
+                    <td class="action-buttons">
+
+                        <button
+                            class="btn-view"
+                            (click)="verCursos(curso)"
+                            matTooltip="Ver">
+
+                            <mat-icon>visibility</mat-icon>
+
+                        </button>
+
+                        <button
+                            class="btn-edit"
+                            (click)="editarCursos(curso)"
+                            matTooltip="Editar">
+
+                            <mat-icon>edit</mat-icon>
+
+                        </button>
+
+                        <button
+                            class="btn-delete"
+                            matTooltip="Eliminar"
+                            (click)="eliminarCurso(curso)">
+
+                            <mat-icon>delete</mat-icon>
+
+                        </button>
+
+                    </td>
+
+                </tr>
+
+                <tr *ngIf="cursosFiltrados.length === 0">
+
+                    <td colspan="7" class="no-results">
+                        No se encontraron cursos.
+                    </td>
+
+                </tr>
+
+            </tbody>
+
+        </table>
+
+        <mat-paginator
+            [length]="cursosFiltrados.length"
+            [pageIndex]="pageIndex"
+            [pageSize]="pageSize"
+            [pageSizeOptions]="pageSizeOptions"
+            (page)="cambiarPagina($event)"
+            showFirstLastButtons>
+
+        </mat-paginator>
+
+    </div>
+
+</div>

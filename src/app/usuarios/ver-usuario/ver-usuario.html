@@ -1,0 +1,82 @@
+<div class="modal-overlay" (click)="cerrarModal()">
+  <div class="modal-contenido" (click)="$event.stopPropagation()">
+
+    <div class="modal-header">
+      <h2>Detalle de Usuario</h2>
+      <button class="btn-cerrar" (click)="cerrarModal()">
+        <mat-icon>close</mat-icon>
+      </button>
+    </div>
+
+    <div class="modal-body">
+
+      <div class="perfil-header">
+        <div class="avatar-grande">{{ iniciales }}</div>
+        <!-- <div class="perfil-info">
+          <h3>{{ nombreCompleto }}</h3>
+          <span class="username-text">&#64;{{ usuario.username }}</span>
+        </div> -->
+      </div>
+
+      <div class="seccion">
+        <h4><mat-icon>badge</mat-icon> Información Personal</h4>
+        <div class="fila-doble">
+          <div class="dato">
+            <span class="dato-label">Nombres</span>
+            <span class="dato-valor">{{ usuario.first_name || '---' }}</span>
+          </div>
+          <div class="dato">
+            <span class="dato-label">Apellidos</span>
+            <span class="dato-valor">{{ usuario.last_name || '---' }}</span>
+          </div>
+        </div>
+        <div class="dato">
+          <span class="dato-label">Email</span>
+          <span class="dato-valor">{{ usuario.email }}</span>
+        </div>
+      </div>
+
+      <div class="seccion">
+        <h4><mat-icon>vpn_key</mat-icon> Cuenta de Acceso</h4>
+        <div class="fila-doble">
+          <div class="dato">
+            <span class="dato-label">Username</span>
+            <span class="dato-valor">&#64;{{ usuario.username }}</span>
+          </div>
+          <!-- <div class="dato">
+            <span class="dato-label">ID Usuario</span>
+            <span class="dato-valor">#{{ usuario.id_user }}</span>
+          </div> -->
+        </div>
+      </div>
+
+      <div class="seccion">
+        <h4><mat-icon>shield</mat-icon> Rol y Permisos</h4>
+        <div class="fila-doble">
+          <div class="dato">
+            <span class="dato-label">Rol</span>
+            <span class="badge" [ngClass]="usuario.role === 'ADMIN' ? 'badge-admin' : 'badge-user'">
+              {{ usuario.role }}
+            </span>
+          </div>
+          <div class="dato">
+            <span class="dato-label">Estado</span>
+            <span class="badge" [ngClass]="usuario.status === 'ACTIVO' ? 'badge-active' : 'badge-inactive'">
+              {{ usuario.status }}
+            </span>
+          </div>
+        </div>
+        <!-- <div class="dato">
+          <span class="dato-label">ID Organización</span>
+          <span class="dato-valor">#{{ usuario.id_organization }}</span>
+        </div> -->
+      </div>
+
+    </div>
+
+    <div class="modal-footer">
+      <button class="btn-secundario" (click)="cerrarModal()">Cerrar</button>
+    </div>
+
+  </div>
+</div>

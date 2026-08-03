@@ -1,0 +1,90 @@
+.modal-body {
+  padding: 24px 24px 16px;
+  text-align: center;
+  font-family: Inter, system-ui, sans-serif;
+}
+
+.icono-alerta {
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background-color: #fee2e2;
+  color: #dc2626;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto 16px;
+}
+
+.icono-alerta mat-icon {
+  font-size: 28px;
+  width: 28px;
+  height: 28px;
+}
+
+.modal-body h2 {
+  margin: 0 0 10px;
+  font-size: 18px;
+  font-weight: 700;
+  color: #0f172a;
+}
+
+.texto-confirmacion {
+  margin: 0;
+  font-size: 14px;
+  color: #64748b;
+  line-height: 1.5;
+}
+
+.texto-confirmacion strong {
+  color: #0f172a;
+}
+
+.error-general {
+  color: #dc2626;
+  font-size: 12px;
+  font-weight: 500;
+  margin-top: 12px;
+}
+
+.modal-footer {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  padding: 0 24px 20px;
+}
+
+.btn-secundario {
+  flex: 1;
+  padding: 10px 18px;
+  border: 1px solid #cbd5e1;
+  background: white;
+  color: #334155;
+  border-radius: 8px;
+  cursor: pointer;
+  font-weight: 600;
+  font-size: 14px;
+  transition: background 0.2s;
+}
+.btn-secundario:hover:not(:disabled) { background-color: #f1f5f9; }
+.btn-secundario:disabled { opacity: 0.6; cursor: not-allowed; }
+
+.btn-peligro {
+  flex: 1;
+  padding: 10px 18px;
+  border: none;
+  background-color: #dc2626;
+  color: white;
+  border-radius: 8px;
+  cursor: pointer;
+  font-weight: 600;
+  font-size: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  transition: background 0.2s;
+}
+.btn-peligro mat-icon { font-size: 16px; width: 16px; height: 16px; }
+.btn-peligro:hover:not(:disabled) { background-color: #b91c1c; }
+.btn-peligro:disabled { opacity: 0.6; cursor: not-allowed; }

@@ -2,20 +2,39 @@
 
   <div class="login-card">
 
-    <!-- ESCUDO -->
-    <img src="assets/images/logo_colegio.png" class="logo">
+    <!-- Logo -->
+    <img src="assets/images/logo_colegio.png" class="logo" alt="Logo Colegio">
 
     <h2>Iniciar sesión</h2>
 
-    <input [(ngModel)]="username" placeholder="Usuario">
-    <input [(ngModel)]="password" type="password" placeholder="Contraseña">
+    <!-- Usuario -->
+    <input [(ngModel)]="username" type="text" placeholder="Usuario">
 
-    <!-- 🔥 LINK OLVIDÉ -->
-    <div class="forgot-container">
-      <span (click)="irRecuperar()">¿Olvidaste tu contraseña?</span>
+    <!-- Contraseña -->
+    <div class="password-container">
+
+      <input [(ngModel)]="password" [type]="mostrarPassword ? 'text' : 'password'" placeholder="Contraseña">
+
+      <button type="button" class="btn-show-password" (click)="mostrarPassword = !mostrarPassword">
+        <mat-icon>{{ mostrarPassword ? 'visibility_off' : 'visibility' }}</mat-icon>
+      </button>
+
     </div>
 
-    <button (click)="login()">Ingresar</button>
+    <!-- Recuperar contraseña -->
+    <div class="forgot-container">
+      <span (click)="irRecuperar()">
+        ¿Olvidaste tu contraseña?
+      </span>
+    </div>
+
+    <!-- Botón Login -->
+    <!-- <button type="button" (click)="login()">
+      Ingresar
+    </button> -->
+    <button class="login-btn" (click)="login()">
+      Ingresar
+    </button>
 
   </div>
 
