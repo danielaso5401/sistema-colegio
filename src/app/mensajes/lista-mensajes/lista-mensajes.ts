@@ -8,9 +8,16 @@ import Swal from 'sweetalert2';
 
 import { MensajesService } from '../../services/mensajes';
 import { StudentService } from '../../services/student';
-import { AlumnoVista, MessageLog, PagoRecordatorio, TipoMensaje } from '../../models/mensaje.model';
+import {
+  AlumnoVista,
+  FrecuenciaAsistencia,
+  MessageLog,
+  PagoRecordatorio,
+  ProgramacionAsistencia,
+  TipoMensaje
+} from '../../models/mensaje.model';
 
-type Pestana = 'recordatorios' | 'carnet' | 'asistencia' | 'historial';
+type Pestana = 'recordatorios' | 'carnet' | 'asistencia' | 'programacion' | 'historial';
 
 const TIPO_LABELS: Record<string, string> = {
   PENSION: 'Pensión',
@@ -23,7 +30,15 @@ const TIPO_MENSAJE_LABELS: Record<TipoMensaje, string> = {
   RECORDATORIO_VENCIDO: 'Recordatorio (vencido)',
   CARNET: 'Carné',
   ASISTENCIA_MENSUAL: 'Asistencia mensual',
+  ASISTENCIA_DIARIA: 'Asistencia diaria',
+  ASISTENCIA_SEMANAL: 'Asistencia semanal',
 };
+
+const DIAS_SEMANA = [
+  { value: 0, label: 'Lunes' }, { value: 1, label: 'Martes' }, { value: 2, label: 'Miércoles' },
+  { value: 3, label: 'Jueves' }, { value: 4, label: 'Viernes' }, { value: 5, label: 'Sábado' },
+  { value: 6, label: 'Domingo' },
+];
 
 const MESES = [
   { value: 1, label: 'Enero' }, { value: 2, label: 'Febrero' }, { value: 3, label: 'Marzo' },
@@ -46,6 +61,7 @@ export class ListaMensajes implements OnInit {
   private cdr = inject(ChangeDetectorRef);
 
   readonly meses = MESES;
+  readonly diasSemana = DIAS_SEMANA;
   readonly tipoLabels = TIPO_LABELS;
   readonly tipoMensajeLabels = TIPO_MENSAJE_LABELS;
 
@@ -55,6 +71,107 @@ export class ListaMensajes implements OnInit {
   cambiarPestana(p: Pestana): void {
     this.pestanaActiva = p;
     if (p === 'historial' && this.logs.length === 0) this.cargarLogs();
+    if (p === 'programacion' && !this.programacionCargada) this.cargarProgramacion();
+  }
+
+  // ===== Programación automática de asistencia =====
+  programacionCargada = false;
+  programacionGuardando = false;
+  programacionUltimoEnvio: string | null = null;
+  programacionProximoEnvio: string | null = null;
+
+  programacion: {
+    activo: boolean;
+    frecuencia: FrecuenciaAsistencia;
+    dia_semana: number;
+    dia_mes: number;
+    hora: string;
+  } = { activo: false, frecuencia: 'MENSUAL', dia_semana: 0, dia_mes: 1, hora: '07:00' };
+
+  get programacionValida(): boolean {
+    if (!this.programacion.hora) return false;
+    if (this.programacion.frecuencia === 'SEMANAL') return this.programacion.dia_semana >= 0 && this.programacion.dia_semana <= 6;
+    if (this.programacion.frecuencia === 'MENSUAL') return this.programacion.dia_mes >= 1 && this.programacion.dia_mes <= 28;
+    return true;
+  }
+
+  get textoFrecuencia(): string {
+    switch (this.programacion.frecuencia) {
+      case 'DIARIO': return `Todos los días a las ${this.programacion.hora}`;
+      case 'SEMANAL': return `Cada ${this.diasSemana[this.programacion.dia_semana].label.toLowerCase()} a las ${this.programacion.hora}`;
+      case 'MENSUAL': return `El día ${this.programacion.dia_mes} de cada mes a las ${this.programacion.hora}`;
+    }
+  }
+
+  cargarProgramacion(): void {
+    this.mensajesService.getProgramacionAsistencia().subscribe({
+      next: (resp) => {
+        const p = resp.data;
+        this.programacionCargada = true;
+        if (p) {
+          this.programacion = {
+            activo: p.activo,
+            frecuencia: p.frecuencia,
+            dia_semana: p.dia_semana ?? 0,
+            dia_mes: p.dia_mes ?? 1,
+            hora: p.hora,
+          };
+          this.programacionUltimoEnvio = p.ultimo_envio_at;
+          this.programacionProximoEnvio = p.proximo_envio;
+        }
+        this.cdr.detectChanges();
+      },
+      error: (err) => {
+        Swal.fire({ icon: 'error', title: 'No se pudo cargar la programación', text: err?.error?.message || '' });
+      }
+    });
+  }
+
+  guardarProgramacion(): void {
+    if (!this.programacionValida) {
+      Swal.fire({ icon: 'warning', title: 'Revisa el día y la hora de envío' });
+      return;
+    }
+
+    const cuerpo = {
+      activo: this.programacion.activo,
+      frecuencia: this.programacion.frecuencia,
+      dia_semana: this.programacion.frecuencia === 'SEMANAL' ? this.programacion.dia_semana : null,
+      dia_mes: this.programacion.frecuencia === 'MENSUAL' ? this.programacion.dia_mes : null,
+      hora: this.programacion.hora,
+    };
+
+    this.programacionGuardando = true;
+    this.mensajesService.guardarProgramacionAsistencia(cuerpo).subscribe({
+      next: (resp) => {
+        this.programacionGuardando = false;
+        this.programacionUltimoEnvio = resp.data?.ultimo_envio_at ?? null;
+        this.programacionProximoEnvio = resp.data?.proximo_envio ?? null;
+        Swal.fire({
+          icon: 'success',
+          title: 'Programación guardada',
+          text: this.programacion.activo ? 'Los reportes se enviarán automáticamente.' : 'La programación está desactivada.',
+          timer: 2000,
+          showConfirmButton: false
+        });
+        this.cdr.detectChanges();
+      },
+      error: (err) => {
+        this.programacionGuardando = false;
+        const errores = err?.error?.errors;
+        Swal.fire({
+          icon: 'error',
+          title: 'No se pudo guardar',
+          text: (errores && Object.values(errores)[0] as string) || err?.error?.message || 'Intenta nuevamente.'
+        });
+        this.cdr.detectChanges();
+      }
+    });
+  }
+
+  formatearFechaHora(iso: string | null): string {
+    if (!iso) return '—';
+    return new Date(iso).toLocaleString('es-PE', { dateStyle: 'medium', timeStyle: 'short' });
   }
 
   // ===== Recordatorios de pago =====

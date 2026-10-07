@@ -24,7 +24,13 @@ export interface ResultadoEnvio {
   error: string | null;
 }
 
-export type TipoMensaje = 'RECORDATORIO_PENDIENTE' | 'RECORDATORIO_VENCIDO' | 'CARNET' | 'ASISTENCIA_MENSUAL';
+export type TipoMensaje =
+  | 'RECORDATORIO_PENDIENTE'
+  | 'RECORDATORIO_VENCIDO'
+  | 'CARNET'
+  | 'ASISTENCIA_MENSUAL'
+  | 'ASISTENCIA_DIARIA'
+  | 'ASISTENCIA_SEMANAL';
 export type OrigenMensaje = 'MANUAL' | 'AUTOMATICO';
 export type EstadoMensaje = 'ENVIADO' | 'ERROR';
 
@@ -61,4 +67,18 @@ export interface AlumnoVista {
   seccion: string;
   id_grado: number;
   id_seccion: number;
+}
+
+export type FrecuenciaAsistencia = 'DIARIO' | 'SEMANAL' | 'MENSUAL';
+
+// Respuesta de GET/PUT /messaging/programacion/asistencia/
+export interface ProgramacionAsistencia {
+  configurada: boolean;
+  activo: boolean;
+  frecuencia: FrecuenciaAsistencia;
+  dia_semana: number | null; // 0 = lunes ... 6 = domingo (solo semanal)
+  dia_mes: number | null;    // 1-28 (solo mensual)
+  hora: string;              // "HH:mm"
+  ultimo_envio_at: string | null;
+  proximo_envio: string | null;
 }

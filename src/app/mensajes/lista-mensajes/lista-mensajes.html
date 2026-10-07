@@ -25,6 +25,9 @@
       <button type="button" class="tab-nav-btn" [class.active]="pestanaActiva === 'asistencia'" (click)="cambiarPestana('asistencia')">
         <mat-icon>fact_check</mat-icon> Asistencia Mensual
       </button>
+      <button type="button" class="tab-nav-btn" [class.active]="pestanaActiva === 'programacion'" (click)="cambiarPestana('programacion')">
+        <mat-icon>schedule_send</mat-icon> Programación
+      </button>
       <button type="button" class="tab-nav-btn" [class.active]="pestanaActiva === 'historial'" (click)="cambiarPestana('historial')">
         <mat-icon>history</mat-icon> Historial
       </button>
@@ -203,6 +206,80 @@
       </div>
     </div>
 
+    <!-- ===== Programación automática de asistencia ===== -->
+    <div *ngIf="pestanaActiva === 'programacion'" class="programacion-card">
+
+      <div class="programacion-cabecera">
+        <div>
+          <h3>Envío automático de asistencia</h3>
+          <p>Cada estudiante recibe por correo su reporte de asistencia según la frecuencia y hora que elijas.</p>
+        </div>
+        <label class="switch-activo">
+          <input type="checkbox" [(ngModel)]="programacion.activo">
+          <span>{{ programacion.activo ? 'Activado' : 'Desactivado' }}</span>
+        </label>
+      </div>
+
+      <div class="programacion-campos">
+        <div class="campo-box">
+          <label>Frecuencia</label>
+          <div class="campo-select-wrapper">
+            <select [(ngModel)]="programacion.frecuencia">
+              <option value="DIARIO">Diaria</option>
+              <option value="SEMANAL">Semanal</option>
+              <option value="MENSUAL">Mensual</option>
+            </select>
+            <mat-icon class="campo-chevron">expand_more</mat-icon>
+          </div>
+        </div>
+
+        <div class="campo-box" *ngIf="programacion.frecuencia === 'SEMANAL'">
+          <label>Día de la semana</label>
+          <div class="campo-select-wrapper">
+            <select [(ngModel)]="programacion.dia_semana">
+              <option *ngFor="let d of diasSemana" [ngValue]="d.value">{{ d.label }}</option>
+            </select>
+            <mat-icon class="campo-chevron">expand_more</mat-icon>
+          </div>
+        </div>
+
+        <div class="campo-box" *ngIf="programacion.frecuencia === 'MENSUAL'">
+          <label>Día del mes (1–28)</label>
+          <div class="campo-select-wrapper">
+            <input type="number" min="1" max="28" [(ngModel)]="programacion.dia_mes">
+          </div>
+        </div>
+
+        <div class="campo-box">
+          <label>Hora de envío</label>
+          <div class="campo-select-wrapper">
+            <input type="time" [(ngModel)]="programacion.hora">
+          </div>
+        </div>
+      </div>
+
+      <div class="programacion-resumen">
+        <mat-icon>event</mat-icon>
+        <span>{{ textoFrecuencia }} <em>(hora de Lima)</em></span>
+      </div>
+
+      <div class="programacion-estado">
+        <span><strong>Próximo envío:</strong> {{ programacion.activo ? formatearFechaHora(programacionProximoEnvio) : 'Programación desactivada' }}</span>
+        <span><strong>Último envío:</strong> {{ formatearFechaHora(programacionUltimoEnvio) }}</span>
+      </div>
+
+      <div class="programacion-acciones">
+        <button type="button" class="btn-primary" [disabled]="programacionGuardando || !programacionValida" (click)="guardarProgramacion()">
+          <mat-icon>save</mat-icon> {{ programacionGuardando ? 'Guardando...' : 'Guardar programación' }}
+        </button>
+      </div>
+
+      <p class="programacion-nota">
+        Los reportes cubren los datos hasta el día anterior: diario = ese día; semanal = los 7 días previos; mensual = el mes anterior.
+        Al guardar, el primer envío sale en la próxima ocurrencia (no se envía nada retroactivo).
+      </p>
+    </div>
+
     <!-- ===== Historial ===== -->
     <div *ngIf="pestanaActiva === 'historial'">
       <div class="filtros-card">
@@ -215,6 +292,8 @@
                 <option value="RECORDATORIO_PENDIENTE">Recordatorio (pendiente)</option>
                 <option value="RECORDATORIO_VENCIDO">Recordatorio (vencido)</option>
                 <option value="CARNET">Carné</option>
+                <option value="ASISTENCIA_DIARIA">Asistencia diaria</option>
+                <option value="ASISTENCIA_SEMANAL">Asistencia semanal</option>
                 <option value="ASISTENCIA_MENSUAL">Asistencia mensual</option>
               </select>
               <mat-icon class="campo-chevron">expand_more</mat-icon>

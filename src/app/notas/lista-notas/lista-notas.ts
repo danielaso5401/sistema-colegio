@@ -2,6 +2,7 @@ import { Component, ChangeDetectorRef, DestroyRef, OnInit, inject } from '@angul
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { CommonModule } from '@angular/common';
 import {
+  AbstractControl,
   FormArray,
   FormBuilder,
   FormGroup,
@@ -11,8 +12,8 @@ import {
 } from '@angular/forms';
 import { distinctUntilChanged, forkJoin, map, Observable } from 'rxjs';
 
+import { MatDialog } from '@angular/material/dialog';
 import { MatIconModule } from '@angular/material/icon';
-import { MatTableModule } from '@angular/material/table';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatTooltipModule } from '@angular/material/tooltip';
 
@@ -26,17 +27,19 @@ import { EstadoConexion } from '../../models/asistencia.model';
 import {
   Bimestre,
   CatalogoItem,
-  Componente,
+  ComponenteGrupo,
   FiltrosGrupoNotas,
   NotaGrupoBulkPayload,
+  ParametrosActa,
   RegistroNotaGrupo,
   RegistroNotaRealtime
 } from '../../models/nota.model';
+import {
+  ConfigurarEvaluaciones,
+  ConfigurarEvaluacionesData
+} from '../modales/configurar-evaluaciones/configurar-evaluaciones';
 
 const NOTA_APROBATORIA = 11;
-
-// Los 3 componentes fijos de todo bimestre, en el orden en que se muestran las columnas
-const COMPONENTES: Componente[] = ['EC1', 'EC2', 'EXAMEN'];
 
 @Component({
   selector: 'app-lista-notas',
@@ -46,7 +49,6 @@ const COMPONENTES: Componente[] = ['EC1', 'EC2', 'EXAMEN'];
     FormsModule,
     ReactiveFormsModule,
     MatIconModule,
-    MatTableModule,
     MatProgressSpinnerModule,
     MatTooltipModule
   ],
@@ -61,8 +63,7 @@ export class ListaNotas implements OnInit {
   private cdr = inject(ChangeDetectorRef);
   private destroyRef = inject(DestroyRef);
   private realtime = inject(NotaRealtimeService);
-
-  readonly COMPONENTES = COMPONENTES;
+  private dialog = inject(MatDialog);
 
   readonly bimestresDisponibles: { value: Bimestre; label: string }[] = [
     { value: 'I', label: 'Bimestre I' },
@@ -73,6 +74,14 @@ export class ListaNotas implements OnInit {
 
   // Sentinel para "Todas las secciones" en el select (0 nunca es un id real de sección)
   readonly TODAS_SECCIONES = 0;
+
+  // Componentes del grupo actual (los define la configuración de pesos del curso y bimestre)
+  componentesActuales: ComponenteGrupo[] = [];
+  // true si el curso/bimestre ya tiene pesos configurados (si no, el promedio es simple)
+  configurada = false;
+  // true si el acta de este grupo ya está cerrada: las notas quedan de solo lectura
+  actaCerrada = false;
+  cerrandoActa = false;
 
   // Tiempo real (WebSocket): estado de la conexión y filas recién actualizadas por otro cliente
   estadoConexion: EstadoConexion = 'desconectado';
@@ -87,11 +96,15 @@ export class ListaNotas implements OnInit {
     }
   }
 
-  get columnas(): string[] {
-    const cols = ['numero', 'alumno', 'codigo'];
-    if (this.filtrosForm.value.seccion === this.TODAS_SECCIONES) cols.push('seccion');
-    cols.push('ec1', 'ec2', 'examen', 'promedio', 'logro', 'condicion', 'observacion');
-    return cols;
+  // Texto de la fórmula ponderada que se muestra al pie, p. ej. "EC1 × 20% + EC2 × 30% + EXAMEN × 50%"
+  get formulaPonderada(): string {
+    return this.componentesActuales
+      .map(c => `${c.codigo} × ${c.peso ?? 0}%`)
+      .join(' + ');
+  }
+
+  get seccionEsUnica(): boolean {
+    return this.filtrosForm.value.seccion !== this.TODAS_SECCIONES;
   }
 
   // Catálogo real: Niveles (global) y Períodos (multi-tenant) son independientes entre sí;
@@ -190,17 +203,18 @@ export class ListaNotas implements OnInit {
   private aplicarCambiosRemotos(registros: RegistroNotaRealtime[]): void {
     const cursoActual = this.filtrosForm.value.curso;
     const bimestreActual = this.filtrosForm.value.bimestre;
+    const codigos = this.componentesActuales.map(c => c.codigo);
     let filasCambiadas = false;
     let conflictos = 0;
 
     registros.forEach(r => {
       if (r.id_curso !== cursoActual || r.bimestre !== bimestreActual) return;
-      if (!COMPONENTES.includes(r.tipo_evaluacion as Componente)) return;
+      if (!codigos.includes(r.tipo_evaluacion)) return;
 
       const fila = this.filasForm.controls.find(f => f.value.id_matricula === r.id_matricula);
       if (!fila) return;
 
-      const componenteCtrl = fila.get(r.tipo_evaluacion.toLowerCase());
+      const componenteCtrl = this.notaCtrl(fila, r.tipo_evaluacion);
       if (!componenteCtrl) return;
 
       const notaNumerica = r.nota !== null ? Number(r.nota) : null;
@@ -281,6 +295,9 @@ export class ListaNotas implements OnInit {
   private limpiarResultados(): void {
     this.filasForm.clear();
     this.busquedaLocal = '';
+    this.componentesActuales = [];
+    this.configurada = false;
+    this.actaCerrada = false;
   }
 
   // ===== Catálogo (Período / Nivel / Grado / Sección / Curso) =====
@@ -338,7 +355,7 @@ export class ListaNotas implements OnInit {
 
   // ===== Listado de notas =====
 
-  claseNota(nota: number | null): 'nota-ad' | 'nota-a' | 'nota-b' | 'nota-c' | 'nota-vacia' {
+  claseNota(nota: number | null | undefined): 'nota-ad' | 'nota-a' | 'nota-b' | 'nota-c' | 'nota-vacia' {
     if (nota === null || nota === undefined) return 'nota-vacia';
     if (nota >= 18) return 'nota-ad';
     if (nota >= 14) return 'nota-a';
@@ -354,6 +371,11 @@ export class ListaNotas implements OnInit {
     return 'C';
   }
 
+  // Grupo de control de un componente (EC1, EC2, EXAMEN, ...) dentro de una fila
+  notaCtrl(fila: AbstractControl, codigo: string): FormGroup | null {
+    return (fila.get('notas')?.get(codigo) as FormGroup) ?? null;
+  }
+
   private crearComponenteGroup(comp?: { id_nota: number | null; nota: number | null }): FormGroup {
     return this.fb.group({
       id_nota: [comp?.id_nota ?? null],
@@ -361,7 +383,21 @@ export class ListaNotas implements OnInit {
     });
   }
 
+  // Código que lleva la observación visible: EXAMEN si existe, si no el último componente
+  private get codigoObservacion(): string | null {
+    const codigos = this.componentesActuales.map(c => c.codigo);
+    if (codigos.includes('EXAMEN')) return 'EXAMEN';
+    return codigos.length ? codigos[codigos.length - 1] : null;
+  }
+
   private crearFilaForm(registro: RegistroNotaGrupo): FormGroup {
+    const notas = this.fb.group({});
+    this.componentesActuales.forEach(c => {
+      notas.addControl(c.codigo, this.crearComponenteGroup(registro.notas[c.codigo]));
+    });
+
+    const observacion = registro.notas[this.codigoObservacion ?? '']?.observacion ?? null;
+
     return this.fb.group({
       id_matricula: [registro.id_matricula],
       id_estudiante: [registro.id_estudiante],
@@ -370,29 +406,36 @@ export class ListaNotas implements OnInit {
       nombres: [registro.nombres],
       apellidos: [registro.apellidos],
       foto: [registro.foto],
-      ec1: this.crearComponenteGroup(registro.notas.EC1),
-      ec2: this.crearComponenteGroup(registro.notas.EC2),
-      examen: this.crearComponenteGroup(registro.notas.EXAMEN),
-      observacion: [registro.notas.EXAMEN?.observacion ?? registro.notas.EC2?.observacion ?? registro.notas.EC1?.observacion ?? null]
+      notas,
+      observacion: [observacion]
     });
   }
 
-  // Promedio del alumno = promedio de los componentes que ya tengan nota (ignora los vacíos)
-  promedioFila(fila: FormGroup): number | null {
-    const valores = [fila.value.ec1?.nota, fila.value.ec2?.nota, fila.value.examen?.nota]
-      .filter((n): n is number => n !== null && n !== undefined);
+  // Promedio del alumno. Con pesos configurados: sum(nota × peso) / 100, solo si ya están todas
+  // las notas (igual que el backend). Sin pesos: promedio simple de las notas registradas.
+  promedioFila(fila: AbstractControl): number | null {
+    const valores = this.componentesActuales.map(c => this.notaCtrl(fila, c.codigo)?.value?.nota);
 
-    if (valores.length === 0) return null;
-    return Math.round((valores.reduce((a, b) => a + b, 0) / valores.length) * 100) / 100;
+    if (this.configurada) {
+      if (valores.some(v => v === null || v === undefined)) return null;
+      const suma = this.componentesActuales.reduce(
+        (acc, c, i) => acc + Number(valores[i]) * (c.peso ?? 0), 0
+      );
+      return Math.round((suma / 100) * 100) / 100;
+    }
+
+    const presentes = valores.filter((n): n is number => n !== null && n !== undefined);
+    if (presentes.length === 0) return null;
+    return Math.round((presentes.reduce((a, b) => a + Number(b), 0) / presentes.length) * 100) / 100;
   }
 
-  condicionFila(fila: FormGroup): 'aprobado' | 'desaprobado' | 'pendiente' {
+  condicionFila(fila: AbstractControl): 'aprobado' | 'desaprobado' | 'pendiente' {
     const promedio = this.promedioFila(fila);
     if (promedio === null) return 'pendiente';
     return promedio >= NOTA_APROBATORIA ? 'aprobado' : 'desaprobado';
   }
 
-  nombreCompletoFila(fila: FormGroup): string {
+  nombreCompletoFila(fila: AbstractControl): string {
     const v = fila.value;
     return `${v.apellidos ?? ''}, ${v.nombres ?? ''}`.replace(/^, /, '').replace(/, $/, '');
   }
@@ -463,6 +506,13 @@ export class ListaNotas implements OnInit {
         this.cargandoGrupo = false;
 
         const registros = resultados.flat();
+
+        // Los componentes y el estado de la configuración vienen en cada fila; se toman del primero
+        const primero = registros[0];
+        this.componentesActuales = primero?.componentes ?? [];
+        this.configurada = primero?.configurada ?? false;
+        this.actaCerrada = registros.length > 0 && registros.every(r => r.acta_cerrada);
+
         registros.forEach(r => this.filasForm.push(this.crearFilaForm(r)));
 
         this.cdr.detectChanges();
@@ -492,10 +542,103 @@ export class ListaNotas implements OnInit {
     });
   }
 
+  // ===== Evaluaciones, pesos y acta =====
+
+  private datosConfiguracion(): ConfigurarEvaluacionesData {
+    return {
+      idCurso: this.filtrosForm.value.curso!,
+      nombreCurso: this.cursoSeleccionadoNombre,
+      bimestre: this.filtrosForm.value.bimestre!,
+      nombreBimestre: this.bimestreSeleccionadoNombre
+    };
+  }
+
+  configurarEvaluaciones(): void {
+    const ref = this.dialog.open(ConfigurarEvaluaciones, {
+      width: '640px',
+      maxWidth: '95vw',
+      disableClose: true,
+      data: this.datosConfiguracion()
+    });
+
+    ref.afterClosed().subscribe((guardado: boolean) => {
+      if (guardado && this.filasForm.length > 0) this.buscarNotas();
+    });
+  }
+
+  private parametrosActa(): ParametrosActa {
+    const v = this.filtrosForm.value;
+    return {
+      id_curso: v.curso!,
+      id_periodo: v.periodo!,
+      id_grado: v.grado!,
+      id_seccion: v.seccion!,
+      bimestre: v.bimestre!
+    };
+  }
+
+  // Cerrar solo tiene sentido si el grupo está completo: el backend lo vuelve a validar
+  get puedeCerrarActa(): boolean {
+    return this.seccionEsUnica
+      && this.configurada
+      && !this.actaCerrada
+      && this.filasForm.length > 0
+      && this.filasForm.controls.every(f => this.promedioFila(f) !== null);
+  }
+
+  cerrarActa(): void {
+    if (!this.puedeCerrarActa) return;
+
+    Swal.fire({
+      icon: 'warning',
+      title: '¿Cerrar el acta?',
+      text: 'Una vez cerrada, las notas de este grupo no podrán modificarse ni eliminarse.',
+      showCancelButton: true,
+      confirmButtonText: 'Sí, cerrar acta',
+      cancelButtonText: 'Cancelar'
+    }).then(res => {
+      if (!res.isConfirmed) return;
+
+      this.cerrandoActa = true;
+      this.notaService.cerrarActa(this.parametrosActa()).subscribe({
+        next: () => {
+          this.cerrandoActa = false;
+          Swal.fire({ icon: 'success', title: 'Acta cerrada', timer: 1800, showConfirmButton: false });
+          this.buscarNotas();
+        },
+        error: (err) => {
+          this.cerrandoActa = false;
+          const errores = err?.error?.errors;
+          Swal.fire({
+            icon: 'error',
+            title: 'No se pudo cerrar el acta',
+            text: (errores && Object.values(errores)[0] as string) || err?.error?.message || 'Intenta nuevamente.'
+          });
+          this.cdr.detectChanges();
+        }
+      });
+    });
+  }
+
+  imprimirActa(): void {
+    if (!this.seccionEsUnica) return;
+
+    this.notaService.descargarActaPdf(this.parametrosActa()).subscribe({
+      next: (blob) => {
+        const url = URL.createObjectURL(blob);
+        window.open(url, '_blank');
+        setTimeout(() => URL.revokeObjectURL(url), 60000);
+      },
+      error: () => {
+        Swal.fire({ icon: 'error', title: 'No se pudo generar el acta', text: 'Intenta nuevamente.' });
+      }
+    });
+  }
+
   // ===== Guardado =====
 
   guardarNotas(): void {
-    if (this.filasForm.length === 0) return;
+    if (this.filasForm.length === 0 || this.actaCerrada) return;
 
     if (this.filasForm.invalid) {
       this.filasForm.markAllAsTouched();
@@ -510,22 +653,23 @@ export class ListaNotas implements OnInit {
     this.guardando = true;
 
     const registros: NotaGrupoBulkPayload['registros'] = [];
+    const codigoObs = this.codigoObservacion;
 
     this.filasForm.controls.forEach(f => {
       const v = f.getRawValue();
 
-      (['ec1', 'ec2', 'examen'] as const).forEach((clave, index) => {
-        const comp = v[clave];
+      this.componentesActuales.forEach(c => {
+        const comp = v.notas[c.codigo];
         // Solo se envía si ya existía (para poder actualizarlo, incluso a null) o si ahora tiene un valor
         if (comp.id_nota === null && comp.nota === null) return;
 
         registros.push({
           id_nota: comp.id_nota,
           id_matricula: v.id_matricula,
-          tipo_evaluacion: COMPONENTES[index],
+          tipo_evaluacion: c.codigo,
           nota: comp.nota,
-          // La observación visible es una sola por alumno: se guarda en el componente EXAMEN
-          observacion: clave === 'examen' ? v.observacion : null
+          // La observación visible es una sola por alumno: se guarda en el componente de observación
+          observacion: c.codigo === codigoObs ? v.observacion : null
         });
       });
     });
