@@ -1,0 +1,48 @@
+<div class="delete-modal">
+
+    <div class="icon-container">
+        <mat-icon>delete_forever</mat-icon>
+    </div>
+
+    <h2>Eliminar Profesor</h2>
+
+    <p>
+        ¿Está seguro que desea eliminar el profesor
+        <strong>{{ profesor.nombres }} {{ profesor.apellidos }}</strong>?
+    </p>
+
+    <div class="course-info">
+
+        <div class="info-item">
+            <span>DNI</span>
+            <strong>{{ profesor.dni }}</strong>
+        </div>
+
+        <div class="info-item">
+            <span>Especialidad</span>
+            <strong>{{ profesor.especialidad }}</strong>
+        </div>
+
+    </div>
+
+    <div class="actions">
+
+        <button
+            class="btn-cancel"
+            (click)="cancelar()">
+
+            Cancelar
+
+        </button>
+
+        <button
+            class="btn-delete"
+            (click)="confirmar()">
+
+            Eliminar
+
+        </button>
+
+    </div>
+
+</div>

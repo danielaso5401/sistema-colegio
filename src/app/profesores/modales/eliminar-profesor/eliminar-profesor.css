@@ -1,0 +1,97 @@
+.delete-modal{
+    padding:32px;
+    text-align:center;
+    font-family:Inter,system-ui,sans-serif;
+}
+
+.icon-container{
+    width:80px;
+    height:80px;
+    margin:0 auto 20px;
+    border-radius:50%;
+    background:#fef2f2;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+}
+
+.icon-container mat-icon{
+    color:#dc2626;
+    font-size:42px;
+    width:42px;
+    height:42px;
+}
+
+.delete-modal h2{
+    margin:0;
+    color:#0f172a;
+    font-size:28px;
+    font-weight:700;
+}
+
+.delete-modal p{
+    margin-top:12px;
+    color:#64748b;
+    line-height:1.5;
+}
+
+.course-info{
+    margin-top:24px;
+    background:#f8fafc;
+    border:1px solid #e2e8f0;
+    border-radius:12px;
+    padding:16px;
+}
+
+.info-item{
+    display:flex;
+    justify-content:space-between;
+    margin-bottom:10px;
+}
+
+.info-item:last-child{
+    margin-bottom:0;
+}
+
+.info-item span{
+    color:#64748b;
+}
+
+.info-item strong{
+    color:#0f172a;
+}
+
+.actions{
+    margin-top:28px;
+    display:flex;
+    justify-content:center;
+    gap:12px;
+}
+
+.btn-cancel{
+    border:1px solid #cbd5e1;
+    background:white;
+    color:#334155;
+    padding:10px 24px;
+    border-radius:10px;
+    cursor:pointer;
+    font-weight:600;
+}
+
+.btn-cancel:hover{
+    background:#f8fafc;
+}
+
+.btn-delete{
+    border:none;
+    background:#dc2626;
+    color:white;
+    padding:10px 24px;
+    border-radius:10px;
+    cursor:pointer;
+    font-weight:600;
+}
+
+.btn-delete:hover{
+    background:#b91c1c;
+}

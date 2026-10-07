@@ -1,0 +1,267 @@
+<div class="gestion-container">
+
+  <div class="header-row">
+    <div class="title-section">
+      <h1>Mensajes</h1>
+      <p>Envía correos de recordatorio de pago, carné con QR y reportes de asistencia mensual</p>
+    </div>
+  </div>
+
+  <div class="loading-catalogo" *ngIf="cargando">
+    <mat-spinner diameter="18"></mat-spinner> Cargando...
+  </div>
+
+  <ng-container *ngIf="!cargando">
+
+    <!-- Pestañas -->
+    <div class="tabs-nav">
+      <button type="button" class="tab-nav-btn" [class.active]="pestanaActiva === 'recordatorios'" (click)="cambiarPestana('recordatorios')">
+        <mat-icon>payments</mat-icon> Recordatorios de Pago
+        <span class="tab-badge" *ngIf="(pendientes.length + vencidos.length) > 0">{{ pendientes.length + vencidos.length }}</span>
+      </button>
+      <button type="button" class="tab-nav-btn" [class.active]="pestanaActiva === 'carnet'" (click)="cambiarPestana('carnet')">
+        <mat-icon>badge</mat-icon> Carné
+      </button>
+      <button type="button" class="tab-nav-btn" [class.active]="pestanaActiva === 'asistencia'" (click)="cambiarPestana('asistencia')">
+        <mat-icon>fact_check</mat-icon> Asistencia Mensual
+      </button>
+      <button type="button" class="tab-nav-btn" [class.active]="pestanaActiva === 'historial'" (click)="cambiarPestana('historial')">
+        <mat-icon>history</mat-icon> Historial
+      </button>
+    </div>
+
+    <!-- ===== Recordatorios de pago ===== -->
+    <div *ngIf="pestanaActiva === 'recordatorios'">
+
+      <div class="toolbar-acciones" *ngIf="(pendientes.length + vencidos.length) > 0">
+        <span class="texto-seleccion">{{ seleccionados.size }} seleccionado(s)</span>
+        <button type="button" class="btn-primary" [disabled]="seleccionados.size === 0 || enviandoRecordatorios" (click)="enviarSeleccionados()">
+          <mat-icon>send</mat-icon> Enviar seleccionados
+        </button>
+      </div>
+
+      <div class="empty-state" *ngIf="(pendientes.length + vencidos.length) === 0">
+        <mat-icon>task_alt</mat-icon>
+        <p>No hay pagos pendientes ni vencidos por recordar. ¡Todo al día!</p>
+      </div>
+
+      <div class="seccion-tabla" *ngIf="vencidos.length > 0">
+        <h3 class="seccion-titulo seccion-titulo-danger"><mat-icon>error</mat-icon> Vencidos ({{ vencidos.length }})</h3>
+        <table class="tabla-mensajes">
+          <thead>
+            <tr>
+              <th class="th-check"><input type="checkbox" [checked]="vencidos.every(p => seleccionados.has(p.id_pago))" (change)="toggleSeleccionarTodos(vencidos)"></th>
+              <th>Estudiante</th>
+              <th>Código</th>
+              <th>Grado</th>
+              <th>Concepto</th>
+              <th>Monto</th>
+              <th>Venció</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let p of vencidos">
+              <td><input type="checkbox" [checked]="seleccionados.has(p.id_pago)" (change)="toggleSeleccion(p.id_pago)"></td>
+              <td class="celda-nombre">{{ p.estudiante }}</td>
+              <td>{{ p.codigo }}</td>
+              <td>{{ p.grado }} "{{ p.seccion }}"</td>
+              <td>{{ tipoLabels[p.tipo] }}</td>
+              <td>S/ {{ p.monto }}</td>
+              <td class="celda-danger">{{ formatearFecha(p.fecha_pago) }}</td>
+              <td>
+                <button type="button" class="btn-mini-accion" [disabled]="enviandoRecordatorios" (click)="enviarUno(p)" title="Enviar recordatorio">
+                  <mat-icon>send</mat-icon>
+                </button>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="seccion-tabla" *ngIf="pendientes.length > 0">
+        <h3 class="seccion-titulo"><mat-icon>schedule</mat-icon> Próximos a vencer ({{ pendientes.length }})</h3>
+        <table class="tabla-mensajes">
+          <thead>
+            <tr>
+              <th class="th-check"><input type="checkbox" [checked]="pendientes.every(p => seleccionados.has(p.id_pago))" (change)="toggleSeleccionarTodos(pendientes)"></th>
+              <th>Estudiante</th>
+              <th>Código</th>
+              <th>Grado</th>
+              <th>Concepto</th>
+              <th>Monto</th>
+              <th>Vence</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let p of pendientes">
+              <td><input type="checkbox" [checked]="seleccionados.has(p.id_pago)" (change)="toggleSeleccion(p.id_pago)"></td>
+              <td class="celda-nombre">{{ p.estudiante }}</td>
+              <td>{{ p.codigo }}</td>
+              <td>{{ p.grado }} "{{ p.seccion }}"</td>
+              <td>{{ tipoLabels[p.tipo] }}</td>
+              <td>S/ {{ p.monto }}</td>
+              <td>{{ formatearFecha(p.fecha_pago) }}</td>
+              <td>
+                <button type="button" class="btn-mini-accion" [disabled]="enviandoRecordatorios" (click)="enviarUno(p)" title="Enviar recordatorio">
+                  <mat-icon>send</mat-icon>
+                </button>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ===== Carné ===== -->
+    <div *ngIf="pestanaActiva === 'carnet'">
+      <div class="buscador-box">
+        <mat-icon>search</mat-icon>
+        <input type="text" placeholder="Buscar por nombre o código..." [(ngModel)]="busquedaAlumno">
+      </div>
+
+      <table class="tabla-mensajes">
+        <thead>
+          <tr>
+            <th>Estudiante</th>
+            <th>Código</th>
+            <th>Grado</th>
+            <th>Correo</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let a of alumnosFiltrados">
+            <td class="celda-nombre">{{ a.estudiante }}</td>
+            <td>{{ a.codigo }}</td>
+            <td>{{ a.grado }} "{{ a.seccion }}"</td>
+            <td [class.celda-sin-correo]="!a.email">{{ a.email || 'Sin correo registrado' }}</td>
+            <td>
+              <button type="button" class="btn-mini-accion" [disabled]="enviandoCarnetId === a.id_estudiante || !a.email" (click)="enviarCarnet(a)" title="Enviar carné por correo">
+                <mat-icon>{{ enviandoCarnetId === a.id_estudiante ? 'hourglass_top' : 'badge' }}</mat-icon>
+              </button>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- ===== Asistencia mensual ===== -->
+    <div *ngIf="pestanaActiva === 'asistencia'">
+      <div class="filtros-card">
+        <div class="filtros-campos">
+          <div class="campo-box">
+            <label>Mes</label>
+            <div class="campo-select-wrapper">
+              <select [(ngModel)]="asistenciaMes">
+                <option *ngFor="let m of meses" [ngValue]="m.value">{{ m.label }}</option>
+              </select>
+              <mat-icon class="campo-chevron">expand_more</mat-icon>
+            </div>
+          </div>
+          <div class="campo-box">
+            <label>Año</label>
+            <div class="campo-select-wrapper">
+              <input type="number" [(ngModel)]="asistenciaAnio">
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="buscador-box">
+        <mat-icon>search</mat-icon>
+        <input type="text" placeholder="Buscar por nombre o código..." [(ngModel)]="busquedaAlumno">
+      </div>
+
+      <table class="tabla-mensajes">
+        <thead>
+          <tr>
+            <th class="th-check"></th>
+            <th>Estudiante</th>
+            <th>Código</th>
+            <th>Grado</th>
+            <th>Correo</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let a of alumnosFiltrados" [class.fila-seleccionada]="asistenciaAlumno?.id_estudiante === a.id_estudiante" (click)="seleccionarAlumnoAsistencia(a)">
+            <td><input type="radio" name="alumno-asistencia" [checked]="asistenciaAlumno?.id_estudiante === a.id_estudiante" (click)="seleccionarAlumnoAsistencia(a)"></td>
+            <td class="celda-nombre">{{ a.estudiante }}</td>
+            <td>{{ a.codigo }}</td>
+            <td>{{ a.grado }} "{{ a.seccion }}"</td>
+            <td [class.celda-sin-correo]="!a.email">{{ a.email || 'Sin correo registrado' }}</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <div class="barra-flotante" *ngIf="asistenciaAlumno">
+        <span><strong>{{ asistenciaAlumno.estudiante }}</strong> — {{ meses[asistenciaMes - 1].label }} {{ asistenciaAnio }}</span>
+        <button type="button" class="btn-primary" [disabled]="enviandoAsistencia" (click)="enviarAsistencia()">
+          <mat-icon>send</mat-icon> Enviar reporte
+        </button>
+      </div>
+    </div>
+
+    <!-- ===== Historial ===== -->
+    <div *ngIf="pestanaActiva === 'historial'">
+      <div class="filtros-card">
+        <div class="filtros-campos">
+          <div class="campo-box campo-box-ancho">
+            <label>Tipo</label>
+            <div class="campo-select-wrapper">
+              <select [(ngModel)]="filtroTipoLog" (ngModelChange)="cargarLogs()">
+                <option value="">Todos</option>
+                <option value="RECORDATORIO_PENDIENTE">Recordatorio (pendiente)</option>
+                <option value="RECORDATORIO_VENCIDO">Recordatorio (vencido)</option>
+                <option value="CARNET">Carné</option>
+                <option value="ASISTENCIA_MENSUAL">Asistencia mensual</option>
+              </select>
+              <mat-icon class="campo-chevron">expand_more</mat-icon>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="loading-catalogo" *ngIf="cargandoLogs">
+        <mat-spinner diameter="18"></mat-spinner> Cargando historial...
+      </div>
+
+      <div class="empty-state" *ngIf="!cargandoLogs && logs.length === 0">
+        <mat-icon>mail</mat-icon>
+        <p>Aún no se ha enviado ningún correo.</p>
+      </div>
+
+      <table class="tabla-mensajes" *ngIf="!cargandoLogs && logs.length > 0">
+        <thead>
+          <tr>
+            <th>Fecha</th>
+            <th>Tipo</th>
+            <th>Origen</th>
+            <th>Destinatario</th>
+            <th>Asunto</th>
+            <th>Estado</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let l of logs">
+            <td>{{ l.created_at | date:'dd/MM/yyyy HH:mm' }}</td>
+            <td>{{ tipoMensajeLabels[l.tipo] }}</td>
+            <td>
+              <span class="chip-origen" [class.chip-automatico]="l.origen === 'AUTOMATICO'">{{ l.origen === 'AUTOMATICO' ? 'Automático' : 'Manual' }}</span>
+            </td>
+            <td>{{ l.destinatario }}</td>
+            <td class="celda-asunto">{{ l.asunto }}</td>
+            <td>
+              <span class="chip-estado" [class.chip-error]="l.estado === 'ERROR'" [title]="l.detalle_error || ''">
+                {{ l.estado === 'ENVIADO' ? 'Enviado' : 'Error' }}
+              </span>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+  </ng-container>
+
+</div>

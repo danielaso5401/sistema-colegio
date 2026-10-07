@@ -45,6 +45,11 @@
         placeholder="Buscar por nombre o código...">
     </div>
 
+    <select [(ngModel)]="selectedNivel" class="filter-select">
+      <option value="Todos">Todos los niveles</option>
+      <option *ngFor="let nivel of niveles" [value]="nivel">{{ nivel }}</option>
+    </select>
+
     <select [(ngModel)]="selectedGrado" class="filter-select">
       <option value="Todos">Todos los grados</option>
       <option *ngFor="let grado of grados" [value]="grado">{{ grado }}</option>
@@ -61,8 +66,9 @@
       <thead>
         <tr>
           <th>CÓDIGO</th>
-          <th class="text-center">QR</th> 
+          <th class="text-center">QR</th>
           <th>NOMBRE</th>
+          <th>NIVEL</th>
           <th>GRADO</th>
           <th>SECCIÓN</th>
           <th>ESTADO</th>
@@ -76,13 +82,11 @@
           
           <td class="text-center">
             <div class="qr-container-table">
-              <a [href]="'https://quickchart.io/qr?text=' + student.codigo + '&size=300&margin=1'" 
-                 target="_blank" 
-                 title="Click para expandir e imprimir QR">
-                <img [src]="'https://quickchart.io/qr?text=' + student.codigo + '&size=60&margin=0'" 
-                     class="qr-mini-img" 
+              <button type="button" class="qr-mini-btn" (click)="verQr(student)" title="Ver código QR">
+                <img [src]="'https://quickchart.io/qr?text=' + student.codigo + '&size=60&margin=0'"
+                     class="qr-mini-img"
                      alt="QR {{ student.codigo }}">
-              </a>
+              </button>
             </div>
           </td>
 
@@ -101,6 +105,13 @@
             </div>
           </td>
 
+          <td>
+            <span class="badge-nivel" [ngClass]="{
+              'badge-inicial': student.nivel === 'INICIAL',
+              'badge-primaria': student.nivel === 'PRIMARIA',
+              'badge-secundaria': student.nivel === 'SECUNDARIA'
+            }">{{ student.nivel }}</span>
+          </td>
           <td>{{ student.grado }}</td>
           <td>{{ student.seccion }}</td>
           <td>
@@ -125,7 +136,7 @@
         </tr>
 
         <tr *ngIf="estudiantesFiltrados.length === 0">
-          <td colspan="8" class="no-results"> No se encontraron estudiantes con los filtros seleccionados.
+          <td colspan="9" class="no-results"> No se encontraron estudiantes con los filtros seleccionados.
           </td>
         </tr>
       </tbody>

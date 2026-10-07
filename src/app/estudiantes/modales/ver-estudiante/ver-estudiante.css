@@ -37,9 +37,57 @@
   height: 18px;
 }
 
+/* ===== Pestañas: Datos del Estudiante / Apoderados ===== */
+.tabs-perfil ::ng-deep .mat-mdc-tab-header {
+  border-bottom: 1px solid #f1f5f9;
+  padding: 0 32px;
+}
+
+.tabs-perfil ::ng-deep .mdc-tab .mdc-tab__text-label {
+  color: #64748b;
+  font-weight: 600;
+  font-size: 13px;
+}
+
+.tabs-perfil ::ng-deep .mdc-tab--active .mdc-tab__text-label {
+  color: #2563eb;
+}
+
+.tabs-perfil ::ng-deep .mdc-tab-indicator__content--underline {
+  border-color: #2563eb;
+  border-top-width: 3px;
+}
+
+.tab-icon {
+  font-size: 16px;
+  width: 16px;
+  height: 16px;
+  margin-right: 6px;
+  vertical-align: middle;
+}
+
+.tab-count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 16px;
+  height: 16px;
+  padding: 0 4px;
+  margin-left: 6px;
+  border-radius: 999px;
+  background: #eef2ff;
+  color: #4338ca;
+  font-size: 10px;
+  font-weight: 700;
+}
+
 /* Cuerpo del Perfil */
 .profile-body {
-  padding: 0 32px 24px 32px;
+  padding: 20px 32px 24px 32px;
+}
+
+.apoderados-body {
+  min-height: 200px;
 }
 
 /* ACOPLE: Contenedor flex superior en dos columnas (Split) */
@@ -260,6 +308,106 @@
 
 .email-link {
   color: #2563eb;
+}
+
+/* ===== Tarjetas de Apoderado (solo lectura) ===== */
+.apoderado-view-card {
+  border: 1px solid #f1f5f9;
+  border-radius: 14px;
+  padding: 18px;
+  margin-bottom: 16px;
+}
+
+.apoderado-view-card:last-child {
+  margin-bottom: 0;
+}
+
+.apoderado-view-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.apoderado-avatar {
+  width: 44px;
+  height: 44px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #a78bfa 0%, #7c3aed 100%);
+  color: #ffffff;
+  font-size: 18px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-transform: uppercase;
+}
+
+.apoderado-view-header h3 {
+  margin: 0 0 4px 0;
+  font-size: 15px;
+  font-weight: 700;
+  color: #0f172a;
+}
+
+.badge-parentesco {
+  display: inline-flex;
+  padding: 2px 10px;
+  border-radius: 30px;
+  background-color: #faf5ff;
+  color: #9333ea;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.badge-principal {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 10px;
+  margin-left: 6px;
+  border-radius: 30px;
+  background-color: #dbeafe;
+  color: #1d4ed8;
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
+/* Cargando apoderados */
+.apoderados-loading {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 50px 20px;
+  color: #64748b;
+  font-size: 13px;
+}
+
+/* Estado vacío */
+.empty-apoderados {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 50px 20px;
+  color: #94a3b8;
+  text-align: center;
+}
+
+.empty-apoderados mat-icon {
+  font-size: 36px;
+  width: 36px;
+  height: 36px;
+  margin-bottom: 10px;
+}
+
+.empty-apoderados p {
+  margin: 0;
+  font-size: 13px;
 }
 
 /* Footer del Modal */

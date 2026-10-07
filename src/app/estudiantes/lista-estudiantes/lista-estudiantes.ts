@@ -3,18 +3,23 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { MatIconModule } from '@angular/material/icon';
 import { MatDialog, MatDialogModule } from '@angular/material/dialog';
+import { forkJoin } from 'rxjs';
 import { CrearEstudiante } from '../modales/crear-estudiante/crear-estudiante';
 import { EliminarEstudiante } from '../modales/eliminar-estudiante/eliminar-estudiante';
 import { EditarEstudiante } from '../modales/editar-estudiante/editar-estudiante';
 import { VerEstudiante } from '../modales/ver-estudiante/ver-estudiante';
+import { QrEstudiante } from '../modales/qr-estudiante/qr-estudiante';
 import { StudentService } from '../../services/student';
+import { AcademicoService } from '../../services/academico';
 
 interface Estudiante {
+  id: number;
   codigo: string;
   nombre: string;
   email: string;
   grado: string;
   seccion: string;
+  nivel: string;
   estado: 'Activo' | 'Inactivo';
   contacto: string;
   foto: string;
@@ -32,18 +37,21 @@ export class ListaEstudiantes implements OnInit {
   constructor(
     private dialog: MatDialog,
     private cdr: ChangeDetectorRef,
-    private studentService: StudentService
+    private studentService: StudentService,
+    private academicoService: AcademicoService
   ) {}
 
   // Filtros vinculados mediante ngModel
   searchQuery: string = '';
   selectedGrado: string = 'Todos';
+  selectedNivel: string = 'Todos';
   selectedEstado: string = 'Todos';
 
-  grados: string[] = ['3ro', '4to', '5to'];
+  grados: string[] = [];
+  niveles: string[] = [];
   estados: string[] = ['Activo', 'Inactivo'];
-  
-  // Datos de los alumnos reflejados en tu tabla  
+
+  // Datos de los alumnos reflejados en tu tabla
   estudiantes: Estudiante[] = [];
   ngOnInit(): void {
     this.obtenerEstudiantes();
@@ -69,9 +77,10 @@ export class ListaEstudiantes implements OnInit {
                          estudiante.codigo.toLowerCase().includes(this.searchQuery.toLowerCase());
       
       const matchGrado = this.selectedGrado === 'Todos' || estudiante.grado === this.selectedGrado;
+      const matchNivel = this.selectedNivel === 'Todos' || estudiante.nivel === this.selectedNivel;
       const matchEstado = this.selectedEstado === 'Todos' || estudiante.estado === this.selectedEstado;
 
-      return matchQuery && matchGrado && matchEstado;
+      return matchQuery && matchGrado && matchNivel && matchEstado;
     });
   }
   agregarEstudiante(): void {
@@ -84,14 +93,16 @@ export class ListaEstudiantes implements OnInit {
       panelClass: 'modal-estudiante'
     });
 
-    dialogRef.afterClosed().subscribe((resultado: any) => {
-      if (resultado) {
-        // Actualizamos la referencia
-        this.estudiantes = [resultado, ...this.estudiantes]; 
-        
+    dialogRef.afterClosed().subscribe((creado: boolean) => {
+      if (creado) {
+        // El estudiante ya quedó guardado en el backend: recargamos la lista real
+        // en vez de intentar armar la fila a mano con datos que no tenemos completos.
+        this.obtenerEstudiantes();
+
         // Limpiamos los filtros
-        this.searchQuery = ''; 
+        this.searchQuery = '';
         this.selectedGrado = 'Todos';
+        this.selectedNivel = 'Todos';
         this.selectedEstado = 'Todos';
       }
     });
@@ -105,19 +116,32 @@ export class ListaEstudiantes implements OnInit {
   });
   }
 
+  verQr(estudiante: Estudiante): void {
+    this.dialog.open(QrEstudiante, {
+      width: '440px',
+      maxWidth: '95vw',
+      autoFocus: false,
+      panelClass: 'qr-dialog',
+      backdropClass: 'qr-backdrop-blur',
+      data: { codigo: estudiante.codigo, nombre: estudiante.nombre }
+    });
+  }
+
   editarEstudiante(estudiante: Estudiante): void {
   const dialogRef = this.dialog.open(EditarEstudiante, {
-    width: '550px',
+    width: '1400px',
+    maxWidth: '95vw',
+    maxHeight: '95vh',
     disableClose: true,
+    autoFocus: false,
+    panelClass: 'modal-estudiante',
     data: estudiante
   });
 
-  dialogRef.afterClosed().subscribe((resultado: Estudiante | undefined) => {
-    if (resultado) {
-      // Reemplazamos el elemento antiguo por el modificado rompiendo referencia para refrescar la tabla
-      this.estudiantes = this.estudiantes.map(e => e.codigo === resultado.codigo ? resultado : e);
-      console.log('Ficha de estudiante actualizada en el listado.');
-      this.cdr.detectChanges();
+  dialogRef.afterClosed().subscribe((actualizado: boolean) => {
+    if (actualizado) {
+      // El cambio ya quedó guardado en el backend: recargamos la lista real
+      this.obtenerEstudiantes();
     }
   });
   }
@@ -139,16 +163,32 @@ export class ListaEstudiantes implements OnInit {
   }
   obtenerEstudiantes(): void {
 
-    this.studentService.getAllView().subscribe({
+    forkJoin({
+      estudiantesRaw: this.studentService.getAllView(),
+      grados: this.academicoService.getGrados(),
+      niveles: this.academicoService.getNiveles()
+    }).subscribe({
 
-      next: (response: any[]) => {
+      next: ({ estudiantesRaw, grados, niveles }) => {
 
-        this.estudiantes = response.map(item => ({
+        this.grados = grados.map(g => g.nombre);
+        this.niveles = niveles.map(n => n.nombre);
+
+        // Un grado trae su id_level (FK); con eso resolvemos a qué nivel pertenece cada grado por nombre
+        const nivelPorGrado = new Map<string, string>();
+        grados.forEach(g => {
+          const nivel = niveles.find(n => n.id === g.id_level);
+          if (nivel) nivelPorGrado.set(g.nombre, nivel.nombre);
+        });
+
+        this.estudiantes = (estudiantesRaw ?? []).map((item: any) => ({
+          id: item.id ?? item.id_estudiante,
           codigo: item.codigo,
           nombre: item.estudiante,
           email: item.email,
           grado: item.grado,
           seccion: item.seccion,
+          nivel: nivelPorGrado.get(item.grado) ?? '—',
           estado: item.estado === 'ACTIVO' ? 'Activo' : 'Inactivo',
           contacto: item.telefono,
           foto: item.photo_url
@@ -156,9 +196,9 @@ export class ListaEstudiantes implements OnInit {
         this.cdr.detectChanges();
 
       },
-      
+
       error: (err) => {
-        console.error(err);
+        console.error('Error al cargar estudiantes y catálogo académico', err);
       }
 
     });

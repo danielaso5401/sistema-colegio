@@ -5,88 +5,194 @@
     </button>
   </div>
 
-  <div class="profile-body">
-    
-    <div class="profile-identity-split">
-      
-      <div class="identity-left">
-        <div class="avatar-container-img" *ngIf="data.foto; else inicialPlaceholder">
-          <img [src]="data.foto" class="profile-real-img" alt="Foto de {{ data.nombre }}">
+  <mat-tab-group class="tabs-perfil" animationDuration="150ms">
+
+    <!-- ===================================== -->
+    <!-- TAB 1: DATOS DEL ESTUDIANTE -->
+    <!-- ===================================== -->
+    <mat-tab>
+      <ng-template mat-tab-label>
+        <mat-icon class="tab-icon">school</mat-icon>
+        Datos del Estudiante
+      </ng-template>
+
+      <div class="profile-body">
+
+        <div class="profile-identity-split">
+
+          <div class="identity-left">
+            <div class="avatar-container-img" *ngIf="data.foto; else inicialPlaceholder">
+              <img [src]="data.foto" class="profile-real-img" alt="Foto de {{ data.nombre }}">
+            </div>
+            <ng-template #inicialPlaceholder>
+              <div class="avatar-circle">
+                {{ data.nombre.charAt(0) }}
+              </div>
+            </ng-template>
+
+            <h2 class="profile-name">{{ data.nombre }}</h2>
+            <span class="badge-status" [ngClass]="data.estado === 'Activo' ? 'status-active' : 'status-inactive'">
+              <span class="pulse-dot"></span>
+              {{ data.estado }}
+            </span>
+          </div>
+
+          <div class="identity-right">
+            <div class="profile-qr-box">
+              <a [href]="'https://quickchart.io/qr?text=' + data.codigo + '&size=500&margin=2'"
+                 target="_blank"
+                 title="Click para expandir QR">
+                <img [src]="'https://quickchart.io/qr?text=' + data.codigo + '&size=90&margin=1'"
+                     class="profile-qr-img"
+                     alt="QR">
+              </a>
+              <span class="qr-hint-text">QR Acceso</span>
+            </div>
+          </div>
+
         </div>
-        <ng-template #inicialPlaceholder>
-          <div class="avatar-circle">
-            {{ data.nombre.charAt(0) }}
+
+        <hr class="divider">
+
+        <div class="details-grid">
+
+          <div class="detail-card">
+            <div class="detail-icon-box blue-box">
+              <mat-icon>fingerprint</mat-icon>
+            </div>
+            <div class="detail-info">
+              <label>Código Estudiante</label>
+              <span class="value-code">{{ data.codigo }}</span>
+            </div>
+          </div>
+
+          <div class="detail-card">
+            <div class="detail-icon-box purple-box">
+              <mat-icon>school</mat-icon>
+            </div>
+            <div class="detail-info">
+              <label>Aula / Asignación</label>
+              <span class="value-text">{{ data.grado }} "{{ data.seccion }}"</span>
+            </div>
+          </div>
+
+          <div class="detail-card full-row">
+            <div class="detail-icon-box gray-box">
+              <mat-icon>mail</mat-icon>
+            </div>
+            <div class="detail-info">
+              <label>Correo Electrónico</label>
+              <span class="value-text email-link">{{ data.email }}</span>
+            </div>
+          </div>
+
+          <div class="detail-card full-row">
+            <div class="detail-icon-box green-box">
+              <mat-icon>call</mat-icon>
+            </div>
+            <div class="detail-info">
+              <label>Teléfono de Contacto</label>
+              <span class="value-text">{{ data.contacto || 'No registrado' }}</span>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </mat-tab>
+
+    <!-- ===================================== -->
+    <!-- TAB 2: APODERADOS -->
+    <!-- ===================================== -->
+    <mat-tab>
+      <ng-template mat-tab-label>
+        <mat-icon class="tab-icon">family_restroom</mat-icon>
+        Apoderados
+        <span class="tab-count" *ngIf="apoderados.length">{{ apoderados.length }}</span>
+      </ng-template>
+
+      <div class="profile-body apoderados-body">
+
+        <div class="apoderados-loading" *ngIf="cargandoApoderados">
+          <mat-spinner diameter="32"></mat-spinner>
+          <p>Cargando apoderados...</p>
+        </div>
+
+        <div class="empty-apoderados" *ngIf="!cargandoApoderados && errorApoderados">
+          <mat-icon>error_outline</mat-icon>
+          <p>{{ errorApoderados }}</p>
+        </div>
+
+        <ng-container *ngIf="!cargandoApoderados && !errorApoderados">
+        <ng-container *ngIf="apoderados.length; else sinApoderados">
+          <div class="apoderado-view-card" *ngFor="let apoderado of apoderados; let i = index">
+
+            <div class="apoderado-view-header">
+              <div class="apoderado-avatar">{{ (apoderado.nombres || '?').charAt(0) }}</div>
+              <div>
+                <h3>{{ apoderado.nombres }} {{ apoderado.apellidos }}</h3>
+                <span class="badge-parentesco">{{ apoderado.parentesco }}</span>
+                <span class="badge-principal" *ngIf="apoderado.es_principal">Principal</span>
+              </div>
+            </div>
+
+            <div class="details-grid">
+
+              <div class="detail-card">
+                <div class="detail-icon-box blue-box">
+                  <mat-icon>badge</mat-icon>
+                </div>
+                <div class="detail-info">
+                  <label>DNI</label>
+                  <span class="value-code">{{ apoderado.dni || 'No registrado' }}</span>
+                </div>
+              </div>
+
+              <div class="detail-card">
+                <div class="detail-icon-box green-box">
+                  <mat-icon>call</mat-icon>
+                </div>
+                <div class="detail-info">
+                  <label>Teléfono</label>
+                  <span class="value-text">{{ apoderado.telefono || 'No registrado' }}</span>
+                </div>
+              </div>
+
+              <div class="detail-card full-row">
+                <div class="detail-icon-box gray-box">
+                  <mat-icon>mail</mat-icon>
+                </div>
+                <div class="detail-info">
+                  <label>Correo Electrónico</label>
+                  <span class="value-text email-link">{{ apoderado.email || 'No registrado' }}</span>
+                </div>
+              </div>
+
+              <div class="detail-card full-row" *ngIf="apoderado.direccion">
+                <div class="detail-icon-box purple-box">
+                  <mat-icon>home</mat-icon>
+                </div>
+                <div class="detail-info">
+                  <label>Dirección</label>
+                  <span class="value-text">{{ apoderado.direccion }}</span>
+                </div>
+              </div>
+
+            </div>
+          </div>
+        </ng-container>
+
+        <ng-template #sinApoderados>
+          <div class="empty-apoderados">
+            <mat-icon>family_restroom</mat-icon>
+            <p>No hay apoderados registrados para este estudiante.</p>
           </div>
         </ng-template>
-        
-        <h2 class="profile-name">{{ data.nombre }}</h2>
-        <span class="badge-status" [ngClass]="data.estado === 'Activo' ? 'status-active' : 'status-inactive'">
-          <span class="pulse-dot"></span>
-          {{ data.estado }}
-        </span>
+        </ng-container>
+
       </div>
+    </mat-tab>
 
-      <div class="identity-right">
-        <div class="profile-qr-box">
-          <a [href]="'https://quickchart.io/qr?text=' + data.codigo + '&size=500&margin=2'" 
-             target="_blank" 
-             title="Click para expandir QR">
-            <img [src]="'https://quickchart.io/qr?text=' + data.codigo + '&size=90&margin=1'" 
-                 class="profile-qr-img" 
-                 alt="QR">
-          </a>
-          <span class="qr-hint-text">QR Acceso</span>
-        </div>
-      </div>
-
-    </div>
-
-    <hr class="divider">
-
-    <div class="details-grid">
-      
-      <div class="detail-card">
-        <div class="detail-icon-box blue-box">
-          <mat-icon>fingerprint</mat-icon>
-        </div>
-        <div class="detail-info">
-          <label>Código Estudiante</label>
-          <span class="value-code">{{ data.codigo }}</span>
-        </div>
-      </div>
-
-      <div class="detail-card">
-        <div class="detail-icon-box purple-box">
-          <mat-icon>school</mat-icon>
-        </div>
-        <div class="detail-info">
-          <label>Aula / Asignación</label>
-          <span class="value-text">{{ data.grado }} "{{ data.seccion }}"</span>
-        </div>
-      </div>
-
-      <div class="detail-card full-row">
-        <div class="detail-icon-box gray-box">
-          <mat-icon>mail</mat-icon>
-        </div>
-        <div class="detail-info">
-          <label>Correo Electrónico</label>
-          <span class="value-text email-link">{{ data.email }}</span>
-        </div>
-      </div>
-
-      <div class="detail-card full-row">
-        <div class="detail-icon-box green-box">
-          <mat-icon>call</mat-icon>
-        </div>
-        <div class="detail-info">
-          <label>Teléfono de Contacto</label>
-          <span class="value-text">{{ data.contacto || 'No registrado' }}</span>
-        </div>
-      </div>
-
-    </div>
-  </div>
+  </mat-tab-group>
 
   <div class="profile-footer">
     <button class="btn-action-close" (click)="cerrar()">

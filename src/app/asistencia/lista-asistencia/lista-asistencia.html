@@ -1,0 +1,554 @@
+<div class="gestion-container">
+
+  <!-- Navegación superior -->
+  <div class="tabs-nav">
+    <button type="button" class="tab-nav-btn" [class.active]="vistaActiva === 'diario'" (click)="cambiarVista('diario')">
+      <mat-icon>assignment</mat-icon> Registro Diario
+    </button>
+    <button type="button" class="tab-nav-btn" [class.active]="vistaActiva === 'historial'" (click)="cambiarVista('historial')">
+      <mat-icon>calendar_month</mat-icon> Historial
+    </button>
+    <button type="button" class="tab-nav-btn" [class.active]="vistaActiva === 'estadisticas'" (click)="cambiarVista('estadisticas')">
+      <mat-icon>bar_chart</mat-icon> Estadísticas
+    </button>
+
+    <span class="pill-vivo" [class.pill-vivo-on]="estadoConexion === 'conectado'"
+          [class.pill-vivo-conectando]="estadoConexion === 'conectando'"
+          matTooltip="Los cambios de asistencia hechos desde otros dispositivos se reflejan aquí automáticamente">
+      <span class="pill-vivo-punto"></span>{{ etiquetaConexion }}
+    </span>
+  </div>
+  <!-- CONTEXTO DE REGISTRO: Período y Nivel son independientes; Grado depende de Nivel; Sección depende de Grado -->
+  <form [formGroup]="filtrosForm" class="contexto-card">
+    <span class="contexto-titulo">Contexto de Registro</span>
+
+    <div class="contexto-campos">
+      <div class="campo-box">
+        <label>Período</label>
+        <div class="campo-select-wrapper">
+          <select formControlName="periodo">
+            <option [ngValue]="null" disabled>Selecciona</option>
+            <option *ngFor="let p of periodosDisponibles" [ngValue]="p.id">{{ p.nombre }}</option>
+          </select>
+          <mat-icon class="campo-chevron">expand_more</mat-icon>
+        </div>
+      </div>
+
+      <div class="campo-box">
+        <label>Nivel</label>
+        <div class="campo-select-wrapper">
+          <select formControlName="nivel">
+            <option [ngValue]="null" disabled>Selecciona</option>
+            <option *ngFor="let n of nivelesDisponibles" [ngValue]="n.id">{{ n.nombre }}</option>
+          </select>
+          <mat-icon class="campo-chevron">expand_more</mat-icon>
+        </div>
+      </div>
+
+      <div class="campo-box" [class.campo-bloqueado]="filtrosForm.get('grado')?.disabled"
+           [matTooltip]="tooltipBloqueo('grado')" [matTooltipDisabled]="!filtrosForm.get('grado')?.disabled">
+        <label>Grado</label>
+        <div class="campo-select-wrapper">
+          <select formControlName="grado">
+            <option [ngValue]="null" disabled>Selecciona</option>
+            <option *ngFor="let g of gradosDisponibles" [ngValue]="g.id">{{ g.nombre }}</option>
+          </select>
+          <mat-icon class="campo-chevron" *ngIf="!filtrosForm.get('grado')?.disabled">expand_more</mat-icon>
+          <mat-icon class="campo-candado" *ngIf="filtrosForm.get('grado')?.disabled">lock</mat-icon>
+        </div>
+      </div>
+
+      <div class="campo-box" [class.campo-bloqueado]="filtrosForm.get('seccion')?.disabled"
+           [matTooltip]="tooltipBloqueo('seccion')" [matTooltipDisabled]="!filtrosForm.get('seccion')?.disabled">
+        <label>Sección</label>
+        <div class="campo-select-wrapper">
+          <select formControlName="seccion">
+            <option [ngValue]="null" disabled>Selecciona</option>
+            <option [ngValue]="TODAS_SECCIONES">Todas las secciones</option>
+            <option *ngFor="let s of seccionesDisponibles" [ngValue]="s.id">{{ s.nombre }}</option>
+          </select>
+          <mat-icon class="campo-chevron" *ngIf="!filtrosForm.get('seccion')?.disabled">expand_more</mat-icon>
+          <mat-icon class="campo-candado" *ngIf="filtrosForm.get('seccion')?.disabled">lock</mat-icon>
+        </div>
+      </div>
+
+      <div class="campo-box" *ngIf="vistaActiva === 'diario'">
+        <label>Fecha</label>
+        <div class="campo-select-wrapper campo-fecha-wrapper">
+          <mat-icon class="campo-icono-fecha">calendar_today</mat-icon>
+          <input type="date" formControlName="fecha" [max]="fechaMaxima">
+        </div>
+      </div>
+
+      <ng-container *ngIf="vistaActiva !== 'diario'">
+        <div class="campo-box">
+          <label>Desde</label>
+          <div class="campo-select-wrapper campo-fecha-wrapper">
+            <mat-icon class="campo-icono-fecha">calendar_today</mat-icon>
+            <input type="date" [formControl]="rangoForm.controls.fechaInicio" [max]="fechaMaxima">
+          </div>
+        </div>
+        <div class="campo-box">
+          <label>Hasta</label>
+          <div class="campo-select-wrapper campo-fecha-wrapper">
+            <mat-icon class="campo-icono-fecha">calendar_today</mat-icon>
+            <input type="date" [formControl]="rangoForm.controls.fechaFin" [max]="fechaMaxima">
+          </div>
+        </div>
+      </ng-container>
+
+      <button class="btn-buscar" type="button" *ngIf="vistaActiva === 'diario'"
+              [disabled]="filtrosForm.invalid || cargandoGrupo" (click)="buscarAsistencia()">
+        <mat-spinner *ngIf="cargandoGrupo" diameter="18"></mat-spinner>
+        <mat-icon *ngIf="!cargandoGrupo">search</mat-icon>
+        Buscar
+      </button>
+
+      <button class="btn-buscar" type="button" *ngIf="vistaActiva !== 'diario'"
+              [disabled]="filtrosForm.invalid || rangoForm.invalid || cargandoHistorial" (click)="buscarHistorial()">
+        <mat-spinner *ngIf="cargandoHistorial" diameter="18"></mat-spinner>
+        <mat-icon *ngIf="!cargandoHistorial">search</mat-icon>
+        Buscar
+      </button>
+    </div>
+
+    <span class="error-hora" *ngIf="vistaActiva !== 'diario' && rangoForm.errors?.['rangoInvalido'] && (rangoForm.touched || historialBuscado)">
+      La fecha "Hasta" no puede ser anterior a "Desde".
+    </span>
+
+    <div class="breadcrumb-linea" *ngIf="mostrarContexto && vistaActiva === 'diario'">
+      <span>{{ periodoSeleccionadoNombre }}</span>
+      <mat-icon class="breadcrumb-sep">chevron_right</mat-icon>
+      <span>{{ nivelSeleccionadoNombre }}</span>
+      <mat-icon class="breadcrumb-sep">chevron_right</mat-icon>
+      <span class="breadcrumb-destacado">{{ gradoSeleccionadoNombre }} "{{ seccionSeleccionadaNombre }}"</span>
+      <mat-icon class="breadcrumb-sep">chevron_right</mat-icon>
+      <span class="breadcrumb-fecha">{{ formatearFechaLarga(filtrosForm.value.fecha!) }}</span>
+      <span class="breadcrumb-punto">·</span>
+      <span>{{ filasForm.length }} estudiante{{ filasForm.length === 1 ? '' : 's' }}</span>
+    </div>
+
+    <div class="breadcrumb-linea" *ngIf="mostrarContexto && vistaActiva !== 'diario'">
+      <span>{{ periodoSeleccionadoNombre }}</span>
+      <mat-icon class="breadcrumb-sep">chevron_right</mat-icon>
+      <span>{{ nivelSeleccionadoNombre }}</span>
+      <mat-icon class="breadcrumb-sep">chevron_right</mat-icon>
+      <span class="breadcrumb-destacado">{{ gradoSeleccionadoNombre }} "{{ seccionSeleccionadaNombre }}"</span>
+      <mat-icon class="breadcrumb-sep">chevron_right</mat-icon>
+      <span class="breadcrumb-fecha">{{ formatearFechaCorta(rangoForm.value.fechaInicio!) }} – {{ formatearFechaCorta(rangoForm.value.fechaFin!) }}</span>
+      <ng-container *ngIf="historialBuscado">
+        <span class="breadcrumb-punto">·</span>
+        <span>{{ registrosHistorial.length }} registro{{ registrosHistorial.length === 1 ? '' : 's' }}</span>
+      </ng-container>
+    </div>
+  </form>
+
+  <div class="loading-catalogo" *ngIf="cargandoCatalogo">
+    <mat-spinner diameter="18"></mat-spinner> Cargando catálogo de períodos y grados...
+  </div>
+
+  <!-- ============ REGISTRO DIARIO ============ -->
+  <ng-container *ngIf="vistaActiva === 'diario'">
+
+  <div class="header-row">
+    <div class="title-section">
+      <h1>Control de Asistencia</h1>
+      <p>Selecciona período, nivel, grado, sección y fecha para registrar o revisar la asistencia</p>
+    </div>
+    <button class="btn-primary" [disabled]="filasForm.length === 0 || guardando" (click)="guardarAsistencia()">
+      <mat-spinner *ngIf="guardando" diameter="18"></mat-spinner>
+      <mat-icon *ngIf="!guardando">save</mat-icon>
+      Guardar Asistencia
+    </button>
+  </div>
+  <!-- KPIs -->
+  <div class="kpi-grid-v2" *ngIf="resumen as r">
+    <div class="kpi-card-v2">
+      <div class="kpi-card-v2-header">
+        <div class="kpi-icon-circle kpi-icon-verde"><mat-icon>check_circle</mat-icon></div>
+        <span class="kpi-label-v2">Asistió</span>
+      </div>
+      <div class="kpi-number-v2 kpi-numero-verde">{{ r.asistieron }}</div>
+    </div>
+
+    <div class="kpi-card-v2">
+      <div class="kpi-card-v2-header">
+        <div class="kpi-icon-circle kpi-icon-ambar"><mat-icon>schedule</mat-icon></div>
+        <span class="kpi-label-v2">Tardanza</span>
+      </div>
+      <div class="kpi-number-v2 kpi-numero-ambar">{{ r.tardanzas }}</div>
+    </div>
+
+    <div class="kpi-card-v2">
+      <div class="kpi-card-v2-header">
+        <div class="kpi-icon-circle kpi-icon-rojo"><mat-icon>cancel</mat-icon></div>
+        <span class="kpi-label-v2">Falta</span>
+      </div>
+      <div class="kpi-number-v2 kpi-numero-rojo">{{ r.faltas }}</div>
+    </div>
+
+    <div class="kpi-card-v2">
+      <div class="kpi-card-v2-header">
+        <div class="kpi-icon-circle kpi-icon-azul"><mat-icon>description</mat-icon></div>
+        <span class="kpi-label-v2">Justificado</span>
+      </div>
+      <div class="kpi-number-v2 kpi-numero-azul">{{ r.justificados }}</div>
+    </div>
+  </div>
+
+  <ng-container *ngIf="filasForm.length > 0; else sinResultados">
+
+    <div class="toolbar-tabla">
+      <div class="search-input-wrapper">
+        <mat-icon class="search-icon">search</mat-icon>
+        <input type="text" [(ngModel)]="busquedaLocal" [ngModelOptions]="{standalone: true}"
+               placeholder="Buscar en la lista por nombre o código...">
+      </div>
+
+      <div class="acciones-masivas">
+        <button class="btn-masivo btn-masivo-asiste" (click)="marcarTodos('ASISTIO')">
+          <mat-icon>check_circle</mat-icon> Marcar todos ASISTIÓ
+        </button>
+        <button class="btn-masivo btn-masivo-falta" (click)="marcarTodos('FALTA')">
+          <mat-icon>cancel</mat-icon> Marcar todos FALTA
+        </button>
+      </div>
+    </div>
+
+    <div class="table-responsive">
+      <table mat-table [dataSource]="filasFiltradas" class="asistencia-table">
+
+        <ng-container matColumnDef="foto">
+          <th mat-header-cell *matHeaderCellDef></th>
+          <td mat-cell *matCellDef="let fila">
+            <div class="table-avatar-wrapper">
+              <img *ngIf="fila.value.foto; else letraPlaceholder" [src]="fila.value.foto" class="table-avatar-img">
+              <ng-template #letraPlaceholder>
+                <div class="table-avatar-fallback">{{ fila.value.nombres.charAt(0) }}</div>
+              </ng-template>
+            </div>
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="alumno">
+          <th mat-header-cell *matHeaderCellDef class="col-alumno">ALUMNO</th>
+          <td mat-cell *matCellDef="let fila" class="col-alumno">
+            <span class="name-text">{{ fila.value.nombres }}</span>
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="codigo">
+          <th mat-header-cell *matHeaderCellDef>CÓDIGO</th>
+          <td mat-cell *matCellDef="let fila" class="font-medium">{{ fila.value.codigo }}</td>
+        </ng-container>
+
+        <ng-container matColumnDef="seccion">
+          <th mat-header-cell *matHeaderCellDef>SECCIÓN</th>
+          <td mat-cell *matCellDef="let fila">
+            <span class="badge-seccion">{{ seccionNombre(fila.value.id_seccion) }}</span>
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="estado">
+          <th mat-header-cell *matHeaderCellDef>ESTADO</th>
+          <td mat-cell *matCellDef="let fila">
+            <mat-button-toggle-group [formControl]="$any(fila.get('estado'))" class="toggle-estado" aria-label="Estado de asistencia">
+              <mat-button-toggle value="ASISTIO" class="toggle-asiste" matTooltip="Asistió">
+                <mat-icon>check_circle</mat-icon>
+              </mat-button-toggle>
+              <mat-button-toggle value="TARDANZA" class="toggle-tardanza" matTooltip="Tardanza">
+                <mat-icon>schedule</mat-icon>
+              </mat-button-toggle>
+              <mat-button-toggle value="FALTA" class="toggle-falta" matTooltip="Falta">
+                <mat-icon>cancel</mat-icon>
+              </mat-button-toggle>
+              <mat-button-toggle value="JUSTIFICADO" class="toggle-justificado" matTooltip="Justificado">
+                <mat-icon>description</mat-icon>
+              </mat-button-toggle>
+            </mat-button-toggle-group>
+            <span class="sin-marcar-hint" *ngIf="!fila.value.estado">Sin marcar</span>
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="hora_entrada">
+          <th mat-header-cell *matHeaderCellDef>H. ENTRADA</th>
+          <td mat-cell *matCellDef="let fila">
+            <mat-form-field appearance="outline" class="campo-celda campo-hora"
+                             [class.campo-bloqueado]="$any(fila.get('hora_entrada')).disabled"
+                             matTooltip="No aplica: el alumno está marcado como Falta"
+                             [matTooltipDisabled]="!$any(fila.get('hora_entrada')).disabled">
+              <input matInput [matTimepicker]="pickerEntrada" [formControl]="$any(fila.get('hora_entrada'))" placeholder="--:--">
+              <mat-timepicker-toggle matIconSuffix [for]="pickerEntrada"
+                                      *ngIf="!$any(fila.get('hora_entrada')).disabled"></mat-timepicker-toggle>
+              <mat-icon matSuffix class="icono-candado" *ngIf="$any(fila.get('hora_entrada')).disabled">lock</mat-icon>
+              <mat-timepicker #pickerEntrada interval="15 minutes"></mat-timepicker>
+            </mat-form-field>
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="hora_salida">
+          <th mat-header-cell *matHeaderCellDef>H. SALIDA</th>
+          <td mat-cell *matCellDef="let fila">
+            <mat-form-field appearance="outline" class="campo-celda campo-hora"
+                             [class.campo-bloqueado]="$any(fila.get('hora_salida')).disabled"
+                             matTooltip="No aplica: el alumno está marcado como Falta"
+                             [matTooltipDisabled]="!$any(fila.get('hora_salida')).disabled">
+              <input matInput [matTimepicker]="pickerSalida" [formControl]="$any(fila.get('hora_salida'))" placeholder="--:--">
+              <mat-timepicker-toggle matIconSuffix [for]="pickerSalida"
+                                      *ngIf="!$any(fila.get('hora_salida')).disabled"></mat-timepicker-toggle>
+              <mat-icon matSuffix class="icono-candado" *ngIf="$any(fila.get('hora_salida')).disabled">lock</mat-icon>
+              <mat-timepicker #pickerSalida interval="15 minutes"></mat-timepicker>
+            </mat-form-field>
+            <span class="error-hora" *ngIf="fila.errors?.['horaInvalida']">La salida no puede ser antes que la entrada</span>
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="observacion">
+          <th mat-header-cell *matHeaderCellDef>OBSERVACIÓN</th>
+          <td mat-cell *matCellDef="let fila">
+            <mat-form-field appearance="outline" class="campo-celda campo-observacion">
+              <input matInput type="text" [formControl]="$any(fila.get('observacion'))"
+                     placeholder="Motivo de la justificación...">
+            </mat-form-field>
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="acciones">
+          <th mat-header-cell *matHeaderCellDef class="text-center">ACCIONES</th>
+          <td mat-cell *matCellDef="let fila" class="text-center">
+            <button class="btn-action btn-guardar-fila"
+                    [disabled]="guardandoFilaId === fila.value.id_asistencia"
+                    (click)="guardarFila(fila)"
+                    matTooltip="Guardar solo este registro">
+              <mat-spinner *ngIf="guardandoFilaId === fila.value.id_asistencia" diameter="16"></mat-spinner>
+              <mat-icon *ngIf="guardandoFilaId !== fila.value.id_asistencia">save</mat-icon>
+            </button>
+          </td>
+        </ng-container>
+
+        <tr mat-header-row *matHeaderRowDef="columnas"></tr>
+        <tr mat-row *matRowDef="let row; columns: columnas;"
+            [class.fila-actualizada]="filasActualizadas.has(row.value.id_asistencia)"></tr>
+      </table>
+
+      <div class="no-results" *ngIf="filasFiltradas.length === 0">
+        No se encontraron alumnos con ese nombre o código.
+      </div>
+    </div>
+
+  </ng-container>
+
+  <ng-template #sinResultados>
+    <div class="empty-state" *ngIf="!cargandoGrupo">
+      <mat-icon>groups</mat-icon>
+      <p *ngIf="filtrosForm.invalid">Completa período, nivel, grado, sección y fecha, luego presiona "Buscar".</p>
+      <p *ngIf="filtrosForm.valid">No hay alumnos matriculados para ese grado y sección, o aún no has presionado "Buscar".</p>
+    </div>
+  </ng-template>
+
+  </ng-container>
+
+  <!-- ============ HISTORIAL ============ -->
+  <ng-container *ngIf="vistaActiva === 'historial'">
+
+    <div class="header-row">
+      <div class="title-section">
+        <h1>Historial de Asistencia</h1>
+        <p>Consulta el resumen diario de asistencia del grado y sección elegidos en el rango de fechas seleccionado</p>
+      </div>
+    </div>
+
+    <div class="loading-catalogo" *ngIf="cargandoHistorial">
+      <mat-spinner diameter="18"></mat-spinner> Cargando historial...
+    </div>
+
+    <ng-container *ngIf="!cargandoHistorial">
+
+      <div class="kpi-grid-v2" *ngIf="resumenHistorial as r">
+        <div class="kpi-card-v2">
+          <div class="kpi-card-v2-header">
+            <div class="kpi-icon-circle kpi-icon-verde"><mat-icon>check_circle</mat-icon></div>
+            <span class="kpi-label-v2">Asistió</span>
+          </div>
+          <div class="kpi-number-v2 kpi-numero-verde">{{ r.asistieron }}</div>
+        </div>
+        <div class="kpi-card-v2">
+          <div class="kpi-card-v2-header">
+            <div class="kpi-icon-circle kpi-icon-ambar"><mat-icon>schedule</mat-icon></div>
+            <span class="kpi-label-v2">Tardanza</span>
+          </div>
+          <div class="kpi-number-v2 kpi-numero-ambar">{{ r.tardanzas }}</div>
+        </div>
+        <div class="kpi-card-v2">
+          <div class="kpi-card-v2-header">
+            <div class="kpi-icon-circle kpi-icon-rojo"><mat-icon>cancel</mat-icon></div>
+            <span class="kpi-label-v2">Falta</span>
+          </div>
+          <div class="kpi-number-v2 kpi-numero-rojo">{{ r.faltas }}</div>
+        </div>
+        <div class="kpi-card-v2">
+          <div class="kpi-card-v2-header">
+            <div class="kpi-icon-circle kpi-icon-azul"><mat-icon>description</mat-icon></div>
+            <span class="kpi-label-v2">Justificado</span>
+          </div>
+          <div class="kpi-number-v2 kpi-numero-azul">{{ r.justificados }}</div>
+        </div>
+      </div>
+
+      <div class="stats-card" *ngIf="historialDias.length > 0">
+        <span class="stats-card-titulo">Detalle por día</span>
+        <table class="historial-table">
+          <thead>
+            <tr>
+              <th>Fecha</th>
+              <th>Total</th>
+              <th>Asistió</th>
+              <th>Tardanza</th>
+              <th>Falta</th>
+              <th>Justificado</th>
+              <th>% Asistencia</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let d of historialDias">
+              <td class="font-medium" style="text-transform: capitalize;">{{ formatearFechaLarga(d.fecha) }}</td>
+              <td>{{ d.total }}</td>
+              <td class="celda-verde">{{ d.total > 0 ? d.asistieron : '–' }}</td>
+              <td class="celda-ambar">{{ d.total > 0 ? d.tardanzas : '–' }}</td>
+              <td class="celda-rojo">{{ d.total > 0 ? d.faltas : '–' }}</td>
+              <td class="celda-azul">{{ d.total > 0 ? d.justificados : '–' }}</td>
+              <td>
+                <div class="mini-barra-wrapper" *ngIf="d.total > 0; else sinRegistrar">
+                  <div class="mini-barra-fondo">
+                    <div class="mini-barra-relleno" [class.mini-barra-baja]="d.porcentaje < 80"
+                         [style.width.%]="d.porcentaje"></div>
+                  </div>
+                  <span class="mini-barra-texto">{{ d.porcentaje }}%</span>
+                </div>
+                <ng-template #sinRegistrar><span class="sin-marcar-hint">Sin registrar</span></ng-template>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="empty-state" *ngIf="historialDias.length === 0">
+        <mat-icon>calendar_month</mat-icon>
+        <p *ngIf="filtrosForm.invalid || rangoForm.invalid">Completa período, nivel, grado, sección y el rango de fechas, luego presiona "Buscar".</p>
+        <p *ngIf="filtrosForm.valid && rangoForm.valid">No hay días con asistencia registrada en ese rango de fechas.</p>
+      </div>
+
+    </ng-container>
+
+  </ng-container>
+
+  <!-- ============ ESTADÍSTICAS ============ -->
+  <ng-container *ngIf="vistaActiva === 'estadisticas'">
+
+    <div class="header-row">
+      <div class="title-section">
+        <h1>Estadísticas de Asistencia</h1>
+        <p>Tendencia y ranking de inasistencias del grado y sección elegidos en el rango de fechas seleccionado</p>
+      </div>
+    </div>
+
+    <div class="loading-catalogo" *ngIf="cargandoHistorial">
+      <mat-spinner diameter="18"></mat-spinner> Cargando estadísticas...
+    </div>
+
+    <ng-container *ngIf="!cargandoHistorial">
+
+      <div class="kpi-grid-v2" *ngIf="resumenHistorial as r">
+        <div class="kpi-card-v2">
+          <div class="kpi-card-v2-header">
+            <div class="kpi-icon-circle kpi-icon-verde"><mat-icon>check_circle</mat-icon></div>
+            <span class="kpi-label-v2">Asistió</span>
+          </div>
+          <div class="kpi-number-v2 kpi-numero-verde">{{ r.asistieron }}</div>
+        </div>
+        <div class="kpi-card-v2">
+          <div class="kpi-card-v2-header">
+            <div class="kpi-icon-circle kpi-icon-ambar"><mat-icon>schedule</mat-icon></div>
+            <span class="kpi-label-v2">Tardanza</span>
+          </div>
+          <div class="kpi-number-v2 kpi-numero-ambar">{{ r.tardanzas }}</div>
+        </div>
+        <div class="kpi-card-v2">
+          <div class="kpi-card-v2-header">
+            <div class="kpi-icon-circle kpi-icon-rojo"><mat-icon>cancel</mat-icon></div>
+            <span class="kpi-label-v2">Falta</span>
+          </div>
+          <div class="kpi-number-v2 kpi-numero-rojo">{{ r.faltas }}</div>
+        </div>
+        <div class="kpi-card-v2">
+          <div class="kpi-card-v2-header">
+            <div class="kpi-icon-circle kpi-icon-azul"><mat-icon>description</mat-icon></div>
+            <span class="kpi-label-v2">Justificado</span>
+          </div>
+          <div class="kpi-number-v2 kpi-numero-azul">{{ r.justificados }}</div>
+        </div>
+      </div>
+
+      <div class="stats-card" *ngIf="historialDias.length > 0">
+        <span class="stats-card-titulo">Tendencia de asistencia por día</span>
+        <div class="tendencia-chart">
+          <div class="tendencia-barra-col" *ngFor="let d of historialDias">
+            <span class="tendencia-valor">{{ d.total > 0 ? (d.porcentaje + '%') : '–' }}</span>
+            <div class="tendencia-barra-fondo">
+              <div class="tendencia-barra"
+                   [class.tendencia-barra-baja]="d.porcentaje < 80"
+                   [class.tendencia-barra-media]="d.porcentaje >= 80 && d.porcentaje < 90"
+                   [style.height.%]="d.total > 0 ? d.porcentaje : 0"
+                   [matTooltip]="formatearFechaLarga(d.fecha) + (d.total > 0 ? (': ' + d.porcentaje + '%') : ': sin registrar')">
+              </div>
+            </div>
+            <span class="tendencia-fecha">{{ formatearFechaCorta(d.fecha) }}</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="stats-card" *ngIf="rankingAusentismo.length > 0">
+        <span class="stats-card-titulo">Alumnos con más inasistencias en el rango</span>
+        <table class="historial-table">
+          <thead>
+            <tr>
+              <th>Alumno</th>
+              <th>Faltas</th>
+              <th>Tardanzas</th>
+              <th>Justificadas</th>
+              <th>% Asistencia</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let a of rankingAusentismo">
+              <td>
+                <div class="ranking-alumno">
+                  <div class="table-avatar-wrapper table-avatar-wrapper-sm">
+                    <img *ngIf="a.foto; else letraRanking" [src]="a.foto" class="table-avatar-img">
+                    <ng-template #letraRanking>
+                      <div class="table-avatar-fallback">{{ a.nombres.charAt(0) }}</div>
+                    </ng-template>
+                  </div>
+                  <span class="name-text">{{ a.nombres }}</span>
+                </div>
+              </td>
+              <td class="celda-rojo font-medium">{{ a.faltas }}</td>
+              <td class="celda-ambar font-medium">{{ a.tardanzas }}</td>
+              <td class="celda-azul font-medium">{{ a.justificados }}</td>
+              <td>{{ a.porcentajeAsistencia }}%</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="empty-state" *ngIf="historialDias.length === 0">
+        <mat-icon>bar_chart</mat-icon>
+        <p *ngIf="filtrosForm.invalid || rangoForm.invalid">Completa período, nivel, grado, sección y el rango de fechas, luego presiona "Buscar".</p>
+        <p *ngIf="filtrosForm.valid && rangoForm.valid">No hay datos de asistencia en ese rango de fechas.</p>
+      </div>
+
+    </ng-container>
+
+  </ng-container>
+
+</div>

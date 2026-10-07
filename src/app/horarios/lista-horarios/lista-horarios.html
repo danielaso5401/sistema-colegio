@@ -1,0 +1,208 @@
+<div class="gestion-container">
+
+  <div class="header-row">
+    <div class="title-section">
+      <h1>Horarios</h1>
+      <p>Organiza las clases por sección, profesor o aula — haz clic en una celda para agregar una clase</p>
+    </div>
+    <div class="header-acciones">
+      <button class="btn-secundario" (click)="nuevoReceso()">
+        <mat-icon>free_breakfast</mat-icon>
+        Nuevo Recreo
+      </button>
+      <button class="btn-primary" (click)="nuevoHorario()">
+        <mat-icon>add</mat-icon>
+        Nuevo Horario
+      </button>
+    </div>
+  </div>
+
+  <div class="loading-catalogo" *ngIf="cargandoCatalogo || cargando">
+    <mat-spinner diameter="18"></mat-spinner> Cargando horarios...
+  </div>
+
+  <ng-container *ngIf="!cargandoCatalogo">
+
+    <!-- Modo de vista -->
+    <div class="tabs-nav">
+      <button type="button" class="tab-nav-btn" [class.active]="modoVista === 'seccion'" (click)="cambiarModoVista('seccion')">
+        <mat-icon>groups</mat-icon> Por Sección
+      </button>
+      <button type="button" class="tab-nav-btn" [class.active]="modoVista === 'profesor'" (click)="cambiarModoVista('profesor')">
+        <mat-icon>person</mat-icon> Por Profesor
+      </button>
+      <button type="button" class="tab-nav-btn" [class.active]="modoVista === 'aula'" (click)="cambiarModoVista('aula')">
+        <mat-icon>meeting_room</mat-icon> Por Aula
+      </button>
+    </div>
+
+    <!-- Filtros de contexto -->
+    <div class="filtros-card">
+      <div class="filtros-campos">
+
+        <div class="campo-box">
+          <label>Período</label>
+          <div class="campo-select-wrapper">
+            <select [(ngModel)]="periodoSeleccionado">
+              <option [ngValue]="null" disabled>Selecciona</option>
+              <option *ngFor="let p of periodosDisponibles" [ngValue]="p.id">{{ p.nombre }}</option>
+            </select>
+            <mat-icon class="campo-chevron">expand_more</mat-icon>
+          </div>
+        </div>
+
+        <ng-container *ngIf="modoVista === 'seccion'">
+          <div class="campo-box">
+            <label>Nivel</label>
+            <div class="campo-select-wrapper">
+              <select [(ngModel)]="nivelFiltro" (ngModelChange)="onNivelFiltroChange()">
+                <option [ngValue]="null" disabled>Selecciona</option>
+                <option *ngFor="let n of nivelesDisponibles" [ngValue]="n.id">{{ n.nombre }}</option>
+              </select>
+              <mat-icon class="campo-chevron">expand_more</mat-icon>
+            </div>
+          </div>
+
+          <div class="campo-box" [class.campo-bloqueado]="!nivelFiltro">
+            <label>Grado</label>
+            <div class="campo-select-wrapper">
+              <select [(ngModel)]="gradoFiltro" (ngModelChange)="onGradoFiltroChange()" [disabled]="!nivelFiltro">
+                <option [ngValue]="null" disabled>Selecciona</option>
+                <option *ngFor="let g of gradosFiltrados" [ngValue]="g.id">{{ g.nombre }}</option>
+              </select>
+              <mat-icon class="campo-chevron" *ngIf="nivelFiltro">expand_more</mat-icon>
+              <mat-icon class="campo-candado" *ngIf="!nivelFiltro">lock</mat-icon>
+            </div>
+          </div>
+
+          <div class="campo-box" [class.campo-bloqueado]="!gradoFiltro">
+            <label>Sección</label>
+            <div class="campo-select-wrapper">
+              <select [(ngModel)]="seccionFiltro" [disabled]="!gradoFiltro">
+                <option [ngValue]="null" disabled>Selecciona</option>
+                <option *ngFor="let s of seccionesFiltradas" [ngValue]="s.id">{{ s.nombre }}</option>
+              </select>
+              <mat-icon class="campo-chevron" *ngIf="gradoFiltro">expand_more</mat-icon>
+              <mat-icon class="campo-candado" *ngIf="!gradoFiltro">lock</mat-icon>
+            </div>
+          </div>
+        </ng-container>
+
+        <div class="campo-box campo-box-ancho" *ngIf="modoVista === 'profesor'">
+          <label>Profesor</label>
+          <div class="campo-select-wrapper">
+            <select [(ngModel)]="profesorFiltro">
+              <option [ngValue]="null" disabled>Selecciona</option>
+              <option *ngFor="let p of profesoresConAsignacion" [ngValue]="p.id_docente">{{ p.nombres }} {{ p.apellidos }}</option>
+            </select>
+            <mat-icon class="campo-chevron">expand_more</mat-icon>
+          </div>
+        </div>
+
+        <div class="campo-box campo-box-ancho" *ngIf="modoVista === 'aula'">
+          <label>Aula</label>
+          <div class="campo-select-wrapper">
+            <select [(ngModel)]="aulaFiltro">
+              <option [ngValue]="null" disabled>Selecciona</option>
+              <option *ngFor="let a of aulasDisponibles" [ngValue]="a.id_aula">{{ a.nombre }}</option>
+            </select>
+            <mat-icon class="campo-chevron">expand_more</mat-icon>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Leyenda de cursos -->
+      <div class="leyenda" *ngIf="leyendaCursos.length > 0">
+        <span class="leyenda-item" *ngFor="let l of leyendaCursos">
+          <span class="leyenda-punto" [style.background]="l.color"></span>
+          {{ l.curso }}
+        </span>
+      </div>
+    </div>
+
+    <!-- Estado vacío -->
+    <div class="empty-state" *ngIf="!hayContextoSeleccionado">
+      <mat-icon>schedule</mat-icon>
+      <p *ngIf="modoVista === 'seccion'">Selecciona período, nivel, grado y sección para ver su horario semanal.</p>
+      <p *ngIf="modoVista === 'profesor'">Selecciona un período y un profesor para ver su horario semanal.</p>
+      <p *ngIf="modoVista === 'aula'">Selecciona un período y un aula para ver su ocupación semanal.</p>
+    </div>
+
+    <!-- Indicador de interacción -->
+    <div class="hint-interaccion" *ngIf="hayContextoSeleccionado && bloquesVisibles.length > 0">
+      <mat-icon>touch_app</mat-icon>
+      <span><strong>clic derecho</strong> para ver más opciones</span>
+    </div>
+
+    <!-- Grilla semanal -->
+    <div class="horario-tablero" *ngIf="hayContextoSeleccionado">
+
+      <div class="tablero-header">
+        <div class="header-hora-col"></div>
+        <div class="header-dia" *ngFor="let d of dias">{{ d.corto }}</div>
+      </div>
+
+      <div class="tablero-body" [style.height.px]="totalFilas * ALTURA_FILA">
+
+        <div class="fila-fondo" *ngFor="let fila of filasIndices; let i = index"
+             [class.fila-hora-en-punto]="esHoraEnPunto(i)"
+             [style.top.px]="i * ALTURA_FILA" [style.height.px]="ALTURA_FILA">
+          <div class="celda-hora-label">{{ esHoraEnPunto(i) ? etiquetaHora(i) : '' }}</div>
+          <div class="celda-dia" *ngFor="let d of dias" (click)="celdaClick(d.value, i)"
+               matTooltip="Agregar clase" [matTooltipDisabled]="true">
+          </div>
+        </div>
+
+        <div class="linea-ahora" *ngIf="lineaAhora as la"
+             [style.top.px]="la.top"
+             [style.left]="'calc(64px + (100% - 64px) * ' + la.diaIndex + ' / 6)'"
+             [style.width]="'calc((100% - 64px) / 6)'">
+          <span class="linea-ahora-punto"></span>
+        </div>
+
+        <div class="bloque-horario" *ngFor="let b of bloquesVisibles"
+             [style.top.px]="filaDeHora(b.hora_inicio) * ALTURA_FILA"
+             [style.height.px]="(filaDeHora(b.hora_fin) - filaDeHora(b.hora_inicio)) * ALTURA_FILA"
+             [style.left]="'calc(64px + (100% - 64px) * ' + diaIndex(b.dia_semana) + ' / 6)'"
+             [style.width]="'calc((100% - 64px) / 6)'"
+             [style.background]="b.color"
+             (click)="abrirEditar(b, $event)"
+             (contextmenu)="abrirMenuContextual(b, $event)"
+             [matTooltip]="'Clic para editar · clic derecho para más opciones — ' + b.curso + ' — ' + b.docente + ' — ' + b.grado + ' \'' + b.seccion + '\' — Aula ' + b.aula">
+          <span class="bloque-curso">{{ b.curso }}</span>
+          <span class="bloque-meta" *ngIf="modoVista !== 'profesor'">{{ b.docente }}</span>
+          <span class="bloque-meta" *ngIf="modoVista === 'profesor'">{{ b.grado }} "{{ b.seccion }}"</span>
+          <span class="bloque-hora">{{ formatearHora(b.hora_inicio) }}–{{ formatearHora(b.hora_fin) }}</span>
+        </div>
+
+        <!-- Recreos: una franja que cruza los 6 días a la misma hora -->
+        <div class="banda-recreo" *ngFor="let r of recesos"
+             [style.top.px]="filaDeHora(r.hora_inicio) * ALTURA_FILA"
+             [style.height.px]="(filaDeHora(r.hora_fin) - filaDeHora(r.hora_inicio)) * ALTURA_FILA"
+             (click)="eliminarReceso(r, $event)"
+             [matTooltip]="'Clic para eliminar — ' + r.nombre">
+          <mat-icon>free_breakfast</mat-icon>
+          <span>{{ r.nombre }}</span>
+          <span class="banda-recreo-hora">{{ formatearHora(r.hora_inicio) }}–{{ formatearHora(r.hora_fin) }}</span>
+        </div>
+
+      </div>
+    </div>
+
+  </ng-container>
+
+  <!-- Menú contextual (clic derecho sobre una clase) -->
+  <div class="menu-contextual" *ngIf="menuContextual.visible"
+       [style.left.px]="menuContextual.x" [style.top.px]="menuContextual.y"
+       (click)="$event.stopPropagation()" (contextmenu)="$event.preventDefault()">
+    <div class="menu-contextual-titulo">{{ menuContextual.bloque?.curso }}</div>
+    <button type="button" class="menu-contextual-item" (click)="editarDesdeMenu()">
+      <mat-icon>edit</mat-icon> Editar
+    </button>
+    <button type="button" class="menu-contextual-item menu-contextual-item-danger" (click)="eliminarDesdeMenu()">
+      <mat-icon>delete</mat-icon> Eliminar
+    </button>
+  </div>
+
+</div>

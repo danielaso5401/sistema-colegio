@@ -1,36 +1,571 @@
-import { Component, Inject } from '@angular/core';
+import { ChangeDetectorRef, Component, Inject, OnInit, ViewChild, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { FormsModule } from '@angular/forms';
+import { FormsModule, NgForm } from '@angular/forms';
 import { MatIconModule } from '@angular/material/icon';
+import { MatTabsModule } from '@angular/material/tabs';
+import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
+import { forkJoin } from 'rxjs';
+import Swal from 'sweetalert2';
+
+import { AcademicoService } from '../../../services/academico';
+import { StudentService } from '../../../services/student';
+import { EnrollmentService } from '../../../services/enrollment';
+import { CatalogoGrado, CatalogoNivel, CatalogoPeriodo, CatalogoSeccion } from '../../../models/academico.model';
+import { EstadoMatricula, MatriculaPayload } from '../../../models/enrollment.model';
+
+interface Apoderado {
+  id_apoderado: number | null;
+  dni: string;
+  nombres: string;
+  apellidos: string;
+  parentesco: string;
+  telefono: string;
+  email: string;
+  direccion: string;
+  es_principal: boolean;
+}
 
 @Component({
   selector: 'app-editar-estudiante',
   standalone: true,
-  imports: [CommonModule, FormsModule, MatIconModule],
+  imports: [CommonModule, FormsModule, MatIconModule, MatTabsModule, MatProgressSpinnerModule],
   templateUrl: './editar-estudiante.html',
   styleUrl: './editar-estudiante.css'
 })
-export class EditarEstudiante {
-  grados: string[] = ['3ro', '4to', '5to'];
-  secciones: string[] = ['A', 'B', 'C'];
+export class EditarEstudiante implements OnInit {
+
+  private academicoService = inject(AcademicoService);
+  private studentService = inject(StudentService);
+  private enrollmentService = inject(EnrollmentService);
+  private cdr = inject(ChangeDetectorRef);
+
+  @ViewChild('estudianteForm') estudianteForm!: NgForm;
+  tabActiva = 0;
+  guardando = false;
+  cargandoDatos = true;
+
+  readonly fechaMaxima: string = new Date().toISOString().split('T')[0];
+
+  // Catálogo: Nivel -> Grado -> Sección en cascada; Período independiente.
+  niveles: CatalogoNivel[] = [];
+  periodos: CatalogoPeriodo[] = [];
+  private gradosRaw: CatalogoGrado[] = [];
+  private seccionesRaw: CatalogoSeccion[] = [];
+  gradosDisponibles: CatalogoGrado[] = [];
+  seccionesDisponibles: CatalogoSeccion[] = [];
+
   estados: string[] = ['Activo', 'Inactivo'];
-  
-  estudianteEditado: any;
+  sexos = [
+    { value: 'M', label: 'Masculino' },
+    { value: 'F', label: 'Femenino' }
+  ];
+
+  parentescos = [
+    { value: 'PADRE', label: 'Padre' },
+    { value: 'MADRE', label: 'Madre' },
+    { value: 'TUTOR', label: 'Tutor' },
+    { value: 'ABUELO', label: 'Abuelo' },
+    { value: 'ABUELA', label: 'Abuela' },
+    { value: 'TIO', label: 'Tío' },
+    { value: 'TIA', label: 'Tía' },
+    { value: 'HERMANO', label: 'Hermano' },
+    { value: 'HERMANA', label: 'Hermana' },
+    { value: 'OTRO', label: 'Otro' }
+  ];
+
+  matriculaEstados: { value: EstadoMatricula; label: string }[] = [
+    { value: 'MATRICULADO', label: 'Matriculado' },
+    { value: 'RETIRADO', label: 'Retirado' },
+    { value: 'TRASLADADO', label: 'Trasladado' },
+    { value: 'CONCLUIDO', label: 'Concluido' }
+  ];
+
+  // Foto: por archivo (base64) o por URL directa
+  fotoModo: 'archivo' | 'url' = 'archivo';
+  fotoUrl: string = '';
+  errorFotoUrl: string = '';
+  cargandoFoto: boolean = false;
+
+  padres: Apoderado[] = [];
+
+  estudianteEditado: {
+    id: number | null;
+    codigo: string;
+    nombres: string;
+    apellidos: string;
+    fecha_nacimiento: string;
+    sexo: 'M' | 'F';
+    telefono: string;
+    email: string;
+    direccion: string;
+    foto: string;
+    estado: 'Activo' | 'Inactivo';
+    nivel: string;
+    grado: string;
+    seccion: string;
+    periodo: string;
+    estadoMatricula: EstadoMatricula;
+  };
 
   constructor(
     public dialogRef: MatDialogRef<EditarEstudiante>,
     @Inject(MAT_DIALOG_DATA) public data: any
   ) {
-    // Clonamos el objeto recibido para no alterar la fila de la tabla directamente antes de guardar
-    this.estudianteEditado = { ...this.data };
+    // Valores provisionales con lo que ya traía la fila de la lista, mientras se cargan los
+    // datos completos reales (getById) en ngOnInit.
+    this.estudianteEditado = {
+      id: data?.id ?? data?.id_estudiante ?? null,
+      codigo: data?.codigo ?? '',
+      nombres: '',
+      apellidos: '',
+      fecha_nacimiento: '',
+      sexo: 'M',
+      telefono: data?.contacto ?? '',
+      email: data?.email ?? '',
+      direccion: '',
+      foto: data?.foto ?? '',
+      estado: data?.estado === 'Inactivo' ? 'Inactivo' : 'Activo',
+      nivel: data?.nivel && data.nivel !== '—' ? data.nivel : '',
+      grado: data?.grado ?? '',
+      seccion: data?.seccion ?? '',
+      periodo: '',
+      estadoMatricula: 'MATRICULADO'
+    };
   }
 
+  ngOnInit(): void {
+    const id = this.estudianteEditado.id;
+
+    if (!id) {
+      this.cargandoDatos = false;
+      this.cdr.detectChanges();
+      Swal.fire({
+        icon: 'error',
+        title: 'No se pudo identificar al estudiante',
+        text: 'Falta el ID del registro. Cierra esta ventana, recarga la lista e intenta de nuevo.'
+      });
+      return;
+    }
+
+    forkJoin({
+      niveles: this.academicoService.getNiveles(),
+      periodos: this.academicoService.getPeriodos(),
+      grados: this.academicoService.getGrados(),
+      secciones: this.academicoService.getSecciones(),
+      estudiante: this.studentService.getById(id),
+      apoderados: this.studentService.getGuardians(id)
+    }).subscribe({
+      next: ({ niveles, periodos, grados, secciones, estudiante, apoderados }) => {
+        this.niveles = niveles;
+        this.periodos = periodos;
+        this.gradosRaw = grados;
+        this.seccionesRaw = secciones;
+
+        this.aplicarDatosEstudiante(estudiante);
+        this.aplicarApoderados(apoderados);
+
+        // El alumno ya tenía un grado asignado: se resuelve a qué nivel pertenece para
+        // dejar la cascada Nivel -> Grado -> Sección pre-armada tal como estaba.
+        if (!this.estudianteEditado.nivel && this.estudianteEditado.grado) {
+          const gradoActual = this.gradosRaw.find(g => g.nombre === this.estudianteEditado.grado);
+          const nivelActual = gradoActual ? this.niveles.find(n => n.id === gradoActual.id_level) : undefined;
+          if (nivelActual) this.estudianteEditado.nivel = nivelActual.nombre;
+        }
+
+        this.actualizarGradosDisponibles();
+        this.actualizarSeccionesDisponibles();
+        this.cargandoDatos = false;
+        this.cdr.detectChanges();
+      },
+      error: (err) => {
+        console.error('Error al cargar los datos del estudiante', err);
+        this.cargandoDatos = false;
+        this.cdr.detectChanges();
+        Swal.fire({
+          icon: 'error',
+          title: 'No se pudieron cargar los datos del estudiante',
+          text: 'Cierra esta ventana e intenta nuevamente.'
+        });
+      }
+    });
+  }
+
+  // GET /academic/students/{id}/ -> tolera respuesta envuelta ({data:{...}}) o plana ({...})
+  private aplicarDatosEstudiante(resp: any): void {
+    const d = resp?.data ?? resp ?? {};
+
+    this.estudianteEditado.codigo = d.codigo ?? this.estudianteEditado.codigo;
+    this.estudianteEditado.nombres = d.nombres ?? '';
+    this.estudianteEditado.apellidos = d.apellidos ?? '';
+    this.estudianteEditado.fecha_nacimiento = d.fecha_nacimiento ?? '';
+    this.estudianteEditado.sexo = d.sexo === 'F' ? 'F' : 'M';
+    this.estudianteEditado.telefono = d.telefono ?? this.estudianteEditado.telefono;
+    this.estudianteEditado.email = d.email ?? this.estudianteEditado.email;
+    this.estudianteEditado.direccion = d.direccion ?? '';
+    this.estudianteEditado.foto = d.photo_url ?? this.estudianteEditado.foto;
+    this.estudianteEditado.estado = (d.estado === 'INACTIVO') ? 'Inactivo' : this.estudianteEditado.estado;
+    this.estudianteEditado.grado = d.grado ?? this.estudianteEditado.grado;
+    this.estudianteEditado.seccion = d.seccion ?? this.estudianteEditado.seccion;
+
+    this.fotoUrl = this.estudianteEditado.foto?.startsWith('http') ? this.estudianteEditado.foto : '';
+    this.fotoModo = this.fotoUrl ? 'url' : 'archivo';
+  }
+
+  // GET /academic/students/{id}/guardians/ -> { success, message, data: [...] }
+  private aplicarApoderados(resp: any): void {
+    const lista = resp?.data ?? resp ?? [];
+
+    this.padres = (Array.isArray(lista) ? lista : []).map((g: any) => ({
+      id_apoderado: g.id_apoderado ?? null,
+      dni: g.dni ?? '',
+      nombres: g.nombres ?? '',
+      apellidos: g.apellidos ?? '',
+      parentesco: g.parentesco ?? 'PADRE',
+      telefono: g.telefono ?? '',
+      email: g.email ?? '',
+      direccion: g.direccion ?? '',
+      es_principal: !!g.es_principal
+    }));
+
+    if (this.padres.length === 0) {
+      this.padres.push({
+        id_apoderado: null, dni: '', nombres: '', apellidos: '', parentesco: 'PADRE',
+        telefono: '', email: '', direccion: '', es_principal: true
+      });
+    } else if (!this.padres.some(p => p.es_principal)) {
+      this.padres[0].es_principal = true;
+    }
+  }
+
+  onNivelSeleccionado(): void {
+    this.estudianteEditado.grado = '';
+    this.estudianteEditado.seccion = '';
+    this.actualizarGradosDisponibles();
+    this.actualizarSeccionesDisponibles();
+  }
+
+  onGradoSeleccionado(): void {
+    this.estudianteEditado.seccion = '';
+    this.actualizarSeccionesDisponibles();
+  }
+
+  private actualizarGradosDisponibles(): void {
+    const nivel = this.niveles.find(n => n.nombre === this.estudianteEditado.nivel);
+    this.gradosDisponibles = nivel ? this.gradosRaw.filter(g => g.id_level === nivel.id) : [];
+  }
+
+  private actualizarSeccionesDisponibles(): void {
+    const grado = this.gradosDisponibles.find(g => g.nombre === this.estudianteEditado.grado);
+    this.seccionesDisponibles = grado ? this.seccionesRaw.filter(s => s.id_grado === grado.id) : [];
+  }
+
+  get datosEstudianteInvalidos(): boolean {
+    const form = this.estudianteForm?.form;
+    if (!form) return false;
+    return !!(
+      form.get('nombres')?.invalid ||
+      form.get('apellidos')?.invalid ||
+      form.get('email')?.invalid ||
+      form.get('telefono')?.invalid ||
+      form.get('fecha_nacimiento')?.invalid
+    );
+  }
+
+  get apoderadosInvalidos(): boolean {
+    const form = this.estudianteForm?.form;
+    if (!form) return false;
+
+    return this.padres.some((_, i) =>
+      form.get(`nombres${i}`)?.invalid ||
+      form.get(`apellidos${i}`)?.invalid ||
+      form.get(`dni${i}`)?.invalid ||
+      form.get(`telefono${i}`)?.invalid ||
+      form.get(`email${i}`)?.invalid
+    );
+  }
+
+  agregarApoderado(): void {
+    this.padres.push({
+      id_apoderado: null, dni: '', nombres: '', apellidos: '', parentesco: 'PADRE',
+      telefono: '', email: '', direccion: '', es_principal: false
+    });
+  }
+
+  eliminarApoderado(index: number): void {
+    if (this.padres.length <= 1) return;
+
+    const eraPrincipal = this.padres[index].es_principal;
+    this.padres.splice(index, 1);
+
+    if (eraPrincipal) {
+      this.padres[0].es_principal = true;
+    }
+  }
+
+  marcarPrincipal(index: number): void {
+    this.padres.forEach((p, i) => p.es_principal = i === index);
+  }
+
+  // ===== Foto por URL =====
+
+  cambiarModoFoto(modo: 'archivo' | 'url'): void {
+    this.fotoModo = modo;
+    this.errorFotoUrl = '';
+    this.estudianteEditado.foto = '';
+    this.fotoUrl = '';
+  }
+
+  private esUrlDeImagenValida(valor: string): boolean {
+    try {
+      const url = new URL(valor);
+      return url.protocol === 'http:' || url.protocol === 'https:';
+    } catch {
+      return false;
+    }
+  }
+
+  onFotoUrlCambiada(): void {
+    const valor = this.fotoUrl.trim();
+    this.errorFotoUrl = '';
+
+    if (!valor) {
+      this.estudianteEditado.foto = '';
+      return;
+    }
+
+    if (!this.esUrlDeImagenValida(valor)) {
+      this.errorFotoUrl = 'Ingresa una URL válida (debe empezar con http:// o https://).';
+      this.estudianteEditado.foto = '';
+      return;
+    }
+
+    this.estudianteEditado.foto = valor;
+  }
+
+  onFotoPreviewError(): void {
+    if (this.fotoModo === 'url') {
+      this.errorFotoUrl = 'No se pudo cargar la imagen desde esa URL. Verifica el enlace.';
+    }
+    this.estudianteEditado.foto = '';
+  }
+
+  onFotoSeleccionada(event: Event): void {
+    const input = event.target as HTMLInputElement;
+    const file = input.files?.[0];
+    if (!file) return;
+
+    const tiposPermitidos = ['image/jpeg', 'image/jpg', 'image/png'];
+    if (!tiposPermitidos.includes(file.type)) {
+      Swal.fire({ icon: 'warning', title: 'Formato no permitido', text: 'Solo se aceptan imágenes JPG o PNG.' });
+      input.value = '';
+      return;
+    }
+
+    if (file.size > 2 * 1024 * 1024) {
+      Swal.fire({ icon: 'warning', title: 'Imagen demasiado pesada', text: 'La imagen excede el límite de 2MB establecido.' });
+      input.value = '';
+      return;
+    }
+
+    this.cargandoFoto = true;
+
+    const reader = new FileReader();
+    reader.onload = () => {
+      this.estudianteEditado.foto = reader.result as string;
+      setTimeout(() => { this.cargandoFoto = false; }, 400);
+    };
+
+    reader.onerror = () => {
+      this.cargandoFoto = false;
+      Swal.fire({ icon: 'error', title: 'No se pudo procesar la imagen', text: 'Ocurrió un error al leer el archivo. Intenta con otra imagen.' });
+    };
+
+    reader.readAsDataURL(file);
+  }
+
+  // ===== Guardado =====
+
   guardar(): void {
-    this.dialogRef.close(this.estudianteEditado);
+    if (this.guardando) return;
+
+    this.estudianteForm.form.markAllAsTouched();
+
+    if (this.estudianteForm.form.invalid) {
+      if (this.datosEstudianteInvalidos) {
+        this.tabActiva = 0;
+        Swal.fire({
+          icon: 'warning',
+          title: 'Revisa los datos del estudiante',
+          text: 'Completa los campos obligatorios (nombres, apellidos, correo, teléfono y fecha de nacimiento).'
+        });
+      } else if (this.apoderadosInvalidos) {
+        this.tabActiva = 1;
+        Swal.fire({
+          icon: 'warning',
+          title: 'Falta información del apoderado',
+          text: 'Todo estudiante debe tener al menos un apoderado con nombres, apellidos, DNI y teléfono completos.'
+        });
+      } else {
+        Swal.fire({
+          icon: 'warning',
+          title: 'Revisa el formulario',
+          text: 'Hay campos obligatorios sin completar o con un formato inválido.'
+        });
+      }
+      return;
+    }
+
+    if (this.errorFotoUrl) {
+      this.tabActiva = 0;
+      Swal.fire({ icon: 'warning', title: 'Revisa la foto del estudiante', text: this.errorFotoUrl });
+      return;
+    }
+
+    if (!this.estudianteEditado.id) {
+      Swal.fire({
+        icon: 'error',
+        title: 'No se pudo identificar al estudiante',
+        text: 'Falta el ID del registro. Cierra esta ventana, recarga la lista e intenta de nuevo.'
+      });
+      return;
+    }
+
+    this.guardando = true;
+
+    const payload = {
+      codigo: this.estudianteEditado.codigo,
+      nombres: this.estudianteEditado.nombres,
+      apellidos: this.estudianteEditado.apellidos,
+      fecha_nacimiento: this.estudianteEditado.fecha_nacimiento,
+      sexo: this.estudianteEditado.sexo,
+      telefono: this.estudianteEditado.telefono,
+      email: this.estudianteEditado.email,
+      direccion: this.estudianteEditado.direccion,
+      photo_url: this.estudianteEditado.foto,
+      estado: this.estudianteEditado.estado === 'Activo' ? 'ACTIVO' : 'INACTIVO'
+    };
+
+    this.studentService.update(this.estudianteEditado.id, payload).subscribe({
+      next: () => this.guardarApoderadosYContinuar(),
+      error: (err) => {
+        this.guardando = false;
+        this.cdr.detectChanges();
+        Swal.fire({
+          icon: 'error',
+          title: 'No se pudieron guardar los cambios',
+          text: this.extraerMensajeError(err)
+        });
+      }
+    });
+  }
+
+  // NOTA: el backend confirmó GET /academic/students/{id}/guardians/ para leer apoderados,
+  // pero no nos ha dado el endpoint de escritura. Se asume PUT sobre la misma ruta (patrón
+  // REST estándar: mismo path, distinto verbo) enviando la lista completa. Si el backend
+  // espera otra cosa (POST, otra ruta, etc.), este es el único lugar que habría que ajustar.
+  private guardarApoderadosYContinuar(): void {
+    const guardiansPayload = this.padres.map(p => ({
+      id_apoderado: p.id_apoderado,
+      nombres: p.nombres,
+      apellidos: p.apellidos,
+      dni: p.dni,
+      parentesco: p.parentesco,
+      telefono: p.telefono,
+      email: p.email,
+      direccion: p.direccion,
+      es_principal: p.es_principal
+    }));
+
+    this.studentService.actualizarGuardians(this.estudianteEditado.id!, guardiansPayload).subscribe({
+      next: () => this.procesarMatriculaYCerrar(),
+      error: (err) => {
+        this.guardando = false;
+        this.cdr.detectChanges();
+        Swal.fire({
+          icon: 'warning',
+          title: 'Datos guardados, pero no se pudieron actualizar los apoderados',
+          text: `${this.extraerMensajeError(err)} Puedes intentarlo de nuevo más adelante.`
+        });
+        this.dialogRef.close(true); // los datos del estudiante sí se guardaron
+      }
+    });
+  }
+
+  // Si se completaron Nivel/Grado/Sección/Período, se registra una nueva matrícula
+  // (POST /academic/enrollments/ — no existe todavía un endpoint para modificar una matrícula existente).
+  private procesarMatriculaYCerrar(): void {
+    const matricula = this.construirMatriculaPayload();
+
+    if (!matricula) {
+      this.guardando = false;
+      this.cdr.detectChanges();
+      Swal.fire({ icon: 'success', title: 'Cambios guardados', text: 'Los datos del estudiante y sus apoderados se actualizaron correctamente.', timer: 2200, showConfirmButton: false });
+      this.dialogRef.close(true);
+      return;
+    }
+
+    this.enrollmentService.crear(matricula).subscribe({
+      next: () => {
+        this.guardando = false;
+        this.cdr.detectChanges();
+        Swal.fire({ icon: 'success', title: 'Cambios guardados', text: 'Se actualizaron los datos, los apoderados y se registró la matrícula.', timer: 2500, showConfirmButton: false });
+        this.dialogRef.close(true);
+      },
+      error: (err) => {
+        this.guardando = false;
+        this.cdr.detectChanges();
+        Swal.fire({
+          icon: 'warning',
+          title: 'Datos guardados, pero no se pudo matricular',
+          text: `${this.extraerMensajeError(err)} Puedes intentarlo de nuevo más adelante.`
+        });
+        this.dialogRef.close(true);
+      }
+    });
+  }
+
+  private construirMatriculaPayload(): MatriculaPayload | null {
+    if (!this.estudianteEditado.id) return null;
+
+    const grado = this.gradosDisponibles.find(g => g.nombre === this.estudianteEditado.grado);
+    const seccion = this.seccionesDisponibles.find(s => s.nombre === this.estudianteEditado.seccion);
+    const periodo = this.periodos.find(p => p.nombre === this.estudianteEditado.periodo);
+
+    if (!grado || !seccion || !periodo) return null;
+
+    return {
+      id_estudiante: this.estudianteEditado.id,
+      id_grado: grado.id,
+      id_seccion: seccion.id,
+      id_periodo: periodo.id,
+      estado: this.estudianteEditado.estadoMatricula
+    };
+  }
+
+  private extraerMensajeError(err: any): string {
+    const cuerpo = err?.error;
+
+    if (typeof cuerpo === 'string') return cuerpo;
+    if (cuerpo?.message) return cuerpo.message;
+    if (cuerpo?.detail) return cuerpo.detail;
+
+    if (cuerpo && typeof cuerpo === 'object') {
+      const primerCampo = Object.keys(cuerpo)[0];
+      if (primerCampo) {
+        const valor = cuerpo[primerCampo];
+        const mensaje = Array.isArray(valor) ? valor[0] : valor;
+        if (typeof mensaje === 'string') return `${primerCampo}: ${mensaje}`;
+      }
+    }
+
+    if (err?.status === 0) return 'No se pudo conectar con el servidor. Verifica tu conexión.';
+
+    return 'Verifica los datos e intenta nuevamente.';
   }
 
   cancelar(): void {
+    if (this.guardando) return;
     this.dialogRef.close();
   }
 }

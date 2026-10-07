@@ -1,40 +1,44 @@
-<div class="modal-overlay" (click)="closeModal()">
-  <div class="modal-container" (click)="$event.stopPropagation()">
-    <div class="modal-header">
-      <h2>Nuevo Grado Académico</h2>
-      <button class="btn-close" (click)="closeModal()">
-        <span class="material-icons">close</span>
-      </button>
+<div class="modal-container">
+
+  <div class="loading-overlay" *ngIf="loading">
+    <mat-spinner diameter="50"></mat-spinner>
+    <p>Creando grado...</p>
+  </div>
+
+  <div class="modal-header">
+    <div>
+      <h2>Nuevo Grado</h2>
+      <p>Registra un nuevo grado académico.</p>
+    </div>
+    <button class="btn-close" (click)="cancelar()">✕</button>
+  </div>
+
+  <div class="form-scroll">
+    <div class="form-grid">
+
+      <div class="form-group full-width">
+        <label>Nombre del Grado *</label>
+        <input [(ngModel)]="grado.nombre" placeholder="Ej: Primer Grado, Segundo Grado...">
+      </div>
+
+      <div class="form-group full-width">
+        <label>Nivel *</label>
+        <select [(ngModel)]="grado.id_level" [disabled]="cargandoNiveles">
+          <option [ngValue]="null" disabled>{{ cargandoNiveles ? 'Cargando niveles...' : 'Selecciona un nivel' }}</option>
+          <option *ngFor="let nivel of niveles" [ngValue]="nivel.id">{{ nivel.nombre }}</option>
+        </select>
+      </div>
+
     </div>
 
-    <form (ngSubmit)="onSubmit()">
-      <div class="modal-body">
-        <div class="form-group">
-          <label for="nombreGrado">Nombre del Grado</label>
-          <input 
-            type="text" 
-            id="nombreGrado" 
-            name="nombre" 
-            [(ngModel)]="grado.nombre" 
-            placeholder="Ej: Primer Grado, Segundo Grado..." 
-            required>
-        </div>
-
-        <div class="form-group">
-          <label for="nivelGrado">Nivel</label>
-          <select id="nivelGrado" name="nivel" [(ngModel)]="grado.nivel" required>
-            <option value="" disabled selected>Selecciona el nivel</option>
-            <option value="Inicial">Inicial</option>
-            <option value="Primaria">Primaria</option>
-            <option value="Secundaria">Secundaria</option>
-          </select>
-        </div>
-      </div>
-
-      <div class="modal-footer">
-        <button type="button" class="btn-secondary" (click)="closeModal()">Cancelar</button>
-        <button type="submit" class="btn-primary-modal">Guardar Grado</button>
-      </div>
-    </form>
+    <p class="error-mensaje" *ngIf="errorMensaje">{{ errorMensaje }}</p>
   </div>
-</div><p>crear-grado works!</p>
+
+  <div class="modal-footer">
+    <button class="btn-secondary" [disabled]="loading" (click)="cancelar()">Cancelar</button>
+    <button class="btn-primary" [disabled]="loading" (click)="guardar()">
+      {{ loading ? 'Creando...' : 'Crear Grado' }}
+    </button>
+  </div>
+
+</div>

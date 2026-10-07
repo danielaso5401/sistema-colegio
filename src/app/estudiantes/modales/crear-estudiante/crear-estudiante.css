@@ -48,18 +48,85 @@
 
 /* Layout dividido en dos secciones */
 .student-form-modern {
-  padding: 24px 32px 32px 32px;
+  padding: 16px 32px 32px 32px;
 }
 
-/* .form-layout-split {
-  display: flex;
-  gap: 32px;
-} */
-.form-layout-three {
+.form-layout-two {
   display: grid;
-  grid-template-columns: 220px 1.3fr 1fr;
+  grid-template-columns: 220px 1fr;
   gap: 24px;
   align-items: start;
+}
+
+/* ==========================================================
+   PESTAÑAS: Datos del Estudiante / Apoderados
+========================================================== */
+
+.tabs-estudiante ::ng-deep .mat-mdc-tab-header {
+  border-bottom: 1px solid #f1f5f9;
+  margin-bottom: 20px;
+}
+
+.tabs-estudiante ::ng-deep .mdc-tab {
+  height: 48px;
+}
+
+.tabs-estudiante ::ng-deep .mdc-tab .mdc-tab__text-label {
+  color: #64748b;
+  font-weight: 600;
+  font-size: 14px;
+  letter-spacing: 0;
+}
+
+.tabs-estudiante ::ng-deep .mdc-tab--active .mdc-tab__text-label {
+  color: #2563eb;
+}
+
+.tabs-estudiante ::ng-deep .mdc-tab-indicator__content--underline {
+  border-color: #2563eb;
+  border-top-width: 3px;
+}
+
+.tab-icon {
+  font-size: 18px;
+  width: 18px;
+  height: 18px;
+  margin-right: 8px;
+  vertical-align: middle;
+}
+
+.tab-alert {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 16px;
+  margin-left: 8px;
+  border-radius: 50%;
+  background: #ef4444;
+  color: #ffffff;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.tab-count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  margin-left: 8px;
+  border-radius: 999px;
+  background: #eef2ff;
+  color: #4338ca;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.tab-panel {
+  padding: 4px 4px 0;
+  min-height: 320px;
 }
 
 /* Control de la Foto (Izquierda) */
@@ -116,6 +183,29 @@
   height: 36px;
 }
 
+.avatar-loader-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  color: #64748b;
+  font-size: 11px;
+}
+
+.spinner-circle {
+  width: 28px;
+  height: 28px;
+  border: 3px solid #e2e8f0;
+  border-top-color: #2563eb;
+  border-radius: 50%;
+  animation: spin-avatar-loader 0.8s linear infinite;
+}
+
+@keyframes spin-avatar-loader {
+  to { transform: rotate(360deg); }
+}
+
 .btn-upload-trigger {
   background: #ffffff;
   border: 1px solid #cbd5e1;
@@ -149,6 +239,79 @@
   text-align: center;
   margin: 10px 0 0 0;
   line-height: 1.4;
+}
+
+/* Alternar entre subir archivo o pegar una URL de imagen */
+.photo-mode-toggle {
+  display: flex;
+  width: 100%;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  overflow: hidden;
+  margin-bottom: 12px;
+}
+
+.photo-mode-toggle button {
+  flex: 1;
+  background: #ffffff;
+  border: none;
+  padding: 7px 6px;
+  font-size: 11px;
+  font-weight: 600;
+  color: #64748b;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.photo-mode-toggle button:first-child {
+  border-right: 1px solid #e2e8f0;
+}
+
+.photo-mode-toggle button.active {
+  background: #eff6ff;
+  color: #2563eb;
+}
+
+.photo-url-wrapper {
+  width: 100%;
+}
+
+.photo-url-input {
+  font-size: 12px !important;
+  padding: 8px 10px !important;
+}
+
+.field-error {
+  font-size: 11px;
+  color: #dc2626;
+  font-weight: 500;
+}
+
+.section-divider-label {
+  font-size: 12px;
+  font-weight: 700;
+  color: #0f172a;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  border-top: 1px solid #f1f5f9;
+  padding-top: 14px;
+  margin-top: 4px;
+}
+
+.field-hint {
+  font-size: 11px;
+  color: #94a3b8;
+  margin: 0;
+  line-height: 1.4;
+}
+
+.photo-url-error {
+  text-align: center;
+  margin-top: 6px;
+}
+
+.input-invalid {
+  border-color: #dc2626 !important;
 }
 
 /* Campos del Formulario (Derecha) */
@@ -281,9 +444,8 @@
 
 /* Responsivo para modales comprimidos */
 @media (max-width: 680px) {
-  .form-layout-split {
-    flex-direction: column;
-    align-items: center;
+  .form-layout-two {
+    grid-template-columns: 1fr;
   }
 
   .photo-upload-section {
@@ -386,6 +548,11 @@
 
 }
 
+.apoderado-card.apoderado-principal {
+  border-color: #93c5fd;
+  background: #f8fafc;
+}
+
 /* ==========================================================
    CABECERA TARJETA
 ========================================================== */
@@ -402,6 +569,18 @@
 
 }
 
+.card-title-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.card-title-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
 .card-title h4 {
 
   margin: 0;
@@ -412,6 +591,38 @@
 
   font-weight: 700;
 
+}
+
+.badge-principal {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 10px;
+  border-radius: 30px;
+  background-color: #dbeafe;
+  color: #1d4ed8;
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
+.btn-marcar-principal {
+  background: none;
+  border: 1px solid #cbd5e1;
+  color: #475569;
+  padding: 6px 12px;
+  border-radius: 8px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all 0.15s ease;
+}
+
+.btn-marcar-principal:hover {
+  background: #eff6ff;
+  border-color: #93c5fd;
+  color: #2563eb;
 }
 
 /* ==========================================================
@@ -684,6 +895,10 @@
   font-size: 18px;
   width: 18px;
   height: 18px;
+}
+
+.btn-submit-modern ::ng-deep .mat-mdc-progress-spinner circle {
+  stroke: #ffffff;
 }
 
 /* ==========================

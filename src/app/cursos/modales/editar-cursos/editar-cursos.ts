@@ -1,8 +1,10 @@
-import { Component, Inject } from '@angular/core';
+import { ChangeDetectorRef, Component, Inject, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { MatDialogRef, MAT_DIALOG_DATA } from '@angular/material/dialog';
 import { CourseService } from '../../../services/course';
+import { AcademicoService } from '../../../services/academico';
+import { CatalogoNivel } from '../../../models/academico.model';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 @Component({
   selector: 'app-editar-curso',
@@ -15,10 +17,17 @@ import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
   templateUrl: './editar-cursos.html',
   styleUrl: './editar-cursos.css'
 })
-export class EditarCursos {
+export class EditarCursos implements OnInit {
+
+  private academicoService = inject(AcademicoService);
+  private cdr = inject(ChangeDetectorRef);
 
   curso: any;
   loading = false;
+
+  // Cargado desde /academic/levels/
+  cargandoNiveles = true;
+  niveles: CatalogoNivel[] = [];
 
   constructor(
     public dialogRef: MatDialogRef<EditarCursos>,
@@ -26,6 +35,21 @@ export class EditarCursos {
     @Inject(MAT_DIALOG_DATA) public data: any
   ){
     this.curso = {...data};
+  }
+
+  ngOnInit(): void {
+    this.academicoService.getNiveles().subscribe({
+      next: (niveles) => {
+        this.niveles = niveles;
+        this.cargandoNiveles = false;
+        this.cdr.detectChanges();
+      },
+      error: (err) => {
+        console.error('Error al cargar el catálogo de niveles', err);
+        this.cargandoNiveles = false;
+        this.cdr.detectChanges();
+      }
+    });
   }
 
   guardar(): void {

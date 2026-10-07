@@ -3,13 +3,14 @@ import { Router } from '@angular/router';
 import { AuthService } from '../../services/auth';
 import { FormsModule } from '@angular/forms';
 import { MatIconModule } from '@angular/material/icon';
+import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { CommonModule } from '@angular/common';
 import Swal from 'sweetalert2';
 
 @Component({
   selector: 'app-login',
   standalone: true,
-  imports: [CommonModule, FormsModule, MatIconModule],
+  imports: [CommonModule, FormsModule, MatIconModule, MatProgressSpinnerModule],
   templateUrl: './login.html',
   styleUrls: ['./login.css'],
   encapsulation: ViewEncapsulation.None
@@ -19,6 +20,8 @@ export class Login implements OnInit {
   username = '';
   password = '';
   mostrarPassword = false;
+  cargando = false;
+
   constructor(
     private auth: AuthService,
     private router: Router
@@ -34,33 +37,43 @@ export class Login implements OnInit {
     }
   }
 
-  login() {
+  login(): void {
+    if (this.cargando) return;
+
+    if (!this.username.trim() || !this.password.trim()) {
+      Swal.fire({
+        icon: 'warning',
+        title: 'Completa tus datos',
+        text: 'Ingresa usuario y contraseña para continuar.'
+      });
+      return;
+    }
+
+    this.cargando = true;
 
     const request = {
-      username: this.username,
+      username: this.username.trim(),
       password: this.password
     };
 
     this.auth.login(request).subscribe({
       next: (resp) => {
-        Swal.fire({
-          icon: 'success',
-          title: 'Bienvenido',
-          text: resp.data.user.username
+        this.router.navigate(['/app']).then(() => {
+          this.cargando = false;
         });
-        this.router.navigate(['/app']);
       },
       error: (err) => {
+        this.cargando = false;
         Swal.fire({
           icon: 'error',
-          title: 'Error',
-          text: err.error.message
+          title: 'No se pudo iniciar sesión',
+          text: err?.error?.message || 'Usuario o contraseña incorrectos.'
         });
       }
     });
   }
 
-  irRecuperar() {
+  irRecuperar(): void {
     this.router.navigate(['/recuperar']);
   }
 }

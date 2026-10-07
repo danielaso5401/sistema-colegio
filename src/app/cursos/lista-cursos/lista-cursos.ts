@@ -206,7 +206,8 @@ export class ListaCursos implements OnInit {
 
     const dialogRef = this.dialog.open(CrearCursos, {
 
-      width: '650px',
+      panelClass: 'curso-dialog',
+      width: '760px',
       disableClose: true
 
     });

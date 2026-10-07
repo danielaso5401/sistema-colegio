@@ -10,6 +10,11 @@ import { ListaProfesores } from './profesores/lista-profesores/lista-profesores'
 import { GradosSecciones } from './gradosSecciones/grados-secciones/grados-secciones';
 import { ListaCursos } from './cursos/lista-cursos/lista-cursos';
 import { Usuarios } from './usuarios/usuarios';
+import { ListaAsistencia } from './asistencia/lista-asistencia/lista-asistencia';
+import { ListaNotas } from './notas/lista-notas/lista-notas';
+import { ListaPagos } from './pagos/lista-pagos/lista-pagos';
+import { ListaHorarios } from './horarios/lista-horarios/lista-horarios';
+import { ListaMensajes } from './mensajes/lista-mensajes/lista-mensajes';
 
 export const routes: Routes = [
   { path: 'login', component: Login },
@@ -29,6 +34,11 @@ export const routes: Routes = [
       { path: 'profesores', component: ListaProfesores},
       { path: 'grados-secciones', component: GradosSecciones},
       { path: 'cursos', component: ListaCursos },
+      { path: 'asistencia', component: ListaAsistencia },
+      { path: 'notas', component: ListaNotas },
+      { path: 'pagos', component: ListaPagos },
+      { path: 'horarios', component: ListaHorarios },
+      { path: 'mensajes', component: ListaMensajes },
       { path: 'usuarios', component: Usuarios }  // Asegúrate de importar UsuariosComponent al inicio del archivo
     ]
   },

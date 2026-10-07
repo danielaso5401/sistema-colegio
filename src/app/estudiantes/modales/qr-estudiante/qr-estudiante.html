@@ -1,0 +1,23 @@
+<div class="qr-modal">
+
+  <button class="btn-close" (click)="cerrar()" title="Cerrar">
+    <mat-icon>close</mat-icon>
+  </button>
+
+  <div class="qr-header">
+    <h2>{{ data.nombre }}</h2>
+    <p>{{ data.codigo }}</p>
+  </div>
+
+  <div class="qr-imagen-wrapper">
+    <img [src]="qrUrl" alt="Código QR de {{ data.nombre }}" class="qr-imagen">
+  </div>
+
+  <div class="qr-footer">
+    <a class="btn-secondary" [href]="qrDescargaUrl" download="qr-{{ data.codigo }}.png" target="_blank">
+      <mat-icon>download</mat-icon> Descargar
+    </a>
+    <button class="btn-primary" (click)="cerrar()">Cerrar</button>
+  </div>
+
+</div>

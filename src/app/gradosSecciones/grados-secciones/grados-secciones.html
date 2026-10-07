@@ -1,5 +1,5 @@
 <div class="view-container">
-  
+
   <div class="view-header">
     <div class="header-titles">
       <h1>Estructura Académica</h1>
@@ -53,10 +53,24 @@
     </div>
   </div>
 
-  <div class="accordion-container">
+  <div class="loading-state" *ngIf="cargando">
+    <mat-spinner diameter="32"></mat-spinner>
+    <p>Cargando grados y secciones...</p>
+  </div>
+
+  <div class="empty-state" *ngIf="!cargando && grados.length === 0">
+    <mat-icon>school</mat-icon>
+    <p>Aún no has creado ningún grado.</p>
+    <button class="btn-primary" (click)="agregarGrado()">
+      <mat-icon>add</mat-icon>
+      Crear el primer grado
+    </button>
+  </div>
+
+  <div class="accordion-container" *ngIf="!cargando && grados.length > 0">
     <mat-accordion multi="true">
-      <mat-expansion-panel *ngFor="let grado of grados" [expanded]="grado.id === 1" class="grado-panel">
-        
+      <mat-expansion-panel *ngFor="let grado of grados; let primero = first" [expanded]="primero" class="grado-panel">
+
         <mat-expansion-panel-header class="grado-panel-header">
           <mat-panel-title class="grado-title-layout">
             <mat-icon class="icon-header-panel">school</mat-icon>
@@ -65,39 +79,40 @@
               <span class="badge-level">{{ grado.nivel }}</span>
             </div>
           </mat-panel-title>
-          
+
           <mat-panel-description class="grado-desc-layout" (click)="$event.stopPropagation()">
             <span class="secciones-count-text">{{ grado.secciones.length }} sección(es)</span>
             <div class="panel-action-buttons">
-              <button class="btn-action-panel btn-add-sec" (click)="agregarSeccion(grado.id)" title="Agregar Sección">
+              <button class="btn-action-panel btn-add-sec" (click)="agregarSeccion(grado)" title="Agregar Sección">
                 <mat-icon>add</mat-icon>
               </button>
-              <button class="btn-action-panel btn-edit" (click)="editarGrado(grado.id)" title="Editar Grado">
+              <button class="btn-action-panel btn-edit" (click)="editarGrado(grado)" title="Editar Grado">
                 <mat-icon>edit</mat-icon>
               </button>
-              <button class="btn-action-panel btn-delete" (click)="eliminarGrado(grado.id)" title="Eliminar Grado">
+              <button class="btn-action-panel btn-delete" (click)="eliminarGrado(grado)" title="Eliminar Grado">
                 <mat-icon>delete</mat-icon>
               </button>
             </div>
           </mat-panel-description>
         </mat-expansion-panel-header>
 
-        <div class="secciones-grid">
+        <div class="secciones-grid" *ngIf="grado.secciones.length > 0; else sinSecciones">
           <div class="seccion-card" *ngFor="let seccion of grado.secciones">
-            
+
             <div class="seccion-header-row">
               <div class="seccion-avatar-badge">
                 {{ seccion.nombre }}
               </div>
               <div class="seccion-meta-info">
                 <h3>Sección {{ seccion.nombre }}</h3>
-                <span>{{ seccion.tutor }}</span>
+                <span *ngIf="seccion.tutorNombre; else sinTutor">{{ seccion.tutorNombre }}</span>
+                <ng-template #sinTutor><span class="sin-tutor">Sin tutor asignado</span></ng-template>
               </div>
               <div class="seccion-actions">
-                <button class="btn-sec-tool" (click)="editarSeccion(grado.nombre, seccion.nombre)">
+                <button class="btn-sec-tool" (click)="editarSeccion(grado, seccion)" title="Editar sección">
                   <mat-icon>edit</mat-icon>
                 </button>
-                <button class="btn-sec-tool" (click)="eliminarSeccion(grado.nombre, seccion.nombre)">
+                <button class="btn-sec-tool" (click)="eliminarSeccion(grado, seccion)" title="Eliminar sección">
                   <mat-icon>delete</mat-icon>
                 </button>
               </div>
@@ -106,20 +121,29 @@
             <div class="seccion-capacity-metrics">
               <div class="metric-labels">
                 <span class="count-students">{{ seccion.estudiantesCount }} estudiantes</span>
-                <span class="max-students">Cap. {{ seccion.capacidadMax }}</span>
+                <span class="max-students">Cap. {{ seccion.capacidad }}</span>
               </div>
-              
+
               <div class="custom-progress-bar">
-                <div class="progress-bar-fill" [style.width.%]="(seccion.estudiantesCount / seccion.capacidadMax) * 100"></div>
+                <div class="progress-bar-fill" [style.width.%]="(seccion.estudiantesCount / seccion.capacidad) * 100"></div>
               </div>
 
               <div class="percentage-footer">
-                <span>{{ Math.round((seccion.estudiantesCount / seccion.capacidadMax) * 100) }}% ocupado</span>
+                <span>{{ Math.round((seccion.estudiantesCount / seccion.capacidad) * 100) }}% ocupado</span>
               </div>
             </div>
 
           </div>
         </div>
+
+        <ng-template #sinSecciones>
+          <div class="sin-secciones">
+            <p>Este grado todavía no tiene secciones.</p>
+            <button class="btn-add-sec-inline" (click)="agregarSeccion(grado)">
+              <mat-icon>add</mat-icon> Agregar sección
+            </button>
+          </div>
+        </ng-template>
 
       </mat-expansion-panel>
     </mat-accordion>

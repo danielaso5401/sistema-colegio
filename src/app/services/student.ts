@@ -41,4 +41,21 @@ export class StudentService {
     return this.http.get(`${this.apiView}${id}/`);
   }
 
+  // POST /academic/students/with-guardians/ -> crea el estudiante junto con sus apoderados (mismo patrón que teachers/with-assignments/)
+  crearConApoderados(payload: any): Observable<any> {
+    return this.http.post(`${this.api}with-guardians/`, payload);
+  }
+
+  // GET /academic/students/{id}/guardians/ -> apoderados de un estudiante ya creado
+  getGuardians(id: number): Observable<any> {
+    return this.http.get(`${this.api}${id}/guardians/`);
+  }
+
+  // PUT /academic/students/{id}/guardians/ -> reemplaza la lista de apoderados del estudiante.
+  // El backend solo confirmó el GET de esta ruta; el verbo/formato de escritura es un supuesto
+  // razonable (mismo path, distinto verbo). Ajustar aquí si el backend espera otra cosa.
+  actualizarGuardians(id: number, guardians: any[]): Observable<any> {
+    return this.http.put(`${this.api}${id}/guardians/`, { guardians });
+  }
+
 }

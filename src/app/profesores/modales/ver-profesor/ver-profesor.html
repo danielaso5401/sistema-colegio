@@ -1,0 +1,105 @@
+<div class="modal-overlay" (click)="cerrarModal()">
+  <div class="modal-contenido" (click)="$event.stopPropagation()">
+    <div class="modal-header">
+      <h2>Detalle de Profesor</h2>
+      <button class="btn-cerrar" (click)="cerrarModal()">
+        <mat-icon>close</mat-icon>
+      </button>
+    </div>
+
+    <div class="modal-body">
+      <div class="perfil-header">
+        <div class="avatar-grande">{{ iniciales }}</div>
+        <div class="perfil-info">
+          <h3>{{ nombreCompleto }}</h3>
+        </div>
+      </div>
+
+      <div class="seccion">
+        <h4><mat-icon>badge</mat-icon> Información Personal</h4>
+        <div class="fila-doble">
+          <div class="dato">
+            <span class="dato-label">DNI</span>
+            <span class="dato-valor">{{ profesor.dni || '---' }}</span>
+          </div>
+          <div class="dato">
+            <span class="dato-label">Fecha de Nacimiento</span>
+            <span class="dato-valor">{{ profesor.fecha_nacimiento || '---' }}</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="seccion">
+        <h4><mat-icon>contact_mail</mat-icon> Contacto</h4>
+        <div class="fila-doble">
+          <div class="dato">
+            <span class="dato-label">Email</span>
+            <span class="dato-valor">{{ profesor.email || '---' }}</span>
+          </div>
+          <div class="dato">
+            <span class="dato-label">Teléfono</span>
+            <span class="dato-valor">{{ profesor.telefono || '---' }}</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="seccion">
+        <h4><mat-icon>school</mat-icon> Información Académica</h4>
+        <div class="fila-doble">
+          <div class="dato">
+            <span class="dato-label">Especialidad</span>
+            <span class="dato-valor">{{ profesor.especialidad || '---' }}</span>
+          </div>
+          <div class="dato">
+            <span class="dato-label">Estado</span>
+            <span
+              class="badge"
+              [ngClass]="profesor.status === 'ACTIVO' ? 'badge-active' : 'badge-inactive'"
+            >
+              {{ profesor.status }}
+            </span>
+          </div>
+        </div>
+      </div>
+      <div class="seccion">
+        <h4>
+          <mat-icon>event_note</mat-icon>
+          Asignaciones
+          <span class="contador-badge">{{ asignacionesDelProfesor.length }}</span>
+        </h4>
+        
+        <div class="asignaciones-lista">
+          <div class="asignacion-item" *ngFor="let asig of asignacionesDelProfesor">
+            <div class="asignacion-icono">
+              <mat-icon>menu_book</mat-icon>
+            </div>
+
+            <div class="asignacion-info">
+              <span class="asignacion-curso">{{ asig.curso }}</span>
+              <span class="asignacion-detalle"
+                >{{ asig.grado }} "{{ asig.seccion }}" · {{ asig.periodo }}</span
+              >
+            </div>
+
+            <div class="asignacion-acciones">
+              <span
+                class="badge"
+                [ngClass]="asig.status === 'ACTIVO' ? 'badge-active' : 'badge-inactive'"
+              >
+                {{ asig.status }}
+              </span>
+            </div>
+          </div>
+
+          <p class="sin-asignaciones" *ngIf="asignacionesDelProfesor.length === 0">
+            Este profesor no tiene asignaciones registradas.
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <div class="modal-footer">
+      <button class="btn-secundario" (click)="cerrarModal()">Cerrar</button>
+    </div>
+  </div>
+</div>

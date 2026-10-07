@@ -1,0 +1,629 @@
+.gestion-container {
+  padding: 16px 20px;
+  background-color: #f8fafc;
+  font-family: Inter, system-ui, sans-serif;
+}
+
+/* ===== Contexto de Registro ===== */
+.contexto-card {
+  background: white;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  padding: 18px 20px;
+  margin-bottom: 14px;
+  display: block;
+}
+
+.contexto-titulo-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 14px;
+}
+
+.contexto-titulo {
+  font-size: 11px;
+  font-weight: 700;
+  color: #94a3b8;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+/* Indicador de conexión en tiempo real */
+.pill-vivo {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: #f1f5f9;
+  color: #64748b;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: default;
+}
+
+.pill-vivo-punto {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #94a3b8;
+}
+
+.pill-vivo-on { background: #dcfce7; color: #15803d; }
+.pill-vivo-on .pill-vivo-punto { background: #16a34a; animation: pulso-vivo 1.6s ease-in-out infinite; }
+.pill-vivo-conectando { background: #fef3c7; color: #b45309; }
+.pill-vivo-conectando .pill-vivo-punto { background: #d97706; }
+
+@keyframes pulso-vivo {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(22, 163, 74, 0.5); }
+  50% { box-shadow: 0 0 0 5px rgba(22, 163, 74, 0); }
+}
+
+.contexto-campos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  align-items: flex-end;
+}
+
+.campo-box {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 130px;
+  flex: 1 1 150px;
+  max-width: 190px;
+}
+
+.campo-box label {
+  font-size: 12px;
+  font-weight: 500;
+  color: #64748b;
+}
+
+.campo-select-wrapper {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.campo-select-wrapper select {
+  width: 100%;
+  height: 42px;
+  padding: 0 30px 0 12px;
+  border: 1px solid #d1d5db;
+  border-radius: 8px;
+  background-color: #ffffff;
+  color: #1e293b;
+  font-size: 13.5px;
+  font-family: inherit;
+  outline: none;
+  box-sizing: border-box;
+  appearance: none;
+  -webkit-appearance: none;
+  cursor: pointer;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.campo-select-wrapper select:focus {
+  border-color: #2563eb;
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+}
+
+.campo-select-wrapper select:hover:not(:disabled) {
+  border-color: #94a3b8;
+}
+
+.campo-select-wrapper select:disabled {
+  background-color: #f1f5f9;
+  color: #94a3b8;
+  cursor: not-allowed;
+}
+
+.campo-chevron {
+  position: absolute;
+  right: 8px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: #94a3b8;
+  font-size: 20px;
+  width: 20px;
+  height: 20px;
+  pointer-events: none;
+}
+
+.campo-candado {
+  position: absolute;
+  right: 8px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: #94a3b8;
+  font-size: 16px;
+  width: 16px;
+  height: 16px;
+  pointer-events: none;
+}
+
+.campo-box.campo-bloqueado select {
+  background-color: #f1f5f9;
+  box-shadow: inset 0 2px 4px rgba(15, 23, 42, 0.08);
+  cursor: not-allowed;
+}
+
+.btn-buscar {
+  height: 42px;
+  background-color: #0f172a;
+  color: white;
+  border: none;
+  padding: 0 18px;
+  border-radius: 8px;
+  font-weight: 600;
+  font-size: 13px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+  transition: background 0.2s;
+  white-space: nowrap;
+}
+
+.btn-buscar mat-icon {
+  font-size: 18px;
+  width: 18px;
+  height: 18px;
+}
+
+.btn-buscar:hover { background-color: #1e293b; }
+.btn-buscar:disabled { background-color: #cbd5e1; cursor: not-allowed; }
+.btn-buscar ::ng-deep .mat-mdc-progress-spinner circle { stroke: #ffffff; }
+
+@media (max-width: 560px) {
+  .campo-box {
+    flex: 1 1 100%;
+    max-width: 100%;
+  }
+
+  .btn-buscar {
+    flex: 1 1 100%;
+    justify-content: center;
+  }
+}
+
+/* Ruta de contexto (breadcrumb) */
+.breadcrumb-linea {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px solid #f1f5f9;
+  font-size: 12.5px;
+  color: #94a3b8;
+}
+
+.breadcrumb-sep {
+  font-size: 16px;
+  width: 16px;
+  height: 16px;
+  color: #cbd5e1;
+}
+
+.breadcrumb-destacado {
+  color: #2563eb;
+  font-weight: 700;
+}
+
+.breadcrumb-punto {
+  margin: 0 2px;
+}
+
+.loading-catalogo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: white;
+  border: 1px solid #e2e8f0;
+  padding: 10px 16px;
+  font-size: 13px;
+  color: #64748b;
+  border-radius: 12px;
+  margin-bottom: 14px;
+}
+
+/* ===== KPIs ===== */
+.kpi-grid-v2 {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 14px;
+  margin-bottom: 14px;
+}
+
+.kpi-card-v2 {
+  background: white;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  padding: 16px 18px;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.02);
+}
+
+.kpi-card-v2-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.kpi-icon-circle {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  flex-shrink: 0;
+}
+
+.kpi-icon-circle mat-icon {
+  font-size: 19px;
+  width: 19px;
+  height: 19px;
+}
+
+.kpi-icon-verde { background-color: #dcfce7; color: #16a34a; }
+.kpi-icon-rojo  { background-color: #fee2e2; color: #dc2626; }
+.kpi-icon-azul  { background-color: #dbeafe; color: #2563eb; }
+.kpi-icon-gris  { background-color: #f1f5f9; color: #64748b; }
+
+.kpi-label-v2 {
+  font-size: 13.5px;
+  color: #475569;
+  font-weight: 500;
+}
+
+.kpi-number-v2 {
+  font-size: 30px;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.kpi-numero-verde { color: #16a34a; }
+.kpi-numero-rojo  { color: #dc2626; }
+.kpi-numero-azul  { color: #2563eb; }
+.kpi-numero-gris  { color: #475569; }
+
+/* ===== Encabezado de la tabla (curso · grado · bimestre) ===== */
+.header-tabla {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: white;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px 12px 0 0;
+  padding: 16px 18px;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.header-tabla-titulo h2 {
+  margin: 0 0 2px 0;
+  font-size: 16px;
+  font-weight: 700;
+  color: #0f172a;
+}
+
+.header-tabla-titulo p {
+  margin: 0;
+  font-size: 12.5px;
+  color: #64748b;
+}
+
+.btn-primary {
+  background-color: #2563eb;
+  color: white;
+  border: none;
+  padding: 10px 18px;
+  border-radius: 8px;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  transition: background 0.2s;
+  white-space: nowrap;
+}
+
+.btn-primary:hover { background-color: #1d4ed8; }
+.btn-primary:disabled { background-color: #93c5fd; cursor: not-allowed; }
+.btn-primary ::ng-deep .mat-mdc-progress-spinner circle { stroke: #ffffff; }
+
+/* ===== Barra sobre la tabla: búsqueda local ===== */
+.toolbar-tabla {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+  background: white;
+  border: 1px solid #e2e8f0;
+  border-top: none;
+  padding: 8px 14px;
+}
+
+.search-input-wrapper {
+  position: relative;
+  flex: 1;
+  min-width: 220px;
+}
+
+.search-input-wrapper input {
+  width: 100%;
+  padding: 10px 12px 10px 40px;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  font-size: 14px;
+  box-sizing: border-box;
+}
+
+.search-icon {
+  position: absolute;
+  left: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: #94a3b8;
+}
+
+/* ===== Estado vacío ===== */
+.empty-state {
+  background: white;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  padding: 60px 20px;
+  text-align: center;
+  color: #94a3b8;
+}
+
+.empty-state mat-icon {
+  font-size: 40px;
+  width: 40px;
+  height: 40px;
+  margin-bottom: 12px;
+}
+
+.empty-state p {
+  margin: 0;
+  font-size: 14px;
+}
+
+/* ===== Tabla (Angular Material) ===== */
+.table-responsive {
+  background: white;
+  border: 1px solid #e2e8f0;
+  border-top: none;
+  border-radius: 0 0 12px 12px;
+  overflow-x: auto;
+}
+
+.notas-table {
+  width: 100%;
+}
+
+.notas-table ::ng-deep .mat-mdc-header-cell {
+  background-color: #f8fafc;
+  color: #64748b;
+  font-weight: 600;
+  font-size: 11.5px;
+  letter-spacing: 0.05em;
+  vertical-align: middle;
+}
+
+.notas-table ::ng-deep .mat-mdc-cell,
+.notas-table ::ng-deep .mat-mdc-header-cell {
+  padding: 6px 10px;
+}
+
+.notas-table ::ng-deep .mat-mdc-header-row {
+  min-height: 44px;
+}
+
+.notas-table ::ng-deep .mat-mdc-row {
+  min-height: 46px;
+  transition: background-color 0.15s ease;
+}
+
+.notas-table ::ng-deep .mat-mdc-row:nth-child(even) {
+  background-color: #fafbfd;
+}
+
+.notas-table ::ng-deep .mat-mdc-row:hover {
+  background-color: #f0f5ff;
+}
+
+.notas-table ::ng-deep .mat-mdc-row .mat-mdc-cell {
+  border-bottom-color: #eef1f5;
+}
+
+.font-medium { font-weight: 500; }
+
+.col-numero {
+  width: 36px;
+  min-width: 36px;
+  text-align: center;
+  color: #94a3b8;
+  font-weight: 600;
+}
+
+.name-text {
+  font-weight: 600;
+  color: #0f172a;
+  font-size: 14px;
+}
+
+.col-alumno {
+  min-width: 200px;
+}
+
+.badge-seccion {
+  background-color: #eef2ff;
+  color: #4338ca;
+  padding: 4px 10px;
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+/* Encabezados de los componentes EC1/EC2/Examen (dos líneas) */
+.th-componente {
+  display: block;
+  font-weight: 700;
+}
+
+.th-componente-sub {
+  display: block;
+  font-weight: 500;
+  font-size: 10px;
+  text-transform: none;
+  letter-spacing: normal;
+  color: #94a3b8;
+}
+
+/* ===== Campos editables de nota, coloreados por rango de logro ===== */
+.input-nota {
+  width: 56px;
+  height: 36px;
+  padding: 0 4px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 700;
+  text-align: center;
+  box-sizing: border-box;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+  background-color: #f1f5f9;
+  color: #475569;
+}
+
+.input-nota:focus {
+  outline: none;
+  border-color: #2563eb;
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+}
+
+.input-nota.ng-invalid.ng-touched {
+  border-color: #dc2626;
+}
+
+.input-observacion {
+  width: 100%;
+  min-width: 150px;
+  height: 36px;
+  padding: 0 12px;
+  border: 1px solid #d1d5db;
+  border-radius: 8px;
+  font-size: 13px;
+  box-sizing: border-box;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.input-observacion:focus {
+  outline: none;
+  border-color: #2563eb;
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+}
+
+/* Paleta compartida por nota/promedio/logro según el tramo de calificación */
+.nota-ad, .input-nota.nota-ad   { background-color: #dcfce7; color: #15803d; }
+.nota-a,  .input-nota.nota-a    { background-color: #dbeafe; color: #1d4ed8; }
+.nota-b,  .input-nota.nota-b    { background-color: #fef9c3; color: #a16207; }
+.nota-c,  .input-nota.nota-c    { background-color: #fee2e2; color: #b91c1c; }
+.nota-vacia, .input-nota.nota-vacia { background-color: #f1f5f9; color: #94a3b8; }
+
+.celda-promedio {
+  display: inline-block;
+  min-width: 40px;
+  padding: 6px 10px;
+  border-radius: 8px;
+  font-weight: 700;
+  font-size: 14px;
+  text-align: center;
+}
+
+.badge-logro {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  font-weight: 700;
+  font-size: 12px;
+}
+
+.badge-condicion {
+  display: inline-block;
+  padding: 4px 10px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.badge-aprobado { background-color: #dcfce7; color: #15803d; }
+.badge-desaprobado { background-color: #fee2e2; color: #b91c1c; }
+.badge-pendiente { background-color: #f1f5f9; color: #64748b; }
+
+.no-results {
+  text-align: center;
+  padding: 40px !important;
+  color: #64748b;
+  font-style: italic;
+}
+
+/* ===== Pie de la tabla: fórmula + enlace de guardado ===== */
+.tabla-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding: 10px 16px;
+  border-top: 1px solid #f1f5f9;
+  background-color: #fafbfd;
+}
+
+.tabla-footer-formula {
+  font-size: 11.5px;
+  color: #94a3b8;
+}
+
+.link-guardar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: none;
+  border: none;
+  color: #2563eb;
+  font-weight: 600;
+  font-size: 13px;
+  cursor: pointer;
+  padding: 4px 6px;
+}
+
+.link-guardar:hover { text-decoration: underline; }
+.link-guardar:disabled { color: #94a3b8; cursor: not-allowed; text-decoration: none; }
+
+.link-guardar mat-icon {
+  font-size: 16px;
+  width: 16px;
+  height: 16px;
+}
+
+/* Celda que acaba de cambiar por una actualización remota */
+td.fila-actualizada {
+  animation: destello-remoto 2.6s ease-out;
+}
+
+@keyframes destello-remoto {
+  0%, 30% { background-color: #dbeafe; }
+  100% { background-color: transparent; }
+}

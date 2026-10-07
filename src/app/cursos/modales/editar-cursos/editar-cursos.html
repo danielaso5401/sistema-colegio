@@ -57,11 +57,11 @@
             <label>Nivel</label>
 
             <select
-            [(ngModel)]="curso.nivel">
+            [(ngModel)]="curso.id_level"
+            [disabled]="cargandoNiveles">
 
-                <option>INICIAL</option>
-                <option>PRIMARIA</option>
-                <option>SECUNDARIA</option>
+                <option *ngIf="cargandoNiveles" [ngValue]="curso.id_level" disabled>Cargando niveles...</option>
+                <option *ngFor="let nivel of niveles" [ngValue]="nivel.id">{{ nivel.nombre }}</option>
 
             </select>
 

@@ -1,119 +1,96 @@
 <div class="modal-container">
 
-    <div class="loading-overlay" *ngIf="loading">
-        <mat-spinner diameter="50"></mat-spinner>
+  <div class="loading-overlay" *ngIf="loading">
+    <mat-spinner diameter="50"></mat-spinner>
+    <p>Creando curso...</p>
+  </div>
+
+  <div class="modal-header">
+    <div>
+      <h2>Nuevo Curso</h2>
+      <p>Registra un nuevo curso en el sistema.</p>
     </div>
+    <button class="btn-close" (click)="cancelar()">✕</button>
+  </div>
 
-    <div class="modal-header">
-
-        <div>
-
-            <h2>Nuevo Curso</h2>
-
-            <p>Registra un nuevo curso en el sistema.</p>
-
-        </div>
-
-        <button
-            class="btn-close"
-            (click)="cancelar()">
-
-            ✕
-
-        </button>
-
-    </div>
-
+  <div class="form-scroll">
     <div class="form-grid">
 
-        <div class="form-group">
+      <div class="form-group full-width">
+        <label>Nombre *</label>
+        <input
+          [ngModel]="curso.nombre"
+          (ngModelChange)="onNombreCambiado($event)"
+          placeholder="Ej: Matemática Básica">
+      </div>
 
-            <label>Código</label>
-
-            <input
-                [(ngModel)]="curso.codigo">
-
+      <div class="form-group">
+        <label>
+          Código *
+          <mat-icon class="label-icono" *ngIf="codigoAutogenerado" matTooltip="Se genera automáticamente a partir del nombre">auto_awesome</mat-icon>
+        </label>
+        <div class="campo-con-boton">
+          <input
+            [ngModel]="curso.codigo"
+            (ngModelChange)="onCodigoEditadoManualmente($event)"
+            placeholder="Se genera al escribir el nombre"
+            class="input-mayusculas">
+          <button
+            type="button"
+            class="btn-regenerar"
+            *ngIf="!codigoAutogenerado && curso.nombre"
+            (click)="regenerarCodigo()"
+            matTooltip="Regenerar a partir del nombre">
+            <mat-icon>autorenew</mat-icon>
+          </button>
         </div>
+        <span class="campo-ayuda">Autogenerado; puedes editarlo si lo prefieres.</span>
+      </div>
 
-        <div class="form-group">
+      <div class="form-group">
+        <label>Nivel *</label>
+        <select [(ngModel)]="curso.level_id" [disabled]="cargandoNiveles">
+          <option [ngValue]="null" disabled>{{ cargandoNiveles ? 'Cargando niveles...' : 'Selecciona un nivel' }}</option>
+          <option *ngFor="let nivel of niveles" [ngValue]="nivel.id">{{ nivel.nombre }}</option>
+        </select>
+      </div>
 
-            <label>Nombre</label>
+      <div class="form-group">
+        <label>Horas *</label>
+        <input
+          type="number"
+          min="1"
+          [(ngModel)]="curso.horas"
+          placeholder="Ej: 4">
+      </div>
 
-            <input
-                [(ngModel)]="curso.nombre">
+      <div class="form-group">
+        <label>Estado</label>
+        <select [(ngModel)]="curso.estado">
+          <option value="ACTIVO">ACTIVO</option>
+          <option value="INACTIVO">INACTIVO</option>
+        </select>
+      </div>
 
-        </div>
-
-        <div class="form-group full-width">
-
-            <label>Descripción</label>
-
-            <textarea
-                rows="3"
-                [(ngModel)]="curso.descripcion">
-            </textarea>
-
-        </div>
-
-        <div class="form-group">
-
-            <label>Nivel</label>
-
-            <select
-                [(ngModel)]="curso.nivel">
-
-                <option>INICIAL</option>
-                <option>PRIMARIA</option>
-                <option>SECUNDARIA</option>
-
-            </select>
-
-        </div>
-
-        <div class="form-group">
-
-            <label>Horas</label>
-
-            <input
-                type="number"
-                [(ngModel)]="curso.horas">
-
-        </div>
-
-        <div class="form-group full-width">
-
-            <label>Estado</label>
-
-            <select
-                [(ngModel)]="curso.estado">
-
-                <option>ACTIVO</option>
-                <option>SUSPENDIDO</option>
-
-            </select>
-
-        </div>
+      <div class="form-group full-width">
+        <label>Descripción</label>
+        <textarea
+          rows="3"
+          [(ngModel)]="curso.descripcion"
+          placeholder="Breve descripción del contenido del curso...">
+        </textarea>
+      </div>
 
     </div>
 
-    <div class="modal-footer">
+    <p class="error-mensaje" *ngIf="errorMensaje">{{ errorMensaje }}</p>
+  </div>
 
-        <button
-            class="btn-secondary"
-            (click)="cancelar()">
-
-            Cancelar
-
-        </button>
-
-        <button
-            class="btn-primary"
-            (click)="guardar()">
-
-            Crear Curso
-
-        </button>
-
-    </div>
+  <div class="modal-footer">
+    <button class="btn-secondary" [disabled]="loading" (click)="cancelar()">Cancelar</button>
+    <button class="btn-primary" [disabled]="loading" (click)="guardar()">
+      {{ loading ? 'Creando...' : 'Crear Curso' }}
+    </button>
+  </div>
 
 </div>

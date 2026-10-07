@@ -7,34 +7,41 @@
 
     <h2>Iniciar sesión</h2>
 
-    <!-- Usuario -->
-    <input [(ngModel)]="username" type="text" placeholder="Usuario">
+    <form class="login-form" (ngSubmit)="login()">
 
-    <!-- Contraseña -->
-    <div class="password-container">
+      <!-- Usuario -->
+      <div class="input-container">
+        <mat-icon class="input-icon">person</mat-icon>
+        <input [(ngModel)]="username" name="username" type="text" placeholder="Usuario"
+               [disabled]="cargando" autocomplete="username">
+      </div>
 
-      <input [(ngModel)]="password" [type]="mostrarPassword ? 'text' : 'password'" placeholder="Contraseña">
+      <!-- Contraseña -->
+      <div class="input-container password-container">
+        <mat-icon class="input-icon">lock</mat-icon>
+        <input [(ngModel)]="password" name="password" [type]="mostrarPassword ? 'text' : 'password'"
+               placeholder="Contraseña" [disabled]="cargando" autocomplete="current-password">
 
-      <button type="button" class="btn-show-password" (click)="mostrarPassword = !mostrarPassword">
-        <mat-icon>{{ mostrarPassword ? 'visibility_off' : 'visibility' }}</mat-icon>
+        <button type="button" class="btn-show-password" [disabled]="cargando"
+                (click)="mostrarPassword = !mostrarPassword">
+          <mat-icon>{{ mostrarPassword ? 'visibility_off' : 'visibility' }}</mat-icon>
+        </button>
+      </div>
+
+      <!-- Recuperar contraseña -->
+      <div class="forgot-container">
+        <span (click)="!cargando && irRecuperar()">
+          ¿Olvidaste tu contraseña?
+        </span>
+      </div>
+
+      <!-- Botón Login -->
+      <button type="submit" class="login-btn" [disabled]="cargando" [class.login-btn-cargando]="cargando">
+        <mat-spinner *ngIf="cargando" diameter="20" class="login-spinner"></mat-spinner>
+        <span>{{ cargando ? 'Ingresando...' : 'Ingresar' }}</span>
       </button>
 
-    </div>
-
-    <!-- Recuperar contraseña -->
-    <div class="forgot-container">
-      <span (click)="irRecuperar()">
-        ¿Olvidaste tu contraseña?
-      </span>
-    </div>
-
-    <!-- Botón Login -->
-    <!-- <button type="button" (click)="login()">
-      Ingresar
-    </button> -->
-    <button class="login-btn" (click)="login()">
-      Ingresar
-    </button>
+    </form>
 
   </div>
 

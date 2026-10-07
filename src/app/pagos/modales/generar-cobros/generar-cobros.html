@@ -1,0 +1,92 @@
+<div class="modal-container">
+
+  <div class="loading-overlay" *ngIf="cargandoCatalogo">
+    <mat-spinner diameter="50"></mat-spinner>
+    <p>Cargando catálogo académico...</p>
+  </div>
+
+  <div class="loading-overlay" *ngIf="generando">
+    <mat-spinner diameter="50"></mat-spinner>
+    <p>Generando cobros...</p>
+  </div>
+
+  <div class="modal-header">
+    <div>
+      <h2>Generar Cobros</h2>
+      <p>Crea un cobro pendiente para cada alumno del grupo que aún no lo tenga.</p>
+    </div>
+    <button class="btn-close" (click)="cancelar()">✕</button>
+  </div>
+
+  <div class="form-scroll" *ngIf="!cargandoCatalogo" [formGroup]="form">
+    <div class="form-grid">
+
+      <div class="form-group">
+        <label>Período *</label>
+        <select formControlName="periodo">
+          <option [ngValue]="null" disabled>Selecciona</option>
+          <option *ngFor="let p of periodosDisponibles" [ngValue]="p.id">{{ p.nombre }}</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label>Nivel *</label>
+        <select formControlName="nivel">
+          <option [ngValue]="null" disabled>Selecciona</option>
+          <option *ngFor="let n of nivelesDisponibles" [ngValue]="n.id">{{ n.nombre }}</option>
+        </select>
+      </div>
+
+      <div class="form-group" [matTooltip]="tooltipBloqueo('grado')">
+        <label>Grado *</label>
+        <select formControlName="grado">
+          <option [ngValue]="null" disabled>Selecciona</option>
+          <option *ngFor="let g of gradosDisponibles" [ngValue]="g.id">{{ g.nombre }}</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label>Sección *</label>
+        <select formControlName="seccion">
+          <option [ngValue]="null" disabled>Selecciona</option>
+          <option [ngValue]="TODAS_SECCIONES">Todas las secciones</option>
+          <option *ngFor="let s of seccionesDisponibles" [ngValue]="s.id">{{ s.nombre }}</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label>Tipo de Pago *</label>
+        <select formControlName="tipo">
+          <option [ngValue]="null" disabled>Selecciona</option>
+          <option *ngFor="let t of tiposDisponibles" [ngValue]="t.value">{{ t.label }}</option>
+        </select>
+      </div>
+
+      <div class="form-group" *ngIf="requiereMes">
+        <label>Mes *</label>
+        <input type="month" formControlName="mes">
+      </div>
+
+      <div class="form-group">
+        <label>Monto (S/) *</label>
+        <input type="number" min="0.01" step="0.01" formControlName="monto" placeholder="Ej: 250">
+      </div>
+
+      <div class="form-group">
+        <label>Fecha *</label>
+        <input type="date" formControlName="fecha">
+      </div>
+
+    </div>
+
+    <p class="error-mensaje" *ngIf="errorMensaje">{{ errorMensaje }}</p>
+  </div>
+
+  <div class="modal-footer" *ngIf="!cargandoCatalogo">
+    <button class="btn-secondary" [disabled]="generando" (click)="cancelar()">Cancelar</button>
+    <button class="btn-primary" [disabled]="generando" (click)="generar()">
+      {{ generando ? 'Generando...' : 'Generar Cobros' }}
+    </button>
+  </div>
+
+</div>

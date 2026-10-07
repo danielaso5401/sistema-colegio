@@ -1,1 +1,19 @@
 /* You can add global styles to this file, and also import other style files */
+
+/* Fondo del modal de QR (lista de estudiantes): difumina lo que queda detrás, incluidos los
+   demás QR en miniatura de la tabla. El backdrop del CDK Overlay vive fuera del árbol del
+   componente, así que este selector tiene que ser global (no sirve dentro de qr-estudiante.css). */
+.qr-backdrop-blur {
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  background-color: rgba(15, 23, 42, 0.35);
+}
+
+.qr-dialog .mat-mdc-dialog-container {
+  padding: 0 !important;
+}
+
+.qr-dialog .mat-mdc-dialog-surface {
+  border-radius: 18px !important;
+  overflow: hidden;
+}
