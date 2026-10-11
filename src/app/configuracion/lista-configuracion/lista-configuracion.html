@@ -1,0 +1,237 @@
+<div class="gestion-container">
+
+  <div class="header-row">
+    <div class="title-section">
+      <h1>Configuración</h1>
+      <p>Datos de la institución, parámetros académicos, estado del correo y tu cuenta</p>
+    </div>
+  </div>
+
+  <div class="loading-catalogo" *ngIf="cargando">
+    <mat-spinner diameter="18"></mat-spinner> Cargando configuración...
+  </div>
+
+  <ng-container *ngIf="!cargando">
+
+    <div class="tabs-nav">
+      <button type="button" class="tab-nav-btn" [class.active]="pestanaActiva === 'institucion'" (click)="cambiarPestana('institucion')">
+        <mat-icon>apartment</mat-icon> Institución
+      </button>
+      <button type="button" class="tab-nav-btn" [class.active]="pestanaActiva === 'academico'" (click)="cambiarPestana('academico')">
+        <mat-icon>school</mat-icon> Parámetros académicos
+      </button>
+      <button type="button" class="tab-nav-btn" [class.active]="pestanaActiva === 'correo'" (click)="cambiarPestana('correo')">
+        <mat-icon>mail</mat-icon> Correo
+      </button>
+      <button type="button" class="tab-nav-btn" [class.active]="pestanaActiva === 'cuenta'" (click)="cambiarPestana('cuenta')">
+        <mat-icon>account_circle</mat-icon> Mi cuenta
+      </button>
+    </div>
+
+    <!-- ===== Institución ===== -->
+    <div *ngIf="pestanaActiva === 'institucion'" class="panel-card">
+      <h3>Datos de la institución</h3>
+      <p class="panel-sub">Esta información aparece en los correos y en el acta de notas.</p>
+
+      <div class="form-grid">
+        <div class="campo-box campo-box-ancho">
+          <label>Nombre de la institución *</label>
+          <input type="text" [(ngModel)]="institucion.name" placeholder="Ej. Colegio San José">
+        </div>
+
+        <div class="campo-box">
+          <label>RUC</label>
+          <input type="text" [(ngModel)]="institucion.ruc" placeholder="20123456789">
+        </div>
+
+        <div class="campo-box">
+          <label>Teléfono</label>
+          <input type="text" [(ngModel)]="institucion.phone" placeholder="01 234 5678">
+        </div>
+
+        <div class="campo-box campo-box-ancho">
+          <label>Dirección</label>
+          <input type="text" [(ngModel)]="institucion.address" placeholder="Av. Principal 123, Lima">
+        </div>
+
+        <div class="campo-box campo-box-ancho">
+          <label>Correo de contacto</label>
+          <input type="email" [(ngModel)]="institucion.email" placeholder="contacto@colegio.edu.pe">
+        </div>
+
+        <div class="campo-box campo-box-ancho">
+          <label>URL del logo (opcional)</label>
+          <input type="text" [(ngModel)]="institucion.logo_url" placeholder="https://...">
+        </div>
+      </div>
+
+      <div class="panel-acciones">
+        <button type="button" class="btn-primary" [disabled]="guardandoInstitucion" (click)="guardarInstitucion()">
+          <mat-spinner *ngIf="guardandoInstitucion" diameter="16"></mat-spinner>
+          <mat-icon *ngIf="!guardandoInstitucion">save</mat-icon> Guardar
+        </button>
+      </div>
+    </div>
+
+    <!-- ===== Parámetros académicos ===== -->
+    <div *ngIf="pestanaActiva === 'academico'" class="panel-card">
+      <h3>Parámetros académicos</h3>
+      <p class="panel-sub">
+        Define la escala de calificación y los umbrales de logro (AD/A/B/C) que usan Notas, Reportes y el acta en PDF.
+        <span class="badge-default" *ngIf="!personalizado">Usando valores por defecto (MINEDU)</span>
+      </p>
+
+      <div class="form-grid">
+        <div class="campo-box">
+          <label>Nota mínima</label>
+          <input type="number" step="0.5" [(ngModel)]="academico.nota_minima">
+        </div>
+        <div class="campo-box">
+          <label>Nota aprobatoria</label>
+          <input type="number" step="0.5" [(ngModel)]="academico.nota_aprobatoria">
+        </div>
+        <div class="campo-box">
+          <label>Umbral logro A</label>
+          <input type="number" step="0.5" [(ngModel)]="academico.umbral_a">
+        </div>
+        <div class="campo-box">
+          <label>Umbral logro AD</label>
+          <input type="number" step="0.5" [(ngModel)]="academico.umbral_ad">
+        </div>
+        <div class="campo-box">
+          <label>Nota máxima</label>
+          <input type="number" step="0.5" [(ngModel)]="academico.nota_maxima">
+        </div>
+      </div>
+
+      <div class="escala-preview">
+        <span class="escala-item escala-c">C &lt; {{ academico.nota_aprobatoria }}</span>
+        <span class="escala-item escala-b">B: {{ academico.nota_aprobatoria }} – {{ academico.umbral_a }}</span>
+        <span class="escala-item escala-a">A: {{ academico.umbral_a }} – {{ academico.umbral_ad }}</span>
+        <span class="escala-item escala-ad">AD ≥ {{ academico.umbral_ad }}</span>
+      </div>
+
+      <p class="error-validacion" *ngIf="!academicoValido">
+        El orden debe ser: mínima ≤ aprobatoria ≤ umbral A ≤ umbral AD ≤ máxima.
+      </p>
+
+      <div class="panel-acciones">
+        <button type="button" class="btn-secundario" (click)="restaurarAcademicoPorDefecto()">
+          <mat-icon>restart_alt</mat-icon> Restaurar por defecto
+        </button>
+        <button type="button" class="btn-primary" [disabled]="guardandoAcademico || !academicoValido" (click)="guardarAcademico()">
+          <mat-spinner *ngIf="guardandoAcademico" diameter="16"></mat-spinner>
+          <mat-icon *ngIf="!guardandoAcademico">save</mat-icon> Guardar
+        </button>
+      </div>
+    </div>
+
+    <!-- ===== Correo ===== -->
+    <div *ngIf="pestanaActiva === 'correo'" class="panel-card">
+      <div class="panel-cabecera">
+        <div>
+          <h3>Estado del correo</h3>
+          <p class="panel-sub">Cómo está enviando el sistema los correos del módulo de Mensajes.</p>
+        </div>
+        <button type="button" class="btn-secundario" [disabled]="cargandoCorreo" (click)="refrescarEstadoCorreo()">
+          <mat-icon [class.girando]="cargandoCorreo">refresh</mat-icon> Refrescar
+        </button>
+      </div>
+
+      <ng-container *ngIf="estadoCorreo as e">
+        <div class="metodo-card" [ngClass]="{
+          'metodo-ok': e.metodo === 'GMAIL_API',
+          'metodo-alerta': e.metodo === 'SMTP',
+          'metodo-error': e.metodo === 'NINGUNO'
+        }">
+          <mat-icon>{{ e.metodo === 'NINGUNO' ? 'error_outline' : 'check_circle' }}</mat-icon>
+          <div>
+            <strong *ngIf="e.metodo === 'GMAIL_API'">Conectado mediante la API de Gmail (OAuth2)</strong>
+            <strong *ngIf="e.metodo === 'SMTP'">Usando SMTP de respaldo ({{ e.remitente_smtp }})</strong>
+            <strong *ngIf="e.metodo === 'NINGUNO'">No hay ningún método de correo configurado</strong>
+          </div>
+        </div>
+
+        <div class="correo-eventos">
+          <div class="evento-card evento-ok" *ngIf="e.ultimo_envio_exitoso as u">
+            <mat-icon>task_alt</mat-icon>
+            <div>
+              <strong>Último envío exitoso</strong>
+              <p>{{ u.asunto }} → {{ u.destinatario }}</p>
+              <span>{{ formatearFecha(u.fecha) }}</span>
+            </div>
+          </div>
+
+          <div class="evento-card evento-error" *ngIf="e.ultimo_error as u">
+            <mat-icon>warning</mat-icon>
+            <div>
+              <strong>Último error</strong>
+              <p>{{ u.detalle }} → {{ u.destinatario }}</p>
+              <span>{{ formatearFecha(u.fecha) }}</span>
+            </div>
+          </div>
+        </div>
+      </ng-container>
+    </div>
+
+    <!-- ===== Mi cuenta ===== -->
+    <div *ngIf="pestanaActiva === 'cuenta'">
+
+      <div class="panel-card">
+        <h3>Mi perfil</h3>
+        <p class="panel-sub" *ngIf="datosCuenta">Usuario: <strong>{{ datosCuenta.username }}</strong> · Rol: {{ datosCuenta.role }}</p>
+
+        <div class="form-grid">
+          <div class="campo-box">
+            <label>Nombres *</label>
+            <input type="text" [(ngModel)]="cuenta.first_name">
+          </div>
+          <div class="campo-box">
+            <label>Apellidos *</label>
+            <input type="text" [(ngModel)]="cuenta.last_name">
+          </div>
+          <div class="campo-box campo-box-ancho">
+            <label>Correo *</label>
+            <input type="email" [(ngModel)]="cuenta.email">
+          </div>
+        </div>
+
+        <div class="panel-acciones">
+          <button type="button" class="btn-primary" [disabled]="guardandoCuenta" (click)="guardarCuenta()">
+            <mat-spinner *ngIf="guardandoCuenta" diameter="16"></mat-spinner>
+            <mat-icon *ngIf="!guardandoCuenta">save</mat-icon> Guardar perfil
+          </button>
+        </div>
+      </div>
+
+      <div class="panel-card">
+        <h3>Cambiar contraseña</h3>
+        <p class="panel-sub">La nueva contraseña debe tener al menos 8 caracteres.</p>
+
+        <div class="form-grid">
+          <div class="campo-box campo-box-ancho">
+            <label>Contraseña actual *</label>
+            <input type="password" [(ngModel)]="passwordForm.actual" autocomplete="current-password">
+          </div>
+          <div class="campo-box">
+            <label>Nueva contraseña *</label>
+            <input type="password" [(ngModel)]="passwordForm.nueva" autocomplete="new-password">
+          </div>
+          <div class="campo-box">
+            <label>Confirmar nueva contraseña *</label>
+            <input type="password" [(ngModel)]="passwordForm.confirmar" autocomplete="new-password">
+          </div>
+        </div>
+
+        <div class="panel-acciones">
+          <button type="button" class="btn-primary" [disabled]="cambiandoPassword" (click)="cambiarPassword()">
+            <mat-spinner *ngIf="cambiandoPassword" diameter="16"></mat-spinner>
+            <mat-icon *ngIf="!cambiandoPassword">lock_reset</mat-icon> Cambiar contraseña
+          </button>
+        </div>
+      </div>
+    </div>
+
+  </ng-container>
+
+</div>

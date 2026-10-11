@@ -442,3 +442,39 @@
   color: #94a3b8;
   line-height: 1.5;
 }
+
+/* ===== Botón Refrescar (Historial) ===== */
+.campo-box-boton {
+  justify-content: flex-end;
+  max-width: 140px;
+}
+
+.btn-refrescar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: #fff;
+  border: 1px solid #cbd5e1;
+  color: #334155;
+  padding: 0 16px;
+  height: 42px;
+  border-radius: 8px;
+  font-weight: 600;
+  font-size: 13.5px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 0.15s ease;
+}
+
+.btn-refrescar:hover:not(:disabled) { background: #f8fafc; }
+.btn-refrescar:disabled { opacity: 0.6; cursor: not-allowed; }
+.btn-refrescar mat-icon { font-size: 18px; width: 18px; height: 18px; }
+
+.btn-refrescar mat-icon.girando {
+  animation: girar-icono-refresh 0.9s linear infinite;
+}
+
+@keyframes girar-icono-refresh {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}

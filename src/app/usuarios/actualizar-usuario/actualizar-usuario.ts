@@ -1,14 +1,17 @@
-import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
+import { Component, EventEmitter, Input, OnInit, Output, ViewChild } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MatIconModule } from '@angular/material/icon';
 import { Usuario } from '../../models/usuario.model';
 import { UsuariosService } from '../../services/usuarios';
+import { PermisoService } from '../../services/permiso';
+import { PermisoModulo } from '../../models/permiso.model';
+import { PermisosGrid } from '../permisos-grid/permisos-grid';
 
 @Component({
   selector: 'app-actualizar-usuario',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, MatIconModule],
+  imports: [CommonModule, ReactiveFormsModule, MatIconModule, PermisosGrid],
   templateUrl: './actualizar-usuario.html',
   styleUrls: ['./actualizar-usuario.css']
 })
@@ -16,13 +19,19 @@ export class ActualizarUsuario implements OnInit {
   @Input() usuario!: Usuario;
   @Output() cerrar = new EventEmitter<void>();
   @Output() usuarioActualizado = new EventEmitter<void>();
+  @ViewChild(PermisosGrid) permisosGrid?: PermisosGrid;
 
   mostrarPassword = false;
   enviando = false;
   errorMensaje = '';
   form!: FormGroup;
+  permisosGuardados: PermisoModulo[] = [];
 
-  constructor(private fb: FormBuilder, private usuariosService: UsuariosService) {}
+  constructor(
+    private fb: FormBuilder,
+    private usuariosService: UsuariosService,
+    private permisoService: PermisoService
+  ) {}
 
   ngOnInit(): void {
     this.form = this.fb.group({
@@ -36,6 +45,13 @@ export class ActualizarUsuario implements OnInit {
       status: [this.usuario.status, Validators.required],
       id_organization: [this.usuario.id_organization, Validators.required]
     });
+
+    if (this.usuario.id_user) {
+      this.permisoService.obtenerPermisosUsuario(this.usuario.id_user).subscribe({
+        next: (resp) => { this.permisosGuardados = resp.data?.permisos ?? []; },
+        error: (err) => console.error('No se pudieron cargar los permisos actuales', err)
+      });
+    }
   }
 
   get payload() {
@@ -81,8 +97,17 @@ export class ActualizarUsuario implements OnInit {
     this.errorMensaje = '';
     this.usuariosService.actualizarUsuario(this.usuario.id_user!, this.payload).subscribe({
       next: () => {
-        this.enviando = false;
-        this.usuarioActualizado.emit();
+        const idUsuario = this.usuario.id_user!;
+        const permisos = this.form.value.role === 'ADMIN' ? [] : (this.permisosGrid?.obtenerValor() ?? []);
+
+        this.permisoService.guardarPermisosUsuario(idUsuario, permisos).subscribe({
+          next: () => { this.enviando = false; this.usuarioActualizado.emit(); },
+          error: (err) => {
+            this.enviando = false;
+            console.error('El usuario se actualizó, pero no se pudieron guardar sus permisos', err);
+            this.usuarioActualizado.emit();
+          }
+        });
       },
       error: (err) => {
         this.enviando = false;

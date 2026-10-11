@@ -6,7 +6,7 @@
     </div>
     
     <button mat-button 
-            *ngFor="let item of menuItems" 
+            *ngFor="let item of menuItemsVisibles" 
             [routerLink]="item.route"
             routerLinkActive="active"
             [routerLinkActiveOptions]="{ exact: item.id === 'inicio' }">

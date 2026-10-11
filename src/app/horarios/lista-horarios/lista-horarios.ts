@@ -15,6 +15,7 @@ import { HorarioModal, HorarioModalData } from '../modales/horario-modal/horario
 import { CatalogoGrado, CatalogoSeccion } from '../../models/academico.model';
 import { Profesor } from '../../models/profesor.model';
 import { Asignacion, Aula, BloqueHorario, DiaSemana, HorarioRaw, Recreo } from '../../models/horario.model';
+import { AccesoService } from '../../services/acceso';
 
 type ModoVista = 'seccion' | 'profesor' | 'aula';
 
@@ -34,6 +35,7 @@ export class ListaHorarios implements OnInit {
   private horarioService = inject(HorarioService);
   private cdr = inject(ChangeDetectorRef);
   private dialog = inject(MatDialog);
+  accesoService = inject(AccesoService);
 
   // ===== Configuración de la grilla =====
   readonly HORA_INICIO = 7;   // 07:00
@@ -121,6 +123,7 @@ export class ListaHorarios implements OnInit {
     this.filasIndices = Array.from({ length: this.totalFilas }, (_, i) => i);
     this.cargarCatalogo();
     this.cargarDatos();
+    this.accesoService.cargar().subscribe(() => this.cdr.detectChanges());
   }
 
   cargarCatalogo(): void {
@@ -326,6 +329,8 @@ export class ListaHorarios implements OnInit {
   // ===== Interacción =====
 
   celdaClick(dia: DiaSemana, fila: number): void {
+    if (!this.accesoService.puedeCrear('horarios')) return;
+
     if (!this.hayContextoSeleccionado) {
       Swal.fire({
         icon: 'info',
@@ -358,6 +363,8 @@ export class ListaHorarios implements OnInit {
   abrirEditar(bloque: BloqueHorario, evento: Event): void {
     evento.stopPropagation();
     this.cerrarMenuContextual();
+
+    if (!this.accesoService.puedeEditar('horarios')) return;
 
     this.abrirModal({
       idHorario: bloque.id_horario,
@@ -418,6 +425,8 @@ export class ListaHorarios implements OnInit {
 
   eliminarRapido(bloque: BloqueHorario, evento: Event): void {
     evento.stopPropagation();
+
+    if (!this.accesoService.puedeEliminar('horarios')) return;
 
     Swal.fire({
       icon: 'question',
@@ -499,6 +508,8 @@ export class ListaHorarios implements OnInit {
 
   eliminarReceso(receso: Recreo, evento: Event): void {
     evento.stopPropagation();
+
+    if (!this.accesoService.puedeEliminar('horarios')) return;
 
     Swal.fire({
       icon: 'question',

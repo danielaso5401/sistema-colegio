@@ -12,6 +12,7 @@ export interface LoginResponse {
       username: string;
       email: string;
       role: string;
+      id_organization: number;
     };
     access: string;
     refresh: string;

@@ -299,6 +299,14 @@
               <mat-icon class="campo-chevron">expand_more</mat-icon>
             </div>
           </div>
+
+          <div class="campo-box campo-box-boton">
+            <label>&nbsp;</label>
+            <button type="button" class="btn-refrescar" [disabled]="cargandoLogs" (click)="cargarLogs()"
+                    title="Volver a cargar el historial">
+              <mat-icon [class.girando]="cargandoLogs">refresh</mat-icon> Refrescar
+            </button>
+          </div>
         </div>
       </div>
 

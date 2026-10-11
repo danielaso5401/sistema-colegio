@@ -8,7 +8,7 @@
             <p>Administración de cursos del sistema</p>
         </div>
 
-        <button class="btn-primary" (click)="crearCurso()">
+        <button class="btn-primary" *ngIf="accesoService.puedeCrear('cursos')" (click)="crearCurso()">
             <mat-icon>add</mat-icon>
             Nuevo Curso
         </button>
@@ -187,6 +187,7 @@
 
                         <button
                             class="btn-edit"
+                            *ngIf="accesoService.puedeEditar('cursos')"
                             (click)="editarCursos(curso)"
                             matTooltip="Editar">
 
@@ -196,6 +197,7 @@
 
                         <button
                             class="btn-delete"
+                            *ngIf="accesoService.puedeEliminar('cursos')"
                             matTooltip="Eliminar"
                             (click)="eliminarCurso(curso)">
 

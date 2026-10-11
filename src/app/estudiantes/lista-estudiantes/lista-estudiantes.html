@@ -5,7 +5,7 @@
       <h1>Gestión de Estudiantes</h1>
       <p>Administra el registro de estudiantes</p>
     </div>
-    <button class="btn-primary" (click)="agregarEstudiante()">
+    <button class="btn-primary" *ngIf="accesoService.puedeCrear('estudiantes')" (click)="agregarEstudiante()">
       <mat-icon>add</mat-icon> Nuevo Estudiante
     </button>
   </div>
@@ -125,10 +125,10 @@
               <button class="btn-action btn-view" (click)="verEstudiante(student)" title="Ver Ficha">
                 <mat-icon>remove_red_eye</mat-icon>
               </button>
-              <button class="btn-action btn-edit" (click)="editarEstudiante(student)" title="Editar Datos">
+              <button class="btn-action btn-edit" *ngIf="accesoService.puedeEditar('estudiantes')" (click)="editarEstudiante(student)" title="Editar Datos">
                 <mat-icon>edit_square</mat-icon>
               </button>
-              <button class="btn-action btn-delete" (click)="eliminarEstudiante(student)" title="Eliminar Registro">
+              <button class="btn-action btn-delete" *ngIf="accesoService.puedeEliminar('estudiantes')" (click)="eliminarEstudiante(student)" title="Eliminar Registro">
                 <mat-icon>delete</mat-icon>
               </button>
             </div>

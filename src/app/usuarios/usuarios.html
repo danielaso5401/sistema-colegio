@@ -5,7 +5,7 @@
       <h1>Gestión de Usuarios</h1>
       <p>Administra los accesos y roles del sistema</p>
     </div>
-    <button class="btn-primary" (click)="abrirModalCrear()">
+    <button class="btn-primary" *ngIf="accesoService.puedeCrear('usuarios')" (click)="abrirModalCrear()">
       <mat-icon>add</mat-icon> Nuevo Usuario
     </button>
   </div>
@@ -116,11 +116,14 @@
               <button class="btn-action btn-view" (click)="verUsuario(usuario)" title="Ver Usuario">
                 <mat-icon>remove_red_eye</mat-icon>
               </button>
-              <button class="btn-action btn-edit" (click)="abrirModalEditar(usuario)" title="Editar Usuario">
+              <button class="btn-action btn-edit" *ngIf="accesoService.puedeEditar('usuarios')" (click)="abrirModalEditar(usuario)" title="Editar Usuario">
                 <mat-icon>edit_square</mat-icon>
               </button>
-              <button class="btn-action btn-delete" (click)="eliminarUsuario(usuario)" title="Eliminar Usuario">
-                <mat-icon>delete</mat-icon>
+              <button class="btn-action btn-delete" *ngIf="usuario.status === 'ACTIVO' && accesoService.puedeEliminar('usuarios')" (click)="eliminarUsuario(usuario)" title="Desactivar Usuario">
+                <mat-icon>block</mat-icon>
+              </button>
+              <button class="btn-action btn-password" *ngIf="esAdmin" (click)="restablecerPassword(usuario)" title="Restablecer contraseña y enviar por correo">
+                <mat-icon>vpn_key</mat-icon>
               </button>
             </div>
           </td>

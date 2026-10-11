@@ -10,6 +10,7 @@ import { EditarCursos } from '../modales/editar-cursos/editar-cursos';
 import { MatPaginatorModule, PageEvent } from '@angular/material/paginator';
 import { EliminarCursos } from '../modales/eliminar-cursos/eliminar-cursos';
 import { CrearCursos } from '../modales/crear-cursos/crear-cursos';
+import { AccesoService } from '../../services/acceso';
 
 export interface Curso {
   id_curso: number;
@@ -47,6 +48,7 @@ export class ListaCursos implements OnInit {
     private courseService: CourseService,
     private cdr: ChangeDetectorRef,
     private dialog: MatDialog,
+    public accesoService: AccesoService,
   ) {}
 
   searchQuery = '';
@@ -63,6 +65,7 @@ export class ListaCursos implements OnInit {
 
   ngOnInit(): void {
     this.obtenerCursos();
+    this.accesoService.cargar().subscribe(() => this.cdr.detectChanges());
   }
 
   obtenerCursos(): void {

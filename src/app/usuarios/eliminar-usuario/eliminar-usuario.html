@@ -3,12 +3,14 @@
     <mat-icon>warning</mat-icon>
   </div>
 
-  <h2>¿Eliminar usuario?</h2>
+  <h2>¿Desactivar usuario?</h2>
 
   <p class="texto-confirmacion">
-    Estás a punto de eliminar a
+    Estás a punto de desactivar a
     <strong>{{ nombreCompleto }}</strong>
-    (&#64;{{ usuario.username }}). Esta acción no se puede deshacer.
+    (&#64;{{ usuario.username }}). No podrá iniciar sesión mientras esté desactivado,
+    pero su historial (lo que creó o editó en el sistema) se conserva. Puedes
+    reactivarlo más adelante editándolo y cambiando su estado a ACTIVO.
   </p>
 
   <p class="error-general" *ngIf="errorMensaje">{{ errorMensaje }}</p>
@@ -19,7 +21,7 @@
     Cancelar
   </button>
   <button class="btn-peligro" [disabled]="eliminando" (click)="confirmarEliminacion()">
-    <mat-icon>delete</mat-icon>
-    {{ eliminando ? 'Eliminando...' : 'Sí, eliminar' }}
+    <mat-icon>block</mat-icon>
+    {{ eliminando ? 'Desactivando...' : 'Sí, desactivar' }}
   </button>
 </div>

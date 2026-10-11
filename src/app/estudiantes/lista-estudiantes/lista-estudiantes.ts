@@ -11,6 +11,7 @@ import { VerEstudiante } from '../modales/ver-estudiante/ver-estudiante';
 import { QrEstudiante } from '../modales/qr-estudiante/qr-estudiante';
 import { StudentService } from '../../services/student';
 import { AcademicoService } from '../../services/academico';
+import { AccesoService } from '../../services/acceso';
 
 interface Estudiante {
   id: number;
@@ -38,7 +39,8 @@ export class ListaEstudiantes implements OnInit {
     private dialog: MatDialog,
     private cdr: ChangeDetectorRef,
     private studentService: StudentService,
-    private academicoService: AcademicoService
+    private academicoService: AcademicoService,
+    public accesoService: AccesoService
   ) {}
 
   // Filtros vinculados mediante ngModel
@@ -55,6 +57,9 @@ export class ListaEstudiantes implements OnInit {
   estudiantes: Estudiante[] = [];
   ngOnInit(): void {
     this.obtenerEstudiantes();
+    // Mientras carga, los botones quedan visibles por defecto (ver AccesoService); al
+    // llegar la respuesta real se recorta si el usuario solo tiene permiso de ver.
+    this.accesoService.cargar().subscribe(() => this.cdr.detectChanges());
   }
 
   // Getters para resolver las tarjetas de conteo superiores automáticamente

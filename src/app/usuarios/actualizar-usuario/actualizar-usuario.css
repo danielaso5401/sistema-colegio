@@ -87,6 +87,7 @@
 }
 
 .campo { flex: 1; margin-bottom: 16px; }
+.campo-ancho { width: 100%; margin-top: 4px; }
 
 .campo label {
   display: block;

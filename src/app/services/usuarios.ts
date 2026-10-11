@@ -32,4 +32,10 @@ export class UsuariosService {
   eliminarUsuario(id: number): Observable<void> {
     return this.http.delete<void>(`${this.apiUrl}/${id}/`);
   }
+
+  restablecerPassword(id: number): Observable<{ success: boolean; message: string; data: { password_nueva: string } | null }> {
+    return this.http.post<{ success: boolean; message: string; data: { password_nueva: string } | null }>(
+      `${this.apiUrl}/${id}/restablecer-password/`, {}
+    );
+  }
 }
