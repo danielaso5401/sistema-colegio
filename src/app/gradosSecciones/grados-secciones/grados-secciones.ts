@@ -18,6 +18,7 @@ import { EliminaGrado } from '../modales/elimina-grado/elimina-grado';
 import { CreaSeccion } from '../modales/crea-seccion/crea-seccion';
 import { EditaSeccion } from '../modales/edita-seccion/edita-seccion';
 import { EliminaSeccion } from '../modales/elimina-seccion/elimina-seccion';
+import { AccesoService } from '../../services/acceso';
 
 interface Seccion {
   id: number;
@@ -57,6 +58,7 @@ export class GradosSecciones implements OnInit {
   private profesoresService = inject(ProfesoresService);
   private cdr = inject(ChangeDetectorRef);
   private dialog = inject(MatDialog);
+  accesoService = inject(AccesoService);
 
   protected readonly Math = Math;
 
@@ -65,6 +67,7 @@ export class GradosSecciones implements OnInit {
 
   ngOnInit(): void {
     this.cargarDatos();
+    this.accesoService.cargar().subscribe(() => this.cdr.detectChanges());
   }
 
   // Cuenta los matriculados activos por sección (independiente del período: no hay un

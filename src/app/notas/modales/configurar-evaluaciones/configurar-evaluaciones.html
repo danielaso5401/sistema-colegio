@@ -1,0 +1,60 @@
+<div class="modal-container">
+
+  <div class="modal-header">
+    <div>
+      <h2>Evaluaciones y pesos</h2>
+      <p>{{ data.nombreCurso }} · {{ data.nombreBimestre }} — los pesos deben sumar 100%</p>
+    </div>
+    <button class="btn-close" type="button" (click)="cancelar()">✕</button>
+  </div>
+
+  <div class="loading-overlay" *ngIf="cargando">
+    <mat-spinner diameter="40"></mat-spinner>
+  </div>
+
+  <div class="modal-body" *ngIf="!cargando">
+
+    <div class="fila-encabezado">
+      <span>Código</span>
+      <span>Nombre</span>
+      <span>Peso %</span>
+      <span></span>
+    </div>
+
+    <div class="fila-evaluacion" *ngFor="let f of filas; let i = index">
+      <input type="text" [(ngModel)]="f.codigo" maxlength="20" class="input-codigo"
+             [class.input-invalido]="!codigoValido(f.codigo)" placeholder="EC1">
+      <input type="text" [(ngModel)]="f.nombre" maxlength="100" placeholder="Nombre de la evaluación">
+      <input type="number" [(ngModel)]="f.peso" min="0" max="100" step="0.5" class="input-peso" placeholder="0">
+      <button type="button" class="btn-quitar" (click)="quitarFila(i)" title="Quitar">
+        <mat-icon>delete</mat-icon>
+      </button>
+    </div>
+
+    <div class="acciones-filas">
+      <button type="button" class="btn-secundario" (click)="agregarFila()">
+        <mat-icon>add</mat-icon> Agregar evaluación
+      </button>
+      <button type="button" class="btn-secundario" (click)="repartirEquitativo()" [disabled]="filas.length === 0">
+        <mat-icon>balance</mat-icon> Repartir equitativamente
+      </button>
+    </div>
+
+    <div class="total-linea" [class.total-ok]="totalValido" [class.total-error]="!totalValido">
+      <span>Total</span>
+      <strong>{{ total | number:'1.0-2' }}%</strong>
+      <span class="total-mensaje">{{ totalValido ? '✔ Listo' : 'Debe sumar 100%' }}</span>
+    </div>
+
+    <p class="error-mensaje" *ngIf="errorMensaje">{{ errorMensaje }}</p>
+  </div>
+
+  <div class="modal-footer" *ngIf="!cargando">
+    <div class="spacer"></div>
+    <button class="btn-secondary" type="button" [disabled]="guardando" (click)="cancelar()">Cancelar</button>
+    <button class="btn-primary" type="button" [disabled]="!puedeGuardar" (click)="guardar()">
+      {{ guardando ? 'Guardando...' : 'Guardar pesos' }}
+    </button>
+  </div>
+
+</div>

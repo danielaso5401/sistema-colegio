@@ -78,9 +78,9 @@
               </select>
             </div>
           </div>
-          <div class="campo">
-            <label>ID Organización</label>
-            <input type="number" formControlName="id_organization" />
+          <div class="campo campo-ancho">
+            <label>Módulos y permisos</label>
+            <app-permisos-grid [role]="form.value.role" [permisosGuardados]="permisosGuardados"></app-permisos-grid>
           </div>
         </div>
 

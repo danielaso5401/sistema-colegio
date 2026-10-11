@@ -5,7 +5,7 @@
       <h1>Estructura Académica</h1>
       <p>Gestión de grados y secciones del colegio</p>
     </div>
-    <button class="btn-primary" (click)="agregarGrado()">
+    <button class="btn-primary" *ngIf="accesoService.puedeCrear('gradosSecciones')" (click)="agregarGrado()">
       <mat-icon>add</mat-icon>
       Nuevo Grado
     </button>
@@ -61,7 +61,7 @@
   <div class="empty-state" *ngIf="!cargando && grados.length === 0">
     <mat-icon>school</mat-icon>
     <p>Aún no has creado ningún grado.</p>
-    <button class="btn-primary" (click)="agregarGrado()">
+    <button class="btn-primary" *ngIf="accesoService.puedeCrear('gradosSecciones')" (click)="agregarGrado()">
       <mat-icon>add</mat-icon>
       Crear el primer grado
     </button>
@@ -83,13 +83,13 @@
           <mat-panel-description class="grado-desc-layout" (click)="$event.stopPropagation()">
             <span class="secciones-count-text">{{ grado.secciones.length }} sección(es)</span>
             <div class="panel-action-buttons">
-              <button class="btn-action-panel btn-add-sec" (click)="agregarSeccion(grado)" title="Agregar Sección">
+              <button class="btn-action-panel btn-add-sec" *ngIf="accesoService.puedeCrear('gradosSecciones')" (click)="agregarSeccion(grado)" title="Agregar Sección">
                 <mat-icon>add</mat-icon>
               </button>
-              <button class="btn-action-panel btn-edit" (click)="editarGrado(grado)" title="Editar Grado">
+              <button class="btn-action-panel btn-edit" *ngIf="accesoService.puedeEditar('gradosSecciones')" (click)="editarGrado(grado)" title="Editar Grado">
                 <mat-icon>edit</mat-icon>
               </button>
-              <button class="btn-action-panel btn-delete" (click)="eliminarGrado(grado)" title="Eliminar Grado">
+              <button class="btn-action-panel btn-delete" *ngIf="accesoService.puedeEliminar('gradosSecciones')" (click)="eliminarGrado(grado)" title="Eliminar Grado">
                 <mat-icon>delete</mat-icon>
               </button>
             </div>
@@ -109,10 +109,10 @@
                 <ng-template #sinTutor><span class="sin-tutor">Sin tutor asignado</span></ng-template>
               </div>
               <div class="seccion-actions">
-                <button class="btn-sec-tool" (click)="editarSeccion(grado, seccion)" title="Editar sección">
+                <button class="btn-sec-tool" *ngIf="accesoService.puedeEditar('gradosSecciones')" (click)="editarSeccion(grado, seccion)" title="Editar sección">
                   <mat-icon>edit</mat-icon>
                 </button>
-                <button class="btn-sec-tool" (click)="eliminarSeccion(grado, seccion)" title="Eliminar sección">
+                <button class="btn-sec-tool" *ngIf="accesoService.puedeEliminar('gradosSecciones')" (click)="eliminarSeccion(grado, seccion)" title="Eliminar sección">
                   <mat-icon>delete</mat-icon>
                 </button>
               </div>
@@ -139,7 +139,7 @@
         <ng-template #sinSecciones>
           <div class="sin-secciones">
             <p>Este grado todavía no tiene secciones.</p>
-            <button class="btn-add-sec-inline" (click)="agregarSeccion(grado)">
+            <button class="btn-add-sec-inline" *ngIf="accesoService.puedeCrear('gradosSecciones')" (click)="agregarSeccion(grado)">
               <mat-icon>add</mat-icon> Agregar sección
             </button>
           </div>

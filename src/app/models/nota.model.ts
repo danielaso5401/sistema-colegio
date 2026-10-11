@@ -12,8 +12,9 @@ export interface CatalogoItem {
 
 export type Bimestre = 'I' | 'II' | 'III' | 'IV';
 
-// Componentes fijos de un bimestre: dos evaluaciones continuas + el examen bimestral
-export type Componente = 'EC1' | 'EC2' | 'EXAMEN';
+// Código de un componente de evaluación (EC1, EC2, EC3, ..., EXAMEN). Es dinámico: lo define
+// la configuración de pesos de cada curso y bimestre.
+export type Componente = string;
 
 export interface FiltrosGrupoNotas {
   period_id: number;
@@ -24,14 +25,22 @@ export interface FiltrosGrupoNotas {
   bimestre: Bimestre;
 }
 
+// Componente tal como lo devuelve /group/ (con su peso porcentual, o null si el curso
+// todavía no tiene pesos configurados)
+export interface ComponenteGrupo {
+  codigo: string;
+  nombre: string;
+  peso: number | null;
+}
+
 export interface ComponenteNota {
   id_nota: number | null;
   nota: number | null;
   observacion: string | null;
 }
 
-// Fila devuelta por GET /student-grades/group/: el alumno matriculado + sus 3 componentes
-// de nota para el curso/bimestre elegido (con nota=null si aún no se registró)
+// Fila devuelta por GET /student-grades/group/: el alumno matriculado + sus componentes de nota
+// para el curso/bimestre elegido (con nota=null si aún no se registró)
 export interface RegistroNotaGrupo {
   id_estudiante: number;
   codigo: string;
@@ -44,15 +53,59 @@ export interface RegistroNotaGrupo {
   id_periodo?: number;
   id_curso: number;
   bimestre: Bimestre;
-  notas: Partial<Record<Componente, ComponenteNota>>;
+  notas: Record<string, ComponenteNota>;
   promedio: number | null;
+  componentes: ComponenteGrupo[];
+  configurada: boolean;
+  completo: boolean;
+  acta_cerrada: boolean;
+}
+
+// Fila de configuración guardada (GET /academic/evaluation-configs/)
+export interface ConfiguracionEvaluacion {
+  id_config: number;
+  id_curso: number;
+  bimestre: Bimestre;
+  codigo: string;
+  nombre: string;
+  peso: string | number;
+  orden: number;
+}
+
+export interface ComponenteConfigPayload {
+  codigo: string;
+  nombre: string;
+  peso: number;
+}
+
+export interface ConfiguracionBulkPayload {
+  id_curso: number;
+  bimestre: Bimestre;
+  componentes: ComponenteConfigPayload[];
+}
+
+export interface ParametrosActa {
+  id_curso: number;
+  id_periodo: number;
+  id_grado: number;
+  id_seccion: number;
+  bimestre: Bimestre;
+}
+
+export interface EstadoActa {
+  cerrada: boolean;
+  cerrado_at: string | null;
+  configurada: boolean;
+  total_alumnos: number;
+  faltantes: number;
+  completo: boolean;
 }
 
 export interface NotaItemPayload {
   id_matricula: number;
   id_curso: number;
   bimestre: Bimestre;
-  tipo_evaluacion: Componente | string;
+  tipo_evaluacion: string;
   nota: number | null;
   observacion: string | null;
 }
@@ -62,11 +115,11 @@ export interface NotaBulkPayload {
 }
 
 // Fila que se reenvía tras editar /group/: con id_nota es update, sin id_nota es alta.
-// Cada fila representa UN componente (EC1/EC2/EXAMEN) de UN alumno.
+// Cada fila representa UN componente de UN alumno.
 export interface NotaGrupoItemPayload {
   id_nota: number | null;
   id_matricula: number;
-  tipo_evaluacion: Componente | string;
+  tipo_evaluacion: string;
   nota: number | null;
   observacion: string | null;
 }

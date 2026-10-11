@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, OnInit } from '@angular/core';
 import { MatSidenavModule } from '@angular/material/sidenav';
 import { MatToolbarModule } from '@angular/material/toolbar';
 import { MatIconModule } from '@angular/material/icon';
@@ -6,6 +6,7 @@ import { MatButtonModule } from '@angular/material/button';
 import { CommonModule } from '@angular/common';
 import { Router, RouterOutlet, RouterLink, RouterLinkActive } from '@angular/router'; // <-- MODIFICADO: Añadidos RouterLink y RouterLinkActive
 import { AuthService } from '../../services/auth';
+import { AccesoService } from '../../services/acceso';
 import Swal from 'sweetalert2';
 
 @Component({
@@ -24,11 +25,33 @@ import Swal from 'sweetalert2';
   templateUrl: './navbar.html',
   styleUrl: './navbar.css',
 })
-export class Navbar {
+export class Navbar implements OnInit {
 
   isOpen = false;
 
-  constructor(private router: Router, private authService: AuthService) {}
+  // null mientras carga: de entrada se muestra todo el menú (nunca parpadea vacío) y se
+  // recorta en cuanto llega la respuesta, si el usuario tiene restricciones configuradas.
+  private modulosPermitidos: string[] | null = null;
+
+  constructor(
+    private router: Router,
+    private authService: AuthService,
+    private accesoService: AccesoService
+  ) {}
+
+  ngOnInit(): void {
+    this.accesoService.cargar().subscribe({
+      next: (data) => {
+        this.modulosPermitidos = data.sin_restricciones ? null : (data.modulos_permitidos ?? []);
+      },
+      error: (err) => console.error('No se pudieron cargar los permisos del menú', err)
+    });
+  }
+
+  get menuItemsVisibles() {
+    if (this.modulosPermitidos === null) return this.menuItems; // sin restricciones (o aún cargando)
+    return this.menuItems.filter(item => item.id === 'inicio' || this.modulosPermitidos!.includes(item.id));
+  }
 
   // ACOPLE: Todas las opciones con sus respectivas rutas absolutas bajo la base '/app/'
   menuItems = [

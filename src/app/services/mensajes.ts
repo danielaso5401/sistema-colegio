@@ -7,6 +7,7 @@ import {
   ApiResponse,
   MessageLog,
   PagoRecordatorio,
+  ProgramacionAsistencia,
   ResultadoEnvio,
   ResumenAsistencia
 } from '../models/mensaje.model';
@@ -47,5 +48,13 @@ export class MensajesService {
     if (filtros?.id_estudiante) params['id_estudiante'] = String(filtros.id_estudiante);
 
     return this.http.get<ApiResponse<MessageLog[]>>(`${this.api}/logs/`, { params });
+  }
+
+  getProgramacionAsistencia(): Observable<ApiResponse<ProgramacionAsistencia>> {
+    return this.http.get<ApiResponse<ProgramacionAsistencia>>(`${this.api}/programacion/asistencia/`);
+  }
+
+  guardarProgramacionAsistencia(payload: Omit<ProgramacionAsistencia, 'configurada' | 'ultimo_envio_at' | 'proximo_envio'>): Observable<ApiResponse<ProgramacionAsistencia>> {
+    return this.http.put<ApiResponse<ProgramacionAsistencia>>(`${this.api}/programacion/asistencia/`, payload);
   }
 }

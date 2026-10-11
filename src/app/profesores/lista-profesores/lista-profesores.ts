@@ -10,6 +10,7 @@ import Swal from 'sweetalert2';
 import { MatDialog } from '@angular/material/dialog';
 import { CrearProfesor } from '../modales/crear-profesor/crear-profesor';
 import { EditarProfesor } from '../modales/editar-profesor/editar-profesor';
+import { AccesoService } from '../../services/acceso';
 
 @Component({
   selector: 'app-lista-profesores',
@@ -36,11 +37,13 @@ export class ListaProfesores implements OnInit {
     private profesoresService: ProfesoresService,
     private cdr: ChangeDetectorRef,
     private dialog: MatDialog,
+    public accesoService: AccesoService,
   ) {}
 
   ngOnInit(): void {
     this.cargarProfesores();
     // this.cargarAsignaciones();
+    this.accesoService.cargar().subscribe(() => this.cdr.detectChanges());
   }
 
   cargarProfesores(): void {

@@ -5,10 +5,14 @@ import { Observable } from 'rxjs';
 import { environment } from '../../environments/environment';
 import {
   ApiResponse,
+  ConfiguracionBulkPayload,
+  ConfiguracionEvaluacion,
+  EstadoActa,
   FiltrosGrupoNotas,
   NotaBulkPayload,
   NotaGrupoBulkPayload,
   NotaItemPayload,
+  ParametrosActa,
   RegistroNotaGrupo,
   ResumenNotas
 } from '../models/nota.model';
@@ -21,6 +25,8 @@ export class NotaService {
   private http = inject(HttpClient);
 
   private api = `${environment.apiUrl}/academic/student-grades/`;
+  private apiConfig = `${environment.apiUrl}/academic/evaluation-configs/`;
+  private apiActas = `${environment.apiUrl}/academic/actas/`;
 
   private paramsDeFiltros(filtros: FiltrosGrupoNotas): HttpParams {
     return new HttpParams()
@@ -32,8 +38,16 @@ export class NotaService {
       .set('bimestre', filtros.bimestre);
   }
 
-  // GET /group/ -> matriculados del grado/sección + sus 3 componentes de nota (EC1/EC2/EXAMEN)
-  // en ese curso/bimestre (con nota=null si aún no existen)
+  private paramsDeActa(p: ParametrosActa): HttpParams {
+    return new HttpParams()
+      .set('id_curso', p.id_curso)
+      .set('id_periodo', p.id_periodo)
+      .set('id_grado', p.id_grado)
+      .set('id_seccion', p.id_seccion)
+      .set('bimestre', p.bimestre);
+  }
+
+  // GET /group/ -> matriculados del grado/sección + sus componentes de nota en ese curso/bimestre
   obtenerGrupo(filtros: FiltrosGrupoNotas): Observable<ApiResponse<RegistroNotaGrupo[]>> {
     return this.http.get<ApiResponse<RegistroNotaGrupo[]>>(`${this.api}group/`, {
       params: this.paramsDeFiltros(filtros)
@@ -45,8 +59,7 @@ export class NotaService {
     return this.http.post<ApiResponse<RegistroNotaGrupo[]>>(`${this.api}bulk/`, payload);
   }
 
-  // POST /bulk/ (con "registros") -> guarda el grupo completo devuelto por /group/:
-  // crea o actualiza cada componente según traiga o no id_nota.
+  // POST /bulk/ (con "registros") -> guarda el grupo completo devuelto por /group/
   guardarGrupo(payload: NotaGrupoBulkPayload): Observable<ApiResponse<RegistroNotaGrupo[]>> {
     return this.http.post<ApiResponse<RegistroNotaGrupo[]>>(`${this.api}bulk/`, payload);
   }
@@ -55,7 +68,6 @@ export class NotaService {
     return this.http.post<ApiResponse<any>>(this.api, payload);
   }
 
-  // PUT /{id}/ -> actualización individual (edición puntual de una nota ya guardada)
   actualizar(id: number, payload: Partial<NotaItemPayload>): Observable<ApiResponse<any>> {
     return this.http.put<ApiResponse<any>>(`${this.api}${id}/`, payload);
   }
@@ -71,5 +83,31 @@ export class NotaService {
     if (filtros.bimestre) params = params.set('bimestre', filtros.bimestre);
 
     return this.http.get<ApiResponse<ResumenNotas>>(`${this.api}summary/`, { params });
+  }
+
+  // ===== Evaluaciones y pesos (por curso y bimestre) =====
+
+  obtenerConfiguracion(idCurso: number, bimestre: string): Observable<ApiResponse<ConfiguracionEvaluacion[]>> {
+    const params = new HttpParams().set('id_curso', idCurso).set('bimestre', bimestre);
+    return this.http.get<ApiResponse<ConfiguracionEvaluacion[]>>(this.apiConfig, { params });
+  }
+
+  guardarConfiguracion(payload: ConfiguracionBulkPayload): Observable<ApiResponse<ConfiguracionEvaluacion[]>> {
+    return this.http.post<ApiResponse<ConfiguracionEvaluacion[]>>(this.apiConfig, payload);
+  }
+
+  // ===== Acta =====
+
+  obtenerEstadoActa(p: ParametrosActa): Observable<ApiResponse<EstadoActa>> {
+    return this.http.get<ApiResponse<EstadoActa>>(`${this.apiActas}estado/`, { params: this.paramsDeActa(p) });
+  }
+
+  cerrarActa(p: ParametrosActa): Observable<ApiResponse<EstadoActa>> {
+    return this.http.post<ApiResponse<EstadoActa>>(`${this.apiActas}cerrar/`, p);
+  }
+
+  // Devuelve el PDF del acta como Blob (el interceptor agrega el token igual que al resto)
+  descargarActaPdf(p: ParametrosActa): Observable<Blob> {
+    return this.http.get(`${this.apiActas}pdf/`, { params: this.paramsDeActa(p), responseType: 'blob' });
   }
 }

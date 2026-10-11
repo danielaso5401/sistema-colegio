@@ -6,11 +6,11 @@
       <p>Organiza las clases por sección, profesor o aula — haz clic en una celda para agregar una clase</p>
     </div>
     <div class="header-acciones">
-      <button class="btn-secundario" (click)="nuevoReceso()">
+      <button class="btn-secundario" *ngIf="accesoService.puedeCrear('horarios')" (click)="nuevoReceso()">
         <mat-icon>free_breakfast</mat-icon>
         Nuevo Recreo
       </button>
-      <button class="btn-primary" (click)="nuevoHorario()">
+      <button class="btn-primary" *ngIf="accesoService.puedeCrear('horarios')" (click)="nuevoHorario()">
         <mat-icon>add</mat-icon>
         Nuevo Horario
       </button>
@@ -197,10 +197,10 @@
        [style.left.px]="menuContextual.x" [style.top.px]="menuContextual.y"
        (click)="$event.stopPropagation()" (contextmenu)="$event.preventDefault()">
     <div class="menu-contextual-titulo">{{ menuContextual.bloque?.curso }}</div>
-    <button type="button" class="menu-contextual-item" (click)="editarDesdeMenu()">
+    <button type="button" class="menu-contextual-item" *ngIf="accesoService.puedeEditar('horarios')" (click)="editarDesdeMenu()">
       <mat-icon>edit</mat-icon> Editar
     </button>
-    <button type="button" class="menu-contextual-item menu-contextual-item-danger" (click)="eliminarDesdeMenu()">
+    <button type="button" class="menu-contextual-item menu-contextual-item-danger" *ngIf="accesoService.puedeEliminar('horarios')" (click)="eliminarDesdeMenu()">
       <mat-icon>delete</mat-icon> Eliminar
     </button>
   </div>

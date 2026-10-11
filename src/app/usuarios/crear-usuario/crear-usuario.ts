@@ -1,26 +1,35 @@
-import { Component, EventEmitter, Output } from '@angular/core';
+import { Component, EventEmitter, Output, ViewChild } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MatIconModule } from '@angular/material/icon';
 import { UsuariosService } from '../../services/usuarios';
+import { PermisoService } from '../../services/permiso';
+import { PermisosGrid } from '../permisos-grid/permisos-grid';
+import { AuthService } from '../../services/auth';
 
 @Component({
   selector: 'app-crear-usuario',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, MatIconModule],
+  imports: [CommonModule, ReactiveFormsModule, MatIconModule, PermisosGrid],
   templateUrl: './crear-usuario.html',
   styleUrls: ['./crear-usuario.css']
 })
 export class CrearUsuario {
   @Output() cerrar = new EventEmitter<void>();
   @Output() usuarioCreado = new EventEmitter<void>();
+  @ViewChild(PermisosGrid) permisosGrid?: PermisosGrid;
 
   mostrarPassword = false;
   enviando = false;
   errorMensaje = '';
   form: FormGroup;
 
-  constructor(private fb: FormBuilder, private usuariosService: UsuariosService) {
+  constructor(
+    private fb: FormBuilder,
+    private usuariosService: UsuariosService,
+    private permisoService: PermisoService,
+    private authService: AuthService
+  ) {
     this.form = this.fb.group({
       first_name: [''],
       last_name: [''],
@@ -28,8 +37,7 @@ export class CrearUsuario {
       username: ['', Validators.required],
       password: ['', [Validators.required, Validators.minLength(8)]],
       role: ['USER', Validators.required],
-      status: ['ACTIVO', Validators.required],
-      id_organization: [1, Validators.required]
+      status: ['ACTIVO', Validators.required]
     });
   }
 
@@ -43,7 +51,9 @@ export class CrearUsuario {
       password: v.password,
       role: v.role,
       status: v.status,
-      id_organization: v.id_organization
+      // No es un campo del formulario: el usuario nuevo siempre queda en la misma
+      // organización del admin que lo está creando (nunca se pide ni se muestra).
+      id_organization: this.authService.getUser()?.id_organization
     };
   }
 
@@ -72,9 +82,25 @@ export class CrearUsuario {
     this.enviando = true;
     this.errorMensaje = '';
     this.usuariosService.crearUsuario(this.payload as any).subscribe({
-      next: () => {
-        this.enviando = false;
-        this.usuarioCreado.emit();
+      next: (usuarioCreado) => {
+        // El usuario ya quedó creado; si eligió permisos personalizados, se guardan
+        // en un segundo paso (no hay forma de mandarlos en el mismo POST de creación).
+        const idUsuario = usuarioCreado?.id_user;
+        const permisos = this.permisosGrid?.obtenerValor() ?? [];
+
+        if (idUsuario && permisos.length > 0) {
+          this.permisoService.guardarPermisosUsuario(idUsuario, permisos).subscribe({
+            next: () => { this.enviando = false; this.usuarioCreado.emit(); },
+            error: (err) => {
+              this.enviando = false;
+              console.error('El usuario se creó, pero no se pudieron guardar sus permisos', err);
+              this.usuarioCreado.emit(); // el usuario sí se creó; no se bloquea el flujo por esto
+            }
+          });
+        } else {
+          this.enviando = false;
+          this.usuarioCreado.emit();
+        }
       },
       error: (err) => {
         this.enviando = false;

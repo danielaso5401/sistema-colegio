@@ -2,6 +2,7 @@ import { Routes } from '@angular/router';
 import { Login } from './auth/login/login';
 import { Navbar } from './layout/navbar/navbar';
 import { authGuard } from './guards/auth-guard';
+import { moduloGuard } from './guards/modulo-guard';
 
 // Importación de los componentes de contenido (asegúrate de que las rutas relativas sean correctas)
 import { Dashboard } from './dashboard/dashboard';
@@ -15,6 +16,8 @@ import { ListaNotas } from './notas/lista-notas/lista-notas';
 import { ListaPagos } from './pagos/lista-pagos/lista-pagos';
 import { ListaHorarios } from './horarios/lista-horarios/lista-horarios';
 import { ListaMensajes } from './mensajes/lista-mensajes/lista-mensajes';
+import { ListaReportes } from './reportes/lista-reportes/lista-reportes';
+import { ListaConfiguracion } from './configuracion/lista-configuracion/lista-configuracion';
 
 export const routes: Routes = [
   { path: 'login', component: Login },
@@ -29,17 +32,21 @@ export const routes: Routes = [
       { path: '', redirectTo: 'dashboard', pathMatch: 'full' },
       
       // Registramos las sub-rutas oficiales para tu barra de navegación
+      // `data: { modulo }` es la clave que usa moduloGuard contra los permisos del usuario
+      // (ver security.modulos / PermisoService); sin esa data la ruta no se restringe.
       { path: 'dashboard', component: Dashboard },
-      { path: 'estudiantes', component: ListaEstudiantes },
-      { path: 'profesores', component: ListaProfesores},
-      { path: 'grados-secciones', component: GradosSecciones},
-      { path: 'cursos', component: ListaCursos },
-      { path: 'asistencia', component: ListaAsistencia },
-      { path: 'notas', component: ListaNotas },
-      { path: 'pagos', component: ListaPagos },
-      { path: 'horarios', component: ListaHorarios },
-      { path: 'mensajes', component: ListaMensajes },
-      { path: 'usuarios', component: Usuarios }  // Asegúrate de importar UsuariosComponent al inicio del archivo
+      { path: 'estudiantes', component: ListaEstudiantes, canActivate: [moduloGuard], data: { modulo: 'estudiantes' } },
+      { path: 'profesores', component: ListaProfesores, canActivate: [moduloGuard], data: { modulo: 'profesores' } },
+      { path: 'grados-secciones', component: GradosSecciones, canActivate: [moduloGuard], data: { modulo: 'gradosSecciones' } },
+      { path: 'cursos', component: ListaCursos, canActivate: [moduloGuard], data: { modulo: 'cursos' } },
+      { path: 'asistencia', component: ListaAsistencia, canActivate: [moduloGuard], data: { modulo: 'asistencia' } },
+      { path: 'notas', component: ListaNotas, canActivate: [moduloGuard], data: { modulo: 'notas' } },
+      { path: 'pagos', component: ListaPagos, canActivate: [moduloGuard], data: { modulo: 'pagos' } },
+      { path: 'horarios', component: ListaHorarios, canActivate: [moduloGuard], data: { modulo: 'horarios' } },
+      { path: 'mensajes', component: ListaMensajes, canActivate: [moduloGuard], data: { modulo: 'mensajes' } },
+      { path: 'reportes', component: ListaReportes, canActivate: [moduloGuard], data: { modulo: 'reportes' } },
+      { path: 'configuracion', component: ListaConfiguracion, canActivate: [moduloGuard], data: { modulo: 'configuracion' } },
+      { path: 'usuarios', component: Usuarios, canActivate: [moduloGuard], data: { modulo: 'usuarios' } }  // Asegúrate de importar UsuariosComponent al inicio del archivo
     ]
   },
 

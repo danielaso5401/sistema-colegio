@@ -1,0 +1,420 @@
+<div class="gestion-container">
+
+  <div class="header-row">
+    <div class="title-section">
+      <h1>Reportes</h1>
+      <p>Genera y exporta a Excel los reportes de asistencia, pagos y notas</p>
+    </div>
+  </div>
+
+  <div class="loading-catalogo" *ngIf="cargandoCatalogo">
+    <mat-spinner diameter="18"></mat-spinner> Cargando catálogo...
+  </div>
+
+  <ng-container *ngIf="!cargandoCatalogo">
+
+    <div class="tabs-nav">
+      <button type="button" class="tab-nav-btn" [class.active]="pestanaActiva === 'asistencia'" (click)="cambiarPestana('asistencia')">
+        <mat-icon>fact_check</mat-icon> Asistencia
+      </button>
+      <button type="button" class="tab-nav-btn" [class.active]="pestanaActiva === 'pagos'" (click)="cambiarPestana('pagos')">
+        <mat-icon>payments</mat-icon> Pagos
+      </button>
+      <button type="button" class="tab-nav-btn" [class.active]="pestanaActiva === 'notas'" (click)="cambiarPestana('notas')">
+        <mat-icon>grade</mat-icon> Notas
+      </button>
+    </div>
+
+    <!-- ===== Asistencia ===== -->
+    <div *ngIf="pestanaActiva === 'asistencia'">
+      <div class="filtros-card">
+        <div class="filtros-campos">
+          <div class="campo-box">
+            <label>Período *</label>
+            <div class="campo-select-wrapper">
+              <select [(ngModel)]="fAsistencia.id_periodo">
+                <option [ngValue]="null" disabled>Selecciona</option>
+                <option *ngFor="let p of periodosDisponibles" [ngValue]="p.id">{{ p.nombre }}</option>
+              </select>
+              <mat-icon class="campo-chevron">expand_more</mat-icon>
+            </div>
+          </div>
+
+          <div class="campo-box">
+            <label>Nivel</label>
+            <div class="campo-select-wrapper">
+              <select [(ngModel)]="fAsistencia.id_nivel" (ngModelChange)="onNivelAsistenciaChange()">
+                <option [ngValue]="null">Todos</option>
+                <option *ngFor="let n of nivelesDisponibles" [ngValue]="n.id">{{ n.nombre }}</option>
+              </select>
+              <mat-icon class="campo-chevron">expand_more</mat-icon>
+            </div>
+          </div>
+
+          <div class="campo-box">
+            <label>Grado</label>
+            <div class="campo-select-wrapper">
+              <select [(ngModel)]="fAsistencia.id_grado" (ngModelChange)="onGradoAsistenciaChange()" [disabled]="!fAsistencia.id_nivel">
+                <option [ngValue]="null">Todos</option>
+                <option *ngFor="let g of gradosAsistencia" [ngValue]="g.id">{{ g.nombre }}</option>
+              </select>
+              <mat-icon class="campo-chevron">expand_more</mat-icon>
+            </div>
+          </div>
+
+          <div class="campo-box">
+            <label>Sección</label>
+            <div class="campo-select-wrapper">
+              <select [(ngModel)]="fAsistencia.id_seccion" [disabled]="!fAsistencia.id_grado">
+                <option [ngValue]="null">Todas</option>
+                <option *ngFor="let s of seccionesAsistencia" [ngValue]="s.id">{{ s.nombre }}</option>
+              </select>
+              <mat-icon class="campo-chevron">expand_more</mat-icon>
+            </div>
+          </div>
+
+          <div class="campo-box">
+            <label>Estado</label>
+            <div class="campo-select-wrapper">
+              <select [(ngModel)]="fAsistencia.estado">
+                <option value="">Todos</option>
+                <option *ngFor="let e of estadosAsistencia" [value]="e.value">{{ e.label }}</option>
+              </select>
+              <mat-icon class="campo-chevron">expand_more</mat-icon>
+            </div>
+          </div>
+
+          <div class="campo-box">
+            <label>Desde</label>
+            <div class="campo-select-wrapper">
+              <input type="date" [(ngModel)]="fAsistencia.fecha_inicio">
+            </div>
+          </div>
+
+          <div class="campo-box">
+            <label>Hasta</label>
+            <div class="campo-select-wrapper">
+              <input type="date" [(ngModel)]="fAsistencia.fecha_fin">
+            </div>
+          </div>
+        </div>
+
+        <div class="filtros-acciones">
+          <button type="button" class="btn-primary" [disabled]="cargandoAsistencia" (click)="generarAsistencia()">
+            <mat-spinner *ngIf="cargandoAsistencia" diameter="16"></mat-spinner>
+            <mat-icon *ngIf="!cargandoAsistencia">search</mat-icon> Generar
+          </button>
+          <button type="button" class="btn-exportar" [disabled]="exportandoAsistencia || filasAsistencia.length === 0" (click)="exportarAsistencia()">
+            <mat-spinner *ngIf="exportandoAsistencia" diameter="16"></mat-spinner>
+            <mat-icon *ngIf="!exportandoAsistencia">file_download</mat-icon> Exportar a Excel
+          </button>
+        </div>
+      </div>
+
+      <div class="kpi-grid" *ngIf="resumenAsistencia.length > 0">
+        <div class="kpi-card">
+          <span class="kpi-label">Registros</span>
+          <span class="kpi-number">{{ filasAsistencia.length }}</span>
+        </div>
+        <div class="kpi-card">
+          <span class="kpi-label">Alumnos</span>
+          <span class="kpi-number">{{ resumenAsistencia.length }}</span>
+        </div>
+        <div class="kpi-card">
+          <span class="kpi-label">% Asistencia promedio</span>
+          <span class="kpi-number kpi-verde">{{ promedioAsistenciaGeneral }}%</span>
+        </div>
+      </div>
+
+      <div class="empty-state" *ngIf="buscadoAsistencia && !cargandoAsistencia && filasAsistencia.length === 0">
+        <mat-icon>inbox</mat-icon>
+        <p>No hay registros de asistencia para los filtros seleccionados.</p>
+      </div>
+
+      <div class="table-responsive" *ngIf="filasAsistencia.length > 0 && !cargandoAsistencia">
+        <table class="tabla-reporte">
+          <thead>
+            <tr>
+              <th>Código</th><th>Estudiante</th><th>Grado</th><th>Sección</th>
+              <th>Fecha</th><th>Estado</th><th>Entrada</th><th>Salida</th><th>Observación</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let f of filasAsistencia">
+              <td>{{ f.codigo }}</td>
+              <td class="celda-nombre">{{ f.estudiante }}</td>
+              <td>{{ f.grado }}</td>
+              <td>{{ f.seccion }}</td>
+              <td>{{ f.fecha | date:'dd/MM/yyyy' }}</td>
+              <td><span class="chip" [ngClass]="claseAsistencia(f.estado)">{{ f.estado_label }}</span></td>
+              <td>{{ f.hora_entrada || '—' }}</td>
+              <td>{{ f.hora_salida || '—' }}</td>
+              <td class="texto-muted">{{ f.observacion || '—' }}</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ===== Pagos ===== -->
+    <div *ngIf="pestanaActiva === 'pagos'">
+      <div class="filtros-card">
+        <div class="filtros-campos">
+          <div class="campo-box">
+            <label>Período</label>
+            <div class="campo-select-wrapper">
+              <select [(ngModel)]="fPagos.id_periodo">
+                <option [ngValue]="null">Todos</option>
+                <option *ngFor="let p of periodosDisponibles" [ngValue]="p.id">{{ p.nombre }}</option>
+              </select>
+              <mat-icon class="campo-chevron">expand_more</mat-icon>
+            </div>
+          </div>
+
+          <div class="campo-box">
+            <label>Nivel</label>
+            <div class="campo-select-wrapper">
+              <select [(ngModel)]="fPagos.id_nivel" (ngModelChange)="onNivelPagosChange()">
+                <option [ngValue]="null">Todos</option>
+                <option *ngFor="let n of nivelesDisponibles" [ngValue]="n.id">{{ n.nombre }}</option>
+              </select>
+              <mat-icon class="campo-chevron">expand_more</mat-icon>
+            </div>
+          </div>
+
+          <div class="campo-box">
+            <label>Grado</label>
+            <div class="campo-select-wrapper">
+              <select [(ngModel)]="fPagos.id_grado" (ngModelChange)="onGradoPagosChange()" [disabled]="!fPagos.id_nivel">
+                <option [ngValue]="null">Todos</option>
+                <option *ngFor="let g of gradosPagos" [ngValue]="g.id">{{ g.nombre }}</option>
+              </select>
+              <mat-icon class="campo-chevron">expand_more</mat-icon>
+            </div>
+          </div>
+
+          <div class="campo-box">
+            <label>Sección</label>
+            <div class="campo-select-wrapper">
+              <select [(ngModel)]="fPagos.id_seccion" [disabled]="!fPagos.id_grado">
+                <option [ngValue]="null">Todas</option>
+                <option *ngFor="let s of seccionesPagos" [ngValue]="s.id">{{ s.nombre }}</option>
+              </select>
+              <mat-icon class="campo-chevron">expand_more</mat-icon>
+            </div>
+          </div>
+
+          <div class="campo-box">
+            <label>Concepto</label>
+            <div class="campo-select-wrapper">
+              <select [(ngModel)]="fPagos.tipo">
+                <option value="">Todos</option>
+                <option *ngFor="let t of tiposPago" [value]="t.value">{{ t.label }}</option>
+              </select>
+              <mat-icon class="campo-chevron">expand_more</mat-icon>
+            </div>
+          </div>
+
+          <div class="campo-box">
+            <label>Estado</label>
+            <div class="campo-select-wrapper">
+              <select [(ngModel)]="fPagos.estado">
+                <option value="">Todos</option>
+                <option *ngFor="let e of estadosPago" [value]="e.value">{{ e.label }}</option>
+              </select>
+              <mat-icon class="campo-chevron">expand_more</mat-icon>
+            </div>
+          </div>
+
+          <div class="campo-box">
+            <label>Desde</label>
+            <div class="campo-select-wrapper">
+              <input type="date" [(ngModel)]="fPagos.fecha_inicio">
+            </div>
+          </div>
+
+          <div class="campo-box">
+            <label>Hasta</label>
+            <div class="campo-select-wrapper">
+              <input type="date" [(ngModel)]="fPagos.fecha_fin">
+            </div>
+          </div>
+        </div>
+
+        <div class="filtros-acciones">
+          <button type="button" class="btn-primary" [disabled]="cargandoPagos" (click)="generarPagos()">
+            <mat-spinner *ngIf="cargandoPagos" diameter="16"></mat-spinner>
+            <mat-icon *ngIf="!cargandoPagos">search</mat-icon> Generar
+          </button>
+          <button type="button" class="btn-exportar" [disabled]="exportandoPagos || filasPagos.length === 0" (click)="exportarPagos()">
+            <mat-spinner *ngIf="exportandoPagos" diameter="16"></mat-spinner>
+            <mat-icon *ngIf="!exportandoPagos">file_download</mat-icon> Exportar a Excel
+          </button>
+        </div>
+      </div>
+
+      <div class="kpi-grid" *ngIf="resumenPagos">
+        <div class="kpi-card">
+          <span class="kpi-label">Recaudado</span>
+          <span class="kpi-number kpi-verde">S/ {{ resumenPagos.total_recaudado }}</span>
+        </div>
+        <div class="kpi-card">
+          <span class="kpi-label">Pendiente</span>
+          <span class="kpi-number kpi-ambar">S/ {{ resumenPagos.total_pendiente }}</span>
+        </div>
+        <div class="kpi-card">
+          <span class="kpi-label">Anulado</span>
+          <span class="kpi-number kpi-rojo">S/ {{ resumenPagos.total_anulado }}</span>
+        </div>
+        <div class="kpi-card">
+          <span class="kpi-label">Registros</span>
+          <span class="kpi-number">{{ resumenPagos.total_registros }}</span>
+        </div>
+      </div>
+
+      <div class="empty-state" *ngIf="buscadoPagos && !cargandoPagos && filasPagos.length === 0">
+        <mat-icon>inbox</mat-icon>
+        <p>No hay pagos para los filtros seleccionados.</p>
+      </div>
+
+      <div class="table-responsive" *ngIf="filasPagos.length > 0 && !cargandoPagos">
+        <table class="tabla-reporte">
+          <thead>
+            <tr>
+              <th>Código</th><th>Estudiante</th><th>Grado</th><th>Sección</th>
+              <th>Concepto</th><th>Monto</th><th>Fecha</th><th>Estado</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let f of filasPagos">
+              <td>{{ f.codigo }}</td>
+              <td class="celda-nombre">{{ f.estudiante }}</td>
+              <td>{{ f.grado }}</td>
+              <td>{{ f.seccion }}</td>
+              <td>{{ f.concepto_label }}</td>
+              <td>S/ {{ f.monto }}</td>
+              <td>{{ f.fecha | date:'dd/MM/yyyy' }}</td>
+              <td><span class="chip" [ngClass]="claseEstadoPago(f.estado)">{{ f.estado_label }}</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ===== Notas ===== -->
+    <div *ngIf="pestanaActiva === 'notas'">
+      <div class="filtros-card">
+        <div class="filtros-campos">
+          <div class="campo-box">
+            <label>Período *</label>
+            <div class="campo-select-wrapper">
+              <select [(ngModel)]="fNotas.id_periodo">
+                <option [ngValue]="null" disabled>Selecciona</option>
+                <option *ngFor="let p of periodosDisponibles" [ngValue]="p.id">{{ p.nombre }}</option>
+              </select>
+              <mat-icon class="campo-chevron">expand_more</mat-icon>
+            </div>
+          </div>
+
+          <div class="campo-box">
+            <label>Nivel *</label>
+            <div class="campo-select-wrapper">
+              <select [(ngModel)]="fNotas.id_nivel" (ngModelChange)="onNivelNotasChange()">
+                <option [ngValue]="null" disabled>Selecciona</option>
+                <option *ngFor="let n of nivelesDisponibles" [ngValue]="n.id">{{ n.nombre }}</option>
+              </select>
+              <mat-icon class="campo-chevron">expand_more</mat-icon>
+            </div>
+          </div>
+
+          <div class="campo-box">
+            <label>Grado *</label>
+            <div class="campo-select-wrapper">
+              <select [(ngModel)]="fNotas.id_grado" (ngModelChange)="onGradoNotasChange()" [disabled]="!fNotas.id_nivel">
+                <option [ngValue]="null" disabled>Selecciona</option>
+                <option *ngFor="let g of gradosNotas" [ngValue]="g.id">{{ g.nombre }}</option>
+              </select>
+              <mat-icon class="campo-chevron">expand_more</mat-icon>
+            </div>
+          </div>
+
+          <div class="campo-box">
+            <label>Sección</label>
+            <div class="campo-select-wrapper">
+              <select [(ngModel)]="fNotas.id_seccion" [disabled]="!fNotas.id_grado">
+                <option [ngValue]="TODAS">Todas las secciones</option>
+                <option *ngFor="let s of seccionesNotas" [ngValue]="s.id">{{ s.nombre }}</option>
+              </select>
+              <mat-icon class="campo-chevron">expand_more</mat-icon>
+            </div>
+          </div>
+
+          <div class="campo-box">
+            <label>Curso *</label>
+            <div class="campo-select-wrapper">
+              <select [(ngModel)]="fNotas.id_curso">
+                <option [ngValue]="null" disabled>Selecciona</option>
+                <option *ngFor="let c of cursosDisponibles" [ngValue]="c.id">{{ c.nombre }}</option>
+              </select>
+              <mat-icon class="campo-chevron">expand_more</mat-icon>
+            </div>
+          </div>
+
+          <div class="campo-box">
+            <label>Bimestre *</label>
+            <div class="campo-select-wrapper">
+              <select [(ngModel)]="fNotas.bimestre">
+                <option [ngValue]="null" disabled>Selecciona</option>
+                <option *ngFor="let b of bimestres" [ngValue]="b.value">{{ b.label }}</option>
+              </select>
+              <mat-icon class="campo-chevron">expand_more</mat-icon>
+            </div>
+          </div>
+        </div>
+
+        <div class="filtros-acciones">
+          <button type="button" class="btn-primary" [disabled]="cargandoNotas" (click)="generarNotas()">
+            <mat-spinner *ngIf="cargandoNotas" diameter="16"></mat-spinner>
+            <mat-icon *ngIf="!cargandoNotas">search</mat-icon> Generar
+          </button>
+          <button type="button" class="btn-exportar" [disabled]="exportandoNotas || filasNotas.length === 0" (click)="exportarNotas()">
+            <mat-spinner *ngIf="exportandoNotas" diameter="16"></mat-spinner>
+            <mat-icon *ngIf="!exportandoNotas">file_download</mat-icon> Exportar a Excel
+          </button>
+        </div>
+      </div>
+
+      <div class="empty-state" *ngIf="buscadoNotas && !cargandoNotas && filasNotas.length === 0">
+        <mat-icon>inbox</mat-icon>
+        <p>No hay alumnos matriculados para ese grado y sección.</p>
+      </div>
+
+      <div class="table-responsive" *ngIf="filasNotas.length > 0 && !cargandoNotas">
+        <table class="tabla-reporte">
+          <thead>
+            <tr>
+              <th>Código</th><th>Estudiante</th><th>Grado</th><th>Sección</th>
+              <th>EC1</th><th>EC2</th><th>Examen</th><th>Promedio</th><th>Logro</th><th>Condición</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let f of filasNotas">
+              <td>{{ f.codigo }}</td>
+              <td class="celda-nombre">{{ f.estudiante }}</td>
+              <td>{{ f.grado }}</td>
+              <td>{{ f.seccion }}</td>
+              <td>{{ f.ec1 ?? '—' }}</td>
+              <td>{{ f.ec2 ?? '—' }}</td>
+              <td>{{ f.examen ?? '—' }}</td>
+              <td class="celda-promedio">{{ f.promedio ?? '—' }}</td>
+              <td>{{ f.logro }}</td>
+              <td>{{ f.condicion }}</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+  </ng-container>
+
+</div>

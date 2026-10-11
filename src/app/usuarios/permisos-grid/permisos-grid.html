@@ -1,0 +1,99 @@
+<div class="permisos-grid-wrap">
+
+  <div class="aviso-admin" *ngIf="role === 'ADMIN'">
+    <mat-icon>verified_user</mat-icon>
+    <span>Los usuarios con rol <strong>ADMIN</strong> siempre tienen acceso completo a todos los módulos. Esta configuración no aplica.</span>
+  </div>
+
+  <ng-container *ngIf="role === 'USER'">
+
+    <div class="loading-permisos" *ngIf="cargando">
+      <mat-spinner diameter="16"></mat-spinner> Cargando módulos...
+    </div>
+
+    <ng-container *ngIf="!cargando">
+
+      <div class="modo-acceso">
+        <button type="button" class="modo-opcion" [class.activo]="sinRestricciones" (click)="sinRestricciones = true">
+          <mat-icon>public</mat-icon>
+          <div>
+            <strong>Acceso completo</strong>
+            <span>Puede ver y usar todos los módulos, sin restricciones.</span>
+          </div>
+        </button>
+        <button type="button" class="modo-opcion" [class.activo]="!sinRestricciones" (click)="sinRestricciones = false">
+          <mat-icon>tune</mat-icon>
+          <div>
+            <strong>Acceso personalizado</strong>
+            <span>Elige módulo por módulo qué puede ver, crear, editar y eliminar.</span>
+          </div>
+        </button>
+      </div>
+
+      <div class="panel-personalizado" *ngIf="!sinRestricciones">
+
+        <div class="resumen-permisos">
+          <mat-icon>info</mat-icon>
+          <span>
+            Acceso a <strong>{{ totalConAcceso }}</strong> de {{ filas.length }} módulos. Si un módulo no tiene
+            "Ver" activado, no aparecerá en el menú y sus acciones quedan bloqueadas por completo.
+          </span>
+        </div>
+
+        <div class="encabezado-columnas">
+          <span class="col-modulo-label">Módulo</span>
+          <label class="col-check" title="Activar/desactivar Ver en todos los módulos">
+            <input type="checkbox" [checked]="columnaCompleta('puede_ver')" (change)="toggleColumna('puede_ver')">
+            Ver
+          </label>
+          <label class="col-check" title="Activar/desactivar Crear en todos los módulos con Ver">
+            <input type="checkbox" [checked]="columnaCompleta('puede_crear')" (change)="toggleColumna('puede_crear')">
+            Crear
+          </label>
+          <label class="col-check" title="Activar/desactivar Editar en todos los módulos con Ver">
+            <input type="checkbox" [checked]="columnaCompleta('puede_editar')" (change)="toggleColumna('puede_editar')">
+            Editar
+          </label>
+          <label class="col-check" title="Activar/desactivar Eliminar en todos los módulos con Ver">
+            <input type="checkbox" [checked]="columnaCompleta('puede_eliminar')" (change)="toggleColumna('puede_eliminar')">
+            Eliminar
+          </label>
+        </div>
+
+        <div class="lista-modulos">
+          <div class="fila-modulo" *ngFor="let f of filas" [class.fila-activa]="f.puede_ver">
+
+            <div class="info-modulo">
+              <mat-icon class="icono-modulo">{{ f.icono }}</mat-icon>
+              <span class="nombre-modulo">{{ f.nombre }}</span>
+            </div>
+
+            <div class="chips-acciones">
+              <button type="button" class="chip chip-ver" [class.activo]="f.puede_ver" (click)="toggleVer(f)">
+                <mat-icon>visibility</mat-icon> Ver
+              </button>
+              <button type="button" class="chip" [class.activo]="f.puede_crear" [disabled]="!f.puede_ver" (click)="toggleAccion(f, 'puede_crear')">
+                <mat-icon>add</mat-icon> Crear
+              </button>
+              <button type="button" class="chip" [class.activo]="f.puede_editar" [disabled]="!f.puede_ver" (click)="toggleAccion(f, 'puede_editar')">
+                <mat-icon>edit</mat-icon> Editar
+              </button>
+              <button type="button" class="chip" [class.activo]="f.puede_eliminar" [disabled]="!f.puede_ver" (click)="toggleAccion(f, 'puede_eliminar')">
+                <mat-icon>delete</mat-icon> Eliminar
+              </button>
+            </div>
+
+            <div class="acciones-rapidas">
+              <button type="button" class="link-rapido" *ngIf="!(f.puede_ver && f.puede_crear && f.puede_editar && f.puede_eliminar)" (click)="marcarTodoElModulo(f)">Dar acceso total</button>
+              <button type="button" class="link-rapido" *ngIf="f.puede_ver && (f.puede_crear || f.puede_editar || f.puede_eliminar)" (click)="soloVer(f)">Dejar solo en ver</button>
+              <button type="button" class="link-rapido link-quitar" *ngIf="f.puede_ver" (click)="toggleVer(f)">Quitar acceso</button>
+            </div>
+
+          </div>
+        </div>
+
+      </div>
+    </ng-container>
+  </ng-container>
+
+</div>

@@ -5,7 +5,7 @@
       <h1>Profesores</h1>
       <p>Administración de creación y gestión de asignaciones de profesores</p>
     </div>
-    <button class="btn-primary" (click)="nuevoProfesor()" title="Nuevo Profesor">
+    <button class="btn-primary" *ngIf="accesoService.puedeCrear('profesores')" (click)="nuevoProfesor()" title="Nuevo Profesor">
       <mat-icon>add</mat-icon> Nuevo Profesor
     </button>
   </div>
@@ -96,10 +96,10 @@
               <button class="btn-action btn-view" (click)="verProfesor(prof)" title="Ver">
                 <mat-icon>remove_red_eye</mat-icon>
               </button>
-              <button class="btn-action btn-edit" (click)="editarProfesor(prof)" title="Editar">
+              <button class="btn-action btn-edit" *ngIf="accesoService.puedeEditar('profesores')" (click)="editarProfesor(prof)" title="Editar">
                 <mat-icon>edit_square</mat-icon>
               </button>
-              <button class="btn-action btn-delete" (click)="eliminarProfesor(prof)" title="Eliminar">
+              <button class="btn-action btn-delete" *ngIf="accesoService.puedeEliminar('profesores')" (click)="eliminarProfesor(prof)" title="Eliminar">
                 <mat-icon>delete</mat-icon>
               </button>
             </div>

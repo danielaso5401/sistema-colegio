@@ -6,6 +6,7 @@ import { jwtDecode } from 'jwt-decode';
 
 import { LoginRequest, LoginResponse } from '../models/login.model';
 import { environment } from '../../environments/environment';
+import { AccesoService } from './acceso';
 
 @Injectable({
   providedIn: 'root',
@@ -16,6 +17,7 @@ export class AuthService {
   constructor(
     private http: HttpClient,
     private router: Router,
+    private accesoService: AccesoService,
   ) {}
 
   login(data: LoginRequest): Observable<LoginResponse> {
@@ -26,6 +28,10 @@ export class AuthService {
         localStorage.setItem('refresh_token', response.data.refresh);
 
         localStorage.setItem('user', JSON.stringify(response.data.user));
+
+        // Caché de permisos de un posible usuario anterior en la misma pestaña: no
+        // debe heredarse al que acaba de iniciar sesión.
+        this.accesoService.invalidar();
       }),
     );
   }
@@ -34,6 +40,8 @@ export class AuthService {
     localStorage.removeItem('access_token');
     localStorage.removeItem('refresh_token');
     localStorage.removeItem('user');
+
+    this.accesoService.invalidar();
 
     this.router.navigate(['/login']);
   }

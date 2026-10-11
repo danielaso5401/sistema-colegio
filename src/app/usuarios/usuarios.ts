@@ -9,6 +9,9 @@ import { MatIconModule } from '@angular/material/icon';
 import { VerUsuario } from './ver-usuario/ver-usuario';
 import { MatDialog } from '@angular/material/dialog';
 import { EliminarUsuario } from './eliminar-usuario/eliminar-usuario';
+import { AuthService } from '../services/auth';
+import { AccesoService } from '../services/acceso';
+import Swal from 'sweetalert2';
 
 @Component({
   selector: 'app-usuarios',
@@ -31,10 +34,21 @@ export class Usuarios implements OnInit {
   mostrarModalEditar = false;
   usuarioSeleccionado: Usuario | null = null;
 
-  constructor(private usuariosService: UsuariosService, private cdr: ChangeDetectorRef, private dialog: MatDialog) { }
+  constructor(
+    private usuariosService: UsuariosService,
+    private cdr: ChangeDetectorRef,
+    private dialog: MatDialog,
+    private authService: AuthService,
+    public accesoService: AccesoService,
+  ) { }
+
+  get esAdmin(): boolean {
+    return this.authService.getUser()?.role === 'ADMIN';
+  }
 
   ngOnInit(): void {
     this.cargarUsuarios();
+    this.accesoService.cargar().subscribe(() => this.cdr.detectChanges());
   }
 
   cargarUsuarios(): void {
@@ -111,11 +125,48 @@ export class Usuarios implements OnInit {
 
     dialogRef.afterClosed().subscribe((confirmado: boolean) => {
       if (confirmado) {
-        this.usuarios = this.usuarios.filter(u => u.id_user !== usuario.id_user);
-        this.usuariosFiltrados = this.usuariosFiltrados.filter(u => u.id_user !== usuario.id_user);
-        console.log('Registro eliminado correctamente.');
-        this.cdr.detectChanges();
+        // "Eliminar" en realidad desactiva al usuario (status -> INACTIVO), no lo borra
+        // de verdad: por eso se recarga la lista desde el backend en vez de quitarlo del
+        // arreglo local, así se ve de una vez marcado como INACTIVO (y no "desaparece y
+        // vuelve" al refrescar la página más tarde).
+        this.cargarUsuarios();
       }
+    });
+  }
+
+  // Restablecer contraseña (solo ADMIN)
+  restablecerPassword(usuario: Usuario): void {
+    Swal.fire({
+      title: '¿Restablecer contraseña?',
+      html: `Se generará una contraseña nueva para <strong>${usuario.first_name} ${usuario.last_name}</strong> y se le enviará por correo a <strong>${usuario.email}</strong>.`,
+      icon: 'warning',
+      showCancelButton: true,
+      confirmButtonText: 'Sí, restablecer',
+      cancelButtonText: 'Cancelar',
+      confirmButtonColor: '#2563eb',
+    }).then((result) => {
+      if (!result.isConfirmed || !usuario.id_user) return;
+
+      this.usuariosService.restablecerPassword(usuario.id_user).subscribe({
+        next: (res) => {
+          if (res.success) {
+            Swal.fire({
+              title: 'Contraseña restablecida',
+              html: `${res.message}${res.data ? `<br><br>Nueva contraseña: <code>${res.data.password_nueva}</code>` : ''}`,
+              icon: 'success',
+            });
+          } else {
+            Swal.fire({
+              title: 'Contraseña restablecida, pero...',
+              html: `${res.message}${res.data ? `<br><br>Nueva contraseña: <code>${res.data.password_nueva}</code>` : ''}`,
+              icon: 'warning',
+            });
+          }
+        },
+        error: (err) => {
+          Swal.fire('Error', err?.error?.message || 'No se pudo restablecer la contraseña.', 'error');
+        },
+      });
     });
   }
 

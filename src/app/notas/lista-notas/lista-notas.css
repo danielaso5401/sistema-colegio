@@ -627,3 +627,87 @@ td.fila-actualizada {
   0%, 30% { background-color: #dbeafe; }
   100% { background-color: transparent; }
 }
+
+/* ===== Tabla nativa (columnas dinámicas por componente de evaluación) ===== */
+.notas-table thead th {
+  background-color: #f8fafc;
+  color: #64748b;
+  font-weight: 600;
+  font-size: 11.5px;
+  letter-spacing: 0.05em;
+  text-align: left;
+  vertical-align: middle;
+  padding: 8px 10px;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+.notas-table tbody td {
+  padding: 6px 10px;
+  border-bottom: 1px solid #eef1f5;
+  vertical-align: middle;
+}
+
+.notas-table tbody tr:nth-child(even) { background-color: #fafbfd; }
+.notas-table tbody tr:hover { background-color: #f0f5ff; }
+
+/* ===== Banners y acciones del acta ===== */
+.banner-cerrada,
+.banner-aviso {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 14px;
+  border-radius: 10px;
+  font-size: 13px;
+  margin-bottom: 12px;
+}
+
+.banner-cerrada { background: #fef3c7; color: #92400e; border: 1px solid #fde68a; }
+.banner-aviso { background: #eff6ff; color: #1e40af; border: 1px solid #bfdbfe; }
+.banner-cerrada mat-icon, .banner-aviso mat-icon { font-size: 18px; width: 18px; height: 18px; }
+
+.acciones-acta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+
+.btn-secundario {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: #fff;
+  border: 1px solid #cbd5e1;
+  color: #334155;
+  padding: 9px 14px;
+  border-radius: 9px;
+  font-weight: 600;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.btn-secundario:hover:not(:disabled) { background: #f8fafc; }
+.btn-secundario:disabled { opacity: 0.5; cursor: not-allowed; }
+.btn-secundario mat-icon { font-size: 17px; width: 17px; height: 17px; }
+
+.btn-cerrar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: #dc2626;
+  color: #fff;
+  border: none;
+  padding: 9px 14px;
+  border-radius: 9px;
+  font-weight: 600;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.btn-cerrar:hover:not(:disabled) { background: #b91c1c; }
+.btn-cerrar:disabled { background: #fca5a5; cursor: not-allowed; }
+.btn-cerrar mat-icon { font-size: 17px; width: 17px; height: 17px; }
+
+input[readonly] { background: #f1f5f9; cursor: not-allowed; }

@@ -355,3 +355,126 @@
 }
 
 .chip-estado.chip-error { background: #fef2f2; color: #dc2626; cursor: help; }
+
+/* ===== Programación automática de asistencia ===== */
+.programacion-card {
+  background: white;
+  border: 1px solid #e2e8f0;
+  border-radius: 14px;
+  padding: 22px 24px;
+}
+
+.programacion-cabecera {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 16px;
+  margin-bottom: 18px;
+}
+
+.programacion-cabecera h3 { margin: 0 0 4px; font-size: 16px; color: #0f172a; }
+.programacion-cabecera p { margin: 0; font-size: 13px; color: #64748b; }
+
+.switch-activo {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  font-weight: 600;
+  color: #334155;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.switch-activo input { width: 16px; height: 16px; accent-color: #2563eb; }
+
+.programacion-campos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  margin-bottom: 16px;
+}
+
+.programacion-campos .campo-box { max-width: 220px; }
+
+.programacion-campos input[type="number"],
+.programacion-campos input[type="time"] {
+  width: 100%;
+  height: 42px;
+  padding: 0 12px;
+  border: 1px solid #d1d5db;
+  border-radius: 8px;
+  font-size: 13.5px;
+  font-family: inherit;
+  box-sizing: border-box;
+}
+
+.programacion-resumen {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: #eff6ff;
+  color: #1e40af;
+  padding: 12px 14px;
+  border-radius: 10px;
+  font-size: 14px;
+  font-weight: 600;
+  margin-bottom: 14px;
+}
+
+.programacion-resumen em { font-weight: 400; color: #3b82f6; }
+.programacion-resumen mat-icon { font-size: 19px; width: 19px; height: 19px; }
+
+.programacion-estado {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 24px;
+  font-size: 13px;
+  color: #475569;
+  margin-bottom: 16px;
+}
+
+.programacion-acciones { display: flex; justify-content: flex-end; }
+
+.programacion-nota {
+  margin: 16px 0 0;
+  font-size: 12px;
+  color: #94a3b8;
+  line-height: 1.5;
+}
+
+/* ===== Botón Refrescar (Historial) ===== */
+.campo-box-boton {
+  justify-content: flex-end;
+  max-width: 140px;
+}
+
+.btn-refrescar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: #fff;
+  border: 1px solid #cbd5e1;
+  color: #334155;
+  padding: 0 16px;
+  height: 42px;
+  border-radius: 8px;
+  font-weight: 600;
+  font-size: 13.5px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 0.15s ease;
+}
+
+.btn-refrescar:hover:not(:disabled) { background: #f8fafc; }
+.btn-refrescar:disabled { opacity: 0.6; cursor: not-allowed; }
+.btn-refrescar mat-icon { font-size: 18px; width: 18px; height: 18px; }
+
+.btn-refrescar mat-icon.girando {
+  animation: girar-icono-refresh 0.9s linear infinite;
+}
+
+@keyframes girar-icono-refresh {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}

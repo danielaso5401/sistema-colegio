@@ -289,6 +289,9 @@
 .btn-delete { color: #dc2626; }
 .btn-delete:hover { background-color: #fef2f2; }
 
+.btn-password { color: #b45309; }
+.btn-password:hover { background-color: #fffbeb; }
+
 .no-results {
   text-align: center;
   padding: 40px !important;
