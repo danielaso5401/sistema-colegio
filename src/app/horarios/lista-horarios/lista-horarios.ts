@@ -143,8 +143,8 @@ export class ListaHorarios implements OnInit {
         this.seccionesRaw = secciones ?? [];
         this.profesoresDisponibles = profesores ?? [];
 
-        if (this.periodoSeleccionado == null && this.periodosDisponibles.length > 0) {
-          this.periodoSeleccionado = this.periodosDisponibles[0].id;
+        if (this.periodoSeleccionado == null) {
+          this.periodoSeleccionado = this.academicoService.periodoActual(this.periodosDisponibles)?.id ?? null;
         }
 
         this.cargandoCatalogo = false;

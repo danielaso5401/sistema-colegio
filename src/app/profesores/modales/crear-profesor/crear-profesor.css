@@ -248,3 +248,22 @@
   font-weight: 600;
   color: #334155;
 }
+
+
+/* Celular: datos y asignaciones (nivel, grado, sección, curso, período) en una columna */
+@media (max-width: 600px) {
+  .form-grid,
+  .asignacion-campos {
+    grid-template-columns: 1fr;
+  }
+
+  .asignacion-row {
+    padding: 12px;
+    gap: 8px;
+  }
+
+  .asignaciones-header {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+}

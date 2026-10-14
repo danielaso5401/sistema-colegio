@@ -38,8 +38,30 @@ export class AcademicoService {
   getPeriodos(): Observable<CatalogoPeriodo[]> {
     return this.http.get(`${this.api}academic-periods/`).pipe(
       map(resp => this.extraerLista(resp)),
-      map(items => items.map(p => ({ id: p.id ?? p.id_periodo, nombre: this.etiqueta(p) })))
+      map(items => items.map(p => ({
+        id: p.id ?? p.id_periodo,
+        nombre: this.etiqueta(p),
+        anio: p.anio ?? null,
+        fecha_inicio: p.fecha_inicio ?? null,
+        fecha_fin: p.fecha_fin ?? null
+      })))
     );
+  }
+
+  /** Período que todas las pantallas preseleccionan por defecto: el que contiene la fecha de
+   * hoy (como el backend en dashboard_service._periodo_actual); si ninguno, el del año más
+   * reciente que no sea futuro; y si todos son futuros, el más próximo. */
+  periodoActual(periodos: CatalogoPeriodo[]): CatalogoPeriodo | undefined {
+    if (!periodos?.length) return undefined;
+
+    const d = new Date();
+    const hoy = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+
+    const vigente = periodos.find(p => p.fecha_inicio && p.fecha_fin && p.fecha_inicio <= hoy && hoy <= p.fecha_fin);
+    if (vigente) return vigente;
+
+    const porAnio = [...periodos].sort((a, b) => (b.anio ?? 0) - (a.anio ?? 0));
+    return porAnio.find(p => (p.anio ?? 0) <= d.getFullYear()) ?? porAnio[porAnio.length - 1];
   }
 
   // Multi-tenant; cada fila trae id_level (FK al nivel). PK propia asumida: id_grado (misma

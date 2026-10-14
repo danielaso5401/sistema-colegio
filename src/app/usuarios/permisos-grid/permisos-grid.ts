@@ -17,6 +17,7 @@ interface FilaPermisoUI extends PermisoModulo {
 const ICONOS_MODULO: Record<string, string> = {
   estudiantes: 'school',
   profesores: 'groups',
+  periodos: 'event',
   gradosSecciones: 'layers',
   cursos: 'menu_book',
   horarios: 'schedule',

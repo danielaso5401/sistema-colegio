@@ -8,6 +8,8 @@ import Swal from 'sweetalert2';
 
 import { MensajesService } from '../../services/mensajes';
 import { StudentService } from '../../services/student';
+import { Paginacion } from '../../shared/paginacion';
+import { Paginador } from '../../shared/paginador/paginador';
 import {
   AlumnoVista,
   FrecuenciaAsistencia,
@@ -50,11 +52,18 @@ const MESES = [
 @Component({
   selector: 'app-lista-mensajes',
   standalone: true,
-  imports: [CommonModule, FormsModule, MatIconModule, MatProgressSpinnerModule],
+  imports: [CommonModule, FormsModule, MatIconModule, MatProgressSpinnerModule, Paginador],
   templateUrl: './lista-mensajes.html',
   styleUrl: './lista-mensajes.css'
 })
 export class ListaMensajes implements OnInit {
+
+  // Paginación de las tablas (solo visual; ver shared/paginacion.ts). "Seleccionar todos"
+  // sigue marcando la lista completa, no solo la página visible.
+  pagVencidos = new Paginacion();
+  pagPendientes = new Paginacion();
+  pagAlumnos = new Paginacion(); // carné y asistencia mensual (misma lista, nunca visibles a la vez)
+  pagLogs = new Paginacion();
 
   private mensajesService = inject(MensajesService);
   private studentService = inject(StudentService);

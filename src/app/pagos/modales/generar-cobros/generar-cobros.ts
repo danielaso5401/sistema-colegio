@@ -102,6 +102,9 @@ export class GenerarCobros {
         this.periodosDisponibles = periodos;
         this.gradosRaw = grados;
         this.seccionesRaw = secciones;
+        if (this.form.controls.periodo.value == null) {
+          this.form.controls.periodo.setValue(this.academicoService.periodoActual(periodos)?.id ?? null);
+        }
         this.cargandoCatalogo = false;
         this.cdr.detectChanges();
       },

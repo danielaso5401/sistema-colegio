@@ -99,6 +99,18 @@ mat-sidenav-content {
   opacity: 0.9;
 }
 
+/* cerrar sesión: al final del menú, separado de las opciones */
+.menu-separador {
+  height: 1px;
+  background: #1f2937;
+  margin: 8px 0 12px;
+}
+
+.sidenav button.menu-logout:hover {
+  background: linear-gradient(135deg, #ef4444, #ff0a0a);
+  color: #ffffff;
+}
+
 /* =========================
    TOOLBAR
 ========================= */
@@ -126,24 +138,6 @@ mat-toolbar {
     opacity 0.2s ease;
 
   opacity: 0.85;
-}
-.spacer {
-  flex: 1 1 auto;
-}
-.button_logout {
-  background: rgba(114, 104, 131, 0.085);
-  color: #e5e7eb;
-
-  border-radius: 12px;
-  border: 1px solid rgba(246, 241, 255, 0.3);
-
-  transition: 0.3s ease;
-}
-
-.button_logout:hover {
-  background: linear-gradient(135deg, #ef4444, #ff0a0a);
-  transform: translateY(-2px);
-  box-shadow: 0 6px 15px rgba(239, 68, 68, 0.2);
 }
 /* HOVER */
 .menu-icon:hover {
@@ -198,4 +192,145 @@ mat-toolbar {
   overflow-x: hidden;   /* 👈 clave: bloquea el desplazamiento lateral global */
   box-sizing: border-box;
   min-height: 100%;
+}
+
+/* =========================
+   TABLET / CELULAR
+========================= */
+@media (max-width: 1023.98px) {
+  .sidenav {
+    width: min(280px, 85vw);
+  }
+}
+
+@media (max-width: 600px) {
+  .content {
+    padding: 12px;
+  }
+
+  .title {
+    font-size: 16px;
+    margin-left: 4px;
+  }
+}
+
+/* =========================
+   ANIMACIÓN DEL MENÚ
+   Material anima el panel, el contenido y el fondo en 400ms con una curva lenta; aquí se
+   acortan y suavizan (los tres con la misma duración para que se muevan juntos), y se suma
+   la entrada escalonada de las opciones y el ícono ☰ → ✕ de la barra.
+========================= */
+:host {
+  --menu-duracion: 280ms;
+  --menu-curva: cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.container.mat-drawer-transition .sidenav {
+  transition: transform var(--menu-duracion) var(--menu-curva),
+              box-shadow var(--menu-duracion) var(--menu-curva);
+}
+
+.container.mat-drawer-transition mat-sidenav-content {
+  transition-duration: var(--menu-duracion);
+  transition-timing-function: var(--menu-curva);
+}
+
+:host ::ng-deep .mat-drawer-transition .mat-drawer-backdrop {
+  transition-duration: var(--menu-duracion);
+  transition-timing-function: var(--menu-curva);
+}
+
+.sidenav {
+  will-change: transform;
+}
+
+/* En tablet/celular el panel flota sobre el contenido: sombra y fondo desenfocado. */
+.sidenav.mat-drawer-over.mat-drawer-opened {
+  box-shadow: 8px 0 28px rgba(15, 23, 42, 0.28);
+}
+
+:host ::ng-deep .mat-drawer-backdrop.mat-drawer-shown {
+  background-color: rgba(15, 23, 42, 0.45);
+  backdrop-filter: blur(2px);
+  -webkit-backdrop-filter: blur(2px);
+}
+
+/* Opciones del menú: entran en cascada cada vez que se abre (--i = posición de la opción). */
+@keyframes menu-item-entrada {
+  from {
+    opacity: 0;
+    transform: translateX(-14px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes menu-logo-entrada {
+  from {
+    opacity: 0;
+    transform: scale(0.85);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.sidenav.mat-drawer-opened .menu-item {
+  animation: menu-item-entrada 260ms var(--menu-curva) both;
+  animation-delay: calc(60ms + var(--i, 0) * 20ms);
+}
+
+.sidenav.mat-drawer-opened .logo-container {
+  animation: menu-logo-entrada 320ms var(--menu-curva) both;
+}
+
+/* Ícono de la barra: ☰ gira y se desvanece mientras aparece ✕ (y al revés al cerrar). */
+.menu-toggle {
+  position: relative;
+}
+
+.menu-toggle .menu-icon {
+  transition: rotate var(--menu-duracion) var(--menu-curva),
+              scale var(--menu-duracion) var(--menu-curva),
+              opacity 200ms ease,
+              background 0.2s ease,
+              box-shadow 0.2s ease;
+}
+
+.menu-toggle .icono-cerrar {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  opacity: 0;
+  rotate: -90deg;
+  scale: 0.6;
+}
+
+.menu-toggle.abierto .icono-abrir {
+  opacity: 0;
+  rotate: 90deg;
+  scale: 0.6;
+}
+
+.menu-toggle.abierto .icono-cerrar {
+  opacity: 0.85;
+  rotate: 0deg;
+  scale: 1;
+}
+
+/* Quien prefiere menos movimiento (ajuste del sistema operativo) ve el menú sin animación. */
+@media (prefers-reduced-motion: reduce) {
+  .container.mat-drawer-transition .sidenav,
+  .container.mat-drawer-transition mat-sidenav-content,
+  .menu-toggle .menu-icon {
+    transition: none;
+  }
+
+  .sidenav.mat-drawer-opened .menu-item,
+  .sidenav.mat-drawer-opened .logo-container {
+    animation: none;
+  }
 }

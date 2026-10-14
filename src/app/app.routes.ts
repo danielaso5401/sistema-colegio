@@ -9,6 +9,7 @@ import { Dashboard } from './dashboard/dashboard';
 import { ListaEstudiantes } from './estudiantes/lista-estudiantes/lista-estudiantes';
 import { ListaProfesores } from './profesores/lista-profesores/lista-profesores';
 import { GradosSecciones } from './gradosSecciones/grados-secciones/grados-secciones';
+import { ListaPeriodos } from './periodos/lista-periodos/lista-periodos';
 import { ListaCursos } from './cursos/lista-cursos/lista-cursos';
 import { Usuarios } from './usuarios/usuarios';
 import { ListaAsistencia } from './asistencia/lista-asistencia/lista-asistencia';
@@ -37,6 +38,7 @@ export const routes: Routes = [
       { path: 'dashboard', component: Dashboard },
       { path: 'estudiantes', component: ListaEstudiantes, canActivate: [moduloGuard], data: { modulo: 'estudiantes' } },
       { path: 'profesores', component: ListaProfesores, canActivate: [moduloGuard], data: { modulo: 'profesores' } },
+      { path: 'periodos', component: ListaPeriodos, canActivate: [moduloGuard], data: { modulo: 'periodos' } },
       { path: 'grados-secciones', component: GradosSecciones, canActivate: [moduloGuard], data: { modulo: 'gradosSecciones' } },
       { path: 'cursos', component: ListaCursos, canActivate: [moduloGuard], data: { modulo: 'cursos' } },
       { path: 'asistencia', component: ListaAsistencia, canActivate: [moduloGuard], data: { modulo: 'asistencia' } },

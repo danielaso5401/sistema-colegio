@@ -76,7 +76,7 @@
         </tr>
       </thead>
       <tbody>
-        <tr *ngFor="let prof of profesoresFiltrados">
+        <tr *ngFor="let prof of pag.pagina(profesoresFiltrados)">
           <td class="font-medium">{{ prof.nombres }} {{ prof.apellidos }}</td>
 
           <td class="font-medium">{{ prof.dni }}</td>
@@ -112,6 +112,7 @@
       </tbody>
     </table>
   </div>
+  <app-paginador [pag]="pag" [total]="profesoresFiltrados.length"></app-paginador>
 
 </div>
 <app-ver-profesor

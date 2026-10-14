@@ -1,34 +1,41 @@
 <mat-sidenav-container class="container">
 
-  <mat-sidenav #menu mode="side" [opened]="isOpen" class="sidenav">
+  <mat-sidenav #menu [mode]="esMovil ? 'over' : 'side'" [(opened)]="isOpen" class="sidenav">
     <div class="logo-container">
       <img src="assets/images/logo_colegio.png" alt="Escudo" class="logo">
     </div>
     
-    <button mat-button 
-            *ngFor="let item of menuItemsVisibles" 
+    <button mat-button
+            class="menu-item"
+            *ngFor="let item of menuItemsVisibles; let i = index"
+            [style.--i]="i"
             [routerLink]="item.route"
             routerLinkActive="active"
-            [routerLinkActiveOptions]="{ exact: item.id === 'inicio' }">
+            [routerLinkActiveOptions]="{ exact: item.id === 'inicio' }"
+            (click)="cerrarSiMovil()">
       <mat-icon>{{ item.icon }}</mat-icon>
       <span>{{ item.label }}</span>
+    </button>
+
+    <div class="menu-separador menu-item" [style.--i]="menuItemsVisibles.length"></div>
+
+    <button mat-button class="menu-logout menu-item" [style.--i]="menuItemsVisibles.length + 1" (click)="logout()">
+      <mat-icon>logout</mat-icon>
+      <span>Cerrar sesión</span>
     </button>
   </mat-sidenav>
 
   <mat-sidenav-content>
 
     <mat-toolbar color="primary">
-      <button mat-icon-button (click)="toggleMenu()">
-        <mat-icon class="menu-icon">menu</mat-icon>
+      <button mat-icon-button class="menu-toggle" [class.abierto]="isOpen"
+              [attr.aria-label]="isOpen ? 'Cerrar menú' : 'Abrir menú'" [attr.aria-expanded]="isOpen"
+              (click)="toggleMenu()">
+        <mat-icon class="menu-icon icono-abrir">menu</mat-icon>
+        <mat-icon class="menu-icon icono-cerrar">close</mat-icon>
       </button>
 
       <span class="title">Sistema Escolar</span>
-
-      <span class="spacer"></span>
-
-      <button class="button_logout" mat-icon-button matTooltip="Cerrar sesión" (click)="logout()">
-        <mat-icon>logout</mat-icon>
-      </button>
     </mat-toolbar>
 
     <div class="content">

@@ -24,6 +24,8 @@ import { MatTooltipModule } from '@angular/material/tooltip';
 import { MatTimepickerModule } from '@angular/material/timepicker';
 
 import Swal from 'sweetalert2';
+import { Paginacion } from '../../shared/paginacion';
+import { Paginador } from '../../shared/paginador/paginador';
 
 import { AcademicoService } from '../../services/academico';
 import { AsistenciaService } from '../../services/asistencia';
@@ -73,12 +75,18 @@ function rangoFechasValidator(control: AbstractControl): ValidationErrors | null
     MatTableModule,
     MatProgressSpinnerModule,
     MatTooltipModule,
-    MatTimepickerModule
+    MatTimepickerModule,
+    Paginador
   ],
   templateUrl: './lista-asistencia.html',
   styleUrl: './lista-asistencia.css'
 })
 export class ListaAsistencia implements OnInit {
+
+  // Paginación (solo visual: guardar asistencia y los KPIs usan todas las filas).
+  pag = new Paginacion(25);
+  pagHistorial = new Paginacion();
+  pagRanking = new Paginacion();
 
   private fb = inject(FormBuilder);
   private academicoService = inject(AcademicoService);
@@ -406,6 +414,11 @@ export class ListaAsistencia implements OnInit {
         // sin volver a pedirlos al backend en cada paso de la cascada.
         this.gradosRaw = grados ?? [];
         this.seccionesRaw = secciones ?? [];
+
+        const periodoCtrl = this.filtrosForm.get('periodo')!;
+        if (periodoCtrl.value == null) {
+          periodoCtrl.setValue(this.academicoService.periodoActual(this.periodosDisponibles)?.id ?? null);
+        }
 
         this.cargandoCatalogo = false;
         this.cdr.detectChanges();

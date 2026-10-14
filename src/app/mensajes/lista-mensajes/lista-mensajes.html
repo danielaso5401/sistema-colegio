@@ -64,7 +64,7 @@
             </tr>
           </thead>
           <tbody>
-            <tr *ngFor="let p of vencidos">
+            <tr *ngFor="let p of pagVencidos.pagina(vencidos)">
               <td><input type="checkbox" [checked]="seleccionados.has(p.id_pago)" (change)="toggleSeleccion(p.id_pago)"></td>
               <td class="celda-nombre">{{ p.estudiante }}</td>
               <td>{{ p.codigo }}</td>
@@ -81,6 +81,7 @@
           </tbody>
         </table>
       </div>
+      <app-paginador [pag]="pagVencidos" [total]="vencidos.length"></app-paginador>
 
       <div class="seccion-tabla" *ngIf="pendientes.length > 0">
         <h3 class="seccion-titulo"><mat-icon>schedule</mat-icon> Próximos a vencer ({{ pendientes.length }})</h3>
@@ -98,7 +99,7 @@
             </tr>
           </thead>
           <tbody>
-            <tr *ngFor="let p of pendientes">
+            <tr *ngFor="let p of pagPendientes.pagina(pendientes)">
               <td><input type="checkbox" [checked]="seleccionados.has(p.id_pago)" (change)="toggleSeleccion(p.id_pago)"></td>
               <td class="celda-nombre">{{ p.estudiante }}</td>
               <td>{{ p.codigo }}</td>
@@ -115,6 +116,7 @@
           </tbody>
         </table>
       </div>
+      <app-paginador [pag]="pagPendientes" [total]="pendientes.length"></app-paginador>
     </div>
 
     <!-- ===== Carné ===== -->
@@ -135,7 +137,7 @@
           </tr>
         </thead>
         <tbody>
-          <tr *ngFor="let a of alumnosFiltrados">
+          <tr *ngFor="let a of pagAlumnos.pagina(alumnosFiltrados)">
             <td class="celda-nombre">{{ a.estudiante }}</td>
             <td>{{ a.codigo }}</td>
             <td>{{ a.grado }} "{{ a.seccion }}"</td>
@@ -148,6 +150,7 @@
           </tr>
         </tbody>
       </table>
+      <app-paginador [pag]="pagAlumnos" [total]="alumnosFiltrados.length"></app-paginador>
     </div>
 
     <!-- ===== Asistencia mensual ===== -->
@@ -188,7 +191,7 @@
           </tr>
         </thead>
         <tbody>
-          <tr *ngFor="let a of alumnosFiltrados" [class.fila-seleccionada]="asistenciaAlumno?.id_estudiante === a.id_estudiante" (click)="seleccionarAlumnoAsistencia(a)">
+          <tr *ngFor="let a of pagAlumnos.pagina(alumnosFiltrados)" [class.fila-seleccionada]="asistenciaAlumno?.id_estudiante === a.id_estudiante" (click)="seleccionarAlumnoAsistencia(a)">
             <td><input type="radio" name="alumno-asistencia" [checked]="asistenciaAlumno?.id_estudiante === a.id_estudiante" (click)="seleccionarAlumnoAsistencia(a)"></td>
             <td class="celda-nombre">{{ a.estudiante }}</td>
             <td>{{ a.codigo }}</td>
@@ -197,6 +200,7 @@
           </tr>
         </tbody>
       </table>
+      <app-paginador [pag]="pagAlumnos" [total]="alumnosFiltrados.length"></app-paginador>
 
       <div class="barra-flotante" *ngIf="asistenciaAlumno">
         <span><strong>{{ asistenciaAlumno.estudiante }}</strong> — {{ meses[asistenciaMes - 1].label }} {{ asistenciaAnio }}</span>
@@ -331,7 +335,7 @@
           </tr>
         </thead>
         <tbody>
-          <tr *ngFor="let l of logs">
+          <tr *ngFor="let l of pagLogs.pagina(logs)">
             <td>{{ l.created_at | date:'dd/MM/yyyy HH:mm' }}</td>
             <td>{{ tipoMensajeLabels[l.tipo] }}</td>
             <td>
@@ -348,6 +352,7 @@
         </tbody>
       </table>
     </div>
+    <app-paginador [pag]="pagLogs" [total]="logs.length"></app-paginador>
 
   </ng-container>
 

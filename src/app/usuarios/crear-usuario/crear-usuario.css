@@ -13,6 +13,7 @@
   background: #f8fafc;
   border-radius: 12px;
   width: 600px;
+  max-width: calc(100vw - 24px);
   max-height: 90vh;
   display: flex;
   flex-direction: column;
@@ -213,3 +214,11 @@
 .btn-primario mat-icon { font-size: 16px; width: 16px; height: 16px; }
 .btn-primario:hover:not(:disabled) { background-color: #1d4ed8; }
 .btn-primario:disabled { opacity: 0.6; cursor: not-allowed; }
+
+/* Celular: los pares de campos pasan a una columna */
+@media (max-width: 600px) {
+  .fila-doble {
+    flex-direction: column;
+    gap: 12px;
+  }
+}

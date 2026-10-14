@@ -173,6 +173,12 @@ export class EditarEstudiante implements OnInit {
           if (nivelActual) this.estudianteEditado.nivel = nivelActual.nombre;
         }
 
+        // Sin matrícula previa: se sugiere el período actual (solo matricula si además se
+        // eligen grado y sección, ver construirMatriculaPayload).
+        if (!this.estudianteEditado.periodo) {
+          this.estudianteEditado.periodo = this.academicoService.periodoActual(periodos)?.nombre ?? '';
+        }
+
         this.actualizarGradosDisponibles();
         this.actualizarSeccionesDisponibles();
         this.cargandoDatos = false;

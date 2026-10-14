@@ -77,7 +77,7 @@
         </tr>
       </thead>
       <tbody>
-        <tr *ngFor="let student of estudiantesFiltrados">
+        <tr *ngFor="let student of pag.pagina(estudiantesFiltrados)">
           <td class="font-medium">{{ student.codigo }}</td>
           
           <td class="text-center">
@@ -142,5 +142,6 @@
       </tbody>
     </table>
   </div>
+  <app-paginador [pag]="pag" [total]="estudiantesFiltrados.length"></app-paginador>
 
 </div>

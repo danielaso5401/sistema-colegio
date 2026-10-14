@@ -1,4 +1,6 @@
-import { Component, OnInit } from '@angular/core';
+import { ChangeDetectorRef, Component, DestroyRef, OnInit } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { BreakpointObserver } from '@angular/cdk/layout';
 import { MatSidenavModule } from '@angular/material/sidenav';
 import { MatToolbarModule } from '@angular/material/toolbar';
 import { MatIconModule } from '@angular/material/icon';
@@ -29,6 +31,10 @@ export class Navbar implements OnInit {
 
   isOpen = false;
 
+  // Tablet y celular: el menú se abre encima del contenido (modo "over") y se cierra al
+  // elegir una opción; en escritorio empuja el contenido (modo "side"), como siempre.
+  esMovil = false;
+
   // null mientras carga: de entrada se muestra todo el menú (nunca parpadea vacío) y se
   // recorta en cuanto llega la respuesta, si el usuario tiene restricciones configuradas.
   private modulosPermitidos: string[] | null = null;
@@ -36,10 +42,21 @@ export class Navbar implements OnInit {
   constructor(
     private router: Router,
     private authService: AuthService,
-    private accesoService: AccesoService
+    private accesoService: AccesoService,
+    private breakpointObserver: BreakpointObserver,
+    private cdr: ChangeDetectorRef,
+    private destroyRef: DestroyRef
   ) {}
 
   ngOnInit(): void {
+    this.breakpointObserver.observe('(max-width: 1023.98px)')
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe(estado => {
+        this.esMovil = estado.matches;
+        if (this.esMovil) this.isOpen = false;
+        this.cdr.markForCheck();
+      });
+
     this.accesoService.cargar().subscribe({
       next: (data) => {
         this.modulosPermitidos = data.sin_restricciones ? null : (data.modulos_permitidos ?? []);
@@ -58,6 +75,7 @@ export class Navbar implements OnInit {
     { id: 'inicio', label: 'Inicio', icon: 'home', route: '/app/dashboard' },
     { id: 'estudiantes', label: 'Estudiantes', icon: 'school', route: '/app/estudiantes' },
     { id: 'profesores', label: 'Profesores', icon: 'groups', route: '/app/profesores' },
+    { id: 'periodos', label: 'Períodos Académicos', icon: 'event', route: '/app/periodos' },
     { id: 'gradosSecciones', label: 'Grados y Secciones', icon: 'layers', route: '/app/grados-secciones' },
     { id: 'cursos', label: 'Cursos', icon: 'menu_book', route: '/app/cursos' },
     { id: 'horarios', label: 'Horarios', icon: 'schedule', route: '/app/horarios' },
@@ -65,7 +83,6 @@ export class Navbar implements OnInit {
     { id: 'notas', label: 'Notas', icon: 'grade', route: '/app/notas' },
     { id: 'pagos', label: 'Pagos', icon: 'payments', route: '/app/pagos' },
     { id: 'reportes', label: 'Reportes', icon: 'bar_chart', route: '/app/reportes' },
-    { id: 'eventos', label: 'Eventos', icon: 'event', route: '/app/eventos' },
     { id: 'mensajes', label: 'Mensajes', icon: 'mail', route: '/app/mensajes' },
     { id: 'configuracion', label: 'Configuración', icon: 'settings', route: '/app/configuracion' },
     { id: 'usuarios', label: 'Usuarios', icon: 'people', route: '/app/usuarios' }
@@ -73,6 +90,10 @@ export class Navbar implements OnInit {
 
   toggleMenu() {
     this.isOpen = !this.isOpen;
+  }
+
+  cerrarSiMovil() {
+    if (this.esMovil) this.isOpen = false;
   }
 
   logout() {

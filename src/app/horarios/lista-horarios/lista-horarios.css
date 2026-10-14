@@ -551,3 +551,32 @@
 .menu-contextual-item-danger mat-icon {
   color: #dc2626;
 }
+
+
+/* ==========================================================
+   TABLET / CELULAR
+========================================================== */
+@media (max-width: 600px) {
+  .gestion-container {
+    padding: 8px 0;
+  }
+
+  .header-row {
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: 12px;
+  }
+
+  .header-acciones {
+    flex-wrap: wrap;
+  }
+
+  .tabs-nav {
+    flex-wrap: wrap;
+  }
+
+  .tab-nav-btn {
+    padding: 8px 10px;
+    font-size: 13px;
+  }
+}

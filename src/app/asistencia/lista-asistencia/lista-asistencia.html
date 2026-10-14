@@ -216,7 +216,7 @@
     </div>
 
     <div class="table-responsive">
-      <table mat-table [dataSource]="filasFiltradas" class="asistencia-table">
+      <table mat-table [dataSource]="pag.pagina(filasFiltradas)" class="asistencia-table">
 
         <ng-container matColumnDef="foto">
           <th mat-header-cell *matHeaderCellDef></th>
@@ -335,6 +335,7 @@
         No se encontraron alumnos con ese nombre o código.
       </div>
     </div>
+    <app-paginador [pag]="pag" [total]="filasFiltradas.length"></app-paginador>
 
   </ng-container>
 
@@ -410,7 +411,7 @@
             </tr>
           </thead>
           <tbody>
-            <tr *ngFor="let d of historialDias">
+            <tr *ngFor="let d of pagHistorial.pagina(historialDias)">
               <td class="font-medium" style="text-transform: capitalize;">{{ formatearFechaLarga(d.fecha) }}</td>
               <td>{{ d.total }}</td>
               <td class="celda-verde">{{ d.total > 0 ? d.asistieron : '–' }}</td>
@@ -430,6 +431,7 @@
             </tr>
           </tbody>
         </table>
+        <app-paginador [pag]="pagHistorial" [total]="historialDias.length"></app-paginador>
       </div>
 
       <div class="empty-state" *ngIf="historialDias.length === 0">
@@ -520,7 +522,7 @@
             </tr>
           </thead>
           <tbody>
-            <tr *ngFor="let a of rankingAusentismo">
+            <tr *ngFor="let a of pagRanking.pagina(rankingAusentismo)">
               <td>
                 <div class="ranking-alumno">
                   <div class="table-avatar-wrapper table-avatar-wrapper-sm">
@@ -539,6 +541,7 @@
             </tr>
           </tbody>
         </table>
+        <app-paginador [pag]="pagRanking" [total]="rankingAusentismo.length"></app-paginador>
       </div>
 
       <div class="empty-state" *ngIf="historialDias.length === 0">

@@ -23,6 +23,9 @@ export class EditarProfesor implements OnInit {
   private academicoService = inject(AcademicoService);
   private cdr = inject(ChangeDetectorRef);
 
+  // Período que toman por defecto las filas de asignación nuevas (las existentes no se tocan).
+  private periodoActualId = 0;
+
   cargandoDatos = true;
   guardando = false;
   errorMensaje = '';
@@ -79,10 +82,11 @@ export class EditarProfesor implements OnInit {
         this.gradosRaw = grados;
         this.seccionesRaw = secciones;
         this.cursos = cursos;
+        this.periodoActualId = this.academicoService.periodoActual(periodos)?.id ?? 0;
 
         const lista = Array.isArray(asignaciones) ? asignaciones : [];
         if (lista.length === 0) {
-          this.assignments = [{ curso: 0, grado: 0, seccion: 0, periodo: 0 }];
+          this.assignments = [{ curso: 0, grado: 0, seccion: 0, periodo: this.periodoActualId }];
           this.nivelesPorFila = [null];
         } else {
           this.assignments = lista.map(a => ({
@@ -126,7 +130,7 @@ export class EditarProfesor implements OnInit {
   }
 
   agregarAsignacion(): void {
-    this.assignments.push({ curso: 0, grado: 0, seccion: 0, periodo: 0 });
+    this.assignments.push({ curso: 0, grado: 0, seccion: 0, periodo: this.periodoActualId });
     this.nivelesPorFila.push(null);
   }
 

@@ -1,7 +1,16 @@
 <div class="dashboard-header">
   <h1>Dashboard Académico</h1>
-  <p>Vista general del sistema educativo</p>
+  <p>Vista general del sistema educativo<span *ngIf="periodo"> · {{ periodo }}</span></p>
 </div>
+
+<div class="dashboard-estado" *ngIf="cargando">Cargando datos...</div>
+
+<div class="dashboard-estado error" *ngIf="!cargando && error">
+  <span>{{ error }}</span>
+  <button type="button" (click)="cargar()">Reintentar</button>
+</div>
+
+<ng-container *ngIf="!cargando && !error">
 
 <div class="metrics-container">
   <div class="metric-card" *ngFor="let metric of metrics">
@@ -14,22 +23,28 @@
         <mat-icon>{{ metric.icon }}</mat-icon>
       </div>
     </div>
-    <div class="metric-footer" [ngClass]="metric.isPositive ? 'trend-up' : 'trend-down'">
-      <span class="trend-arrow">{{ metric.isPositive ? '▲' : '▼' }}</span>
-      <span class="trend-percentage">{{ metric.percentage }}</span>
+    <div class="metric-footer" *ngIf="metric.tendencia !== null; else soloDetalle"
+         [ngClass]="metric.tendencia >= 0 ? 'trend-up' : 'trend-down'">
+      <span class="trend-arrow">{{ metric.tendencia >= 0 ? '▲' : '▼' }}</span>
+      <span class="trend-percentage">{{ metric.tendencia >= 0 ? '+' : '' }}{{ metric.tendencia }}%</span>
+      <span class="metric-detalle">&nbsp;{{ metric.detalle }}</span>
     </div>
+    <ng-template #soloDetalle>
+      <div class="metric-footer metric-detalle">{{ metric.detalle }}</div>
+    </ng-template>
   </div>
 </div>
 
 <div class="dashboard">
   <div class="card" *ngFor="let chart of charts">
-    <h3>{{ chart.title }}</h3>
-    <canvas [id]="chart.id"></canvas>
+    <h3>{{ chart.titulo }}</h3>
+    <canvas *ngIf="tieneDatos(chart); else sinDatos" [id]="chart.id"></canvas>
+    <ng-template #sinDatos><p class="sin-datos">Sin datos registrados</p></ng-template>
   </div>
 </div>
 
 <div class="dashboard-bottom-grid">
-  
+
   <div class="panel-card">
     <div class="panel-header">
       <mat-icon class="icon-ranking">emoji_events</mat-icon>
@@ -38,14 +53,15 @@
     <div class="panel-body">
       <div class="ranking-item" *ngFor="let student of ranking">
         <div class="ranking-left">
-          <div class="position-badge">{{ student.position }}</div>
+          <div class="position-badge">{{ student.posicion }}</div>
           <div class="student-info">
-            <span class="student-name">{{ student.name }}</span>
-            <span class="student-grade">{{ student.grade }}</span>
+            <span class="student-name">{{ student.estudiante }}</span>
+            <span class="student-grade">{{ student.grado }}</span>
           </div>
         </div>
-        <div class="student-score">{{ student.score | number:'1.1-1' }}</div>
+        <div class="student-score">{{ student.promedio | number:'1.1-1' }}</div>
       </div>
+      <p class="sin-datos" *ngIf="ranking.length === 0">Aún no hay notas registradas en el período.</p>
     </div>
   </div>
 
@@ -56,13 +72,16 @@
     </div>
     <div class="panel-body alerts-body">
       <div class="alert-item" *ngFor="let alert of alerts">
-        <div class="alert-indicator" [ngClass]="alert.type"></div>
+        <div class="alert-indicator" [ngClass]="alert.tipo"></div>
         <div class="alert-content">
-          <p class="alert-text">{{ alert.text }}</p>
-          <span class="alert-time">{{ alert.time }}</span>
+          <p class="alert-text">{{ alert.texto }}</p>
+          <span class="alert-time">{{ alert.momento }}</span>
         </div>
       </div>
+      <p class="sin-datos" *ngIf="alerts.length === 0">Sin alertas por ahora.</p>
     </div>
   </div>
 
 </div>
+
+</ng-container>

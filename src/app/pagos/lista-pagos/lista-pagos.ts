@@ -11,6 +11,8 @@ import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatTooltipModule } from '@angular/material/tooltip';
 
 import Swal from 'sweetalert2';
+import { Paginacion } from '../../shared/paginacion';
+import { Paginador } from '../../shared/paginador/paginador';
 
 import { AcademicoService } from '../../services/academico';
 import { StudentService } from '../../services/student';
@@ -55,12 +57,16 @@ interface AlumnoVista {
     MatIconModule,
     MatTableModule,
     MatProgressSpinnerModule,
-    MatTooltipModule
+    MatTooltipModule,
+    Paginador
   ],
   templateUrl: './lista-pagos.html',
   styleUrl: './lista-pagos.css'
 })
 export class ListaPagos implements OnInit {
+
+  // Paginación de la grilla (solo visual: guardar cambios y los KPIs usan todas las filas).
+  pag = new Paginacion(25);
 
   private fb = inject(FormBuilder);
   private academicoService = inject(AcademicoService);
@@ -82,6 +88,7 @@ export class ListaPagos implements OnInit {
   cambiarPestana(pestana: PestanaPagos): void {
     this.pestanaActiva = pestana;
     this.busquedaLocal = '';
+    this.pag.reiniciar();
   }
 
   readonly tiposDisponibles: { value: TipoPago; label: string }[] = [
@@ -115,7 +122,10 @@ export class ListaPagos implements OnInit {
   seccionesDisponibles: CatalogoItem[] = [];
   private seccionesRawCache: { id: number; nombre: string; id_grado: number }[] = [];
 
-  // Filtro opcional: todos los campos son null por defecto = sin filtrar (se ve todo).
+  // Período que se preselecciona al cargar y al limpiar filtros (AcademicoService.periodoActual).
+  private periodoActualId: number | null = null;
+
+  // Filtro opcional: el período arranca en el actual; el resto null = sin filtrar.
   filtrosForm = this.fb.group({
     periodo: [null as number | null],
     nivel: [null as number | null],
@@ -277,12 +287,13 @@ export class ListaPagos implements OnInit {
 
   get hayFiltrosActivos(): boolean {
     const v = this.filtrosForm.value;
-    return !!(v.periodo || v.nivel || v.grado || v.seccion || v.tipo);
+    const periodoDistinto = !!v.periodo && v.periodo !== this.periodoActualId;
+    return !!(periodoDistinto || v.nivel || v.grado || v.seccion || v.tipo);
   }
 
   limpiarFiltros(): void {
     this.filtrosForm.get('nivel')!.setValue(null, { emitEvent: true });
-    this.filtrosForm.patchValue({ periodo: null, tipo: null });
+    this.filtrosForm.patchValue({ periodo: this.periodoActualId, tipo: null });
     this.pestanaActiva = 'deudores';
   }
 
@@ -310,6 +321,11 @@ export class ListaPagos implements OnInit {
         this.nivelesDisponibles = niveles ?? [];
         this.gradosRaw = grados ?? [];
         this.seccionesRawCache = secciones ?? [];
+
+        this.periodoActualId = this.academicoService.periodoActual(periodos ?? [])?.id ?? null;
+        if (this.filtrosForm.value.periodo == null) {
+          this.filtrosForm.patchValue({ periodo: this.periodoActualId });
+        }
 
         this.cargandoCatalogo = false;
         this.cdr.detectChanges();
@@ -372,7 +388,8 @@ export class ListaPagos implements OnInit {
       seccion: [alumno?.seccion ?? null],
       id_periodo: [alumno?.id_periodo ?? null],
       estado: [pago.estado],
-      monto: [{ value: pago.monto, disabled: soloLectura }, [Validators.min(0.01)]],
+      // El backend manda el Decimal como string: se convierte igual que en aplicarCambiosRemotos.
+      monto: [{ value: pago.monto !== null ? Number(pago.monto) : null, disabled: soloLectura }, [Validators.min(0.01)]],
       fecha_pago: [{ value: pago.fecha_pago, disabled: soloLectura }]
     });
   }
@@ -493,20 +510,22 @@ export class ListaPagos implements OnInit {
 
   // ===== KPIs (sobre el total filtrado por el filtro opcional, antes de pestañas/búsqueda) =====
 
+  // getRawValue(): en las filas PAGADO/ANULADO el control `monto` está deshabilitado y
+  // `value` lo omite, con lo que el recaudado siempre daba 0.
+  private sumarMontos(estado: string): number {
+    const total = this.filasFiltroOpcional
+      .map(f => f.getRawValue())
+      .filter(v => v.estado === estado)
+      .reduce((acc, v) => acc + (Number(v.monto) || 0), 0);
+    return Math.round(total * 100) / 100;
+  }
+
   get montoRecaudado(): number {
-    return Math.round(
-      this.filasFiltroOpcional
-        .filter(f => f.value.estado === 'PAGADO')
-        .reduce((acc, f) => acc + (f.value.monto ?? 0), 0) * 100
-    ) / 100;
+    return this.sumarMontos('PAGADO');
   }
 
   get montoPendiente(): number {
-    return Math.round(
-      this.filasFiltroOpcional
-        .filter(f => f.value.estado === 'PENDIENTE')
-        .reduce((acc, f) => acc + (f.value.monto ?? 0), 0) * 100
-    ) / 100;
+    return this.sumarMontos('PENDIENTE');
   }
 
   get totalCobros(): number {

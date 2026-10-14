@@ -211,8 +211,8 @@
           </tr>
         </thead>
         <tbody>
-          <tr *ngFor="let fila of filasFiltradas; let i = index">
-            <td class="col-numero">{{ i + 1 }}</td>
+          <tr *ngFor="let fila of pag.pagina(filasFiltradas); let i = index">
+            <td class="col-numero">{{ pag.numero(i) }}</td>
             <td class="col-alumno"><span class="name-text">{{ nombreCompletoFila(fila) }}</span></td>
             <td class="font-medium">{{ fila.value.codigo }}</td>
             <td *ngIf="!seccionEsUnica"><span class="badge-seccion">{{ seccionNombre(fila.value.id_seccion) }}</span></td>
@@ -254,6 +254,8 @@
       <div class="no-results" *ngIf="filasFiltradas.length === 0">
         No se encontraron alumnos con ese nombre o código.
       </div>
+
+      <app-paginador [pag]="pag" [total]="filasFiltradas.length"></app-paginador>
 
       <div class="tabla-footer">
         <span class="tabla-footer-formula">

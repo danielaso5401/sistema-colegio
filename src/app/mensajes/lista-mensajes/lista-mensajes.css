@@ -478,3 +478,50 @@
   from { transform: rotate(0deg); }
   to { transform: rotate(360deg); }
 }
+
+
+/* ==========================================================
+   TABLET / CELULAR
+========================================================== */
+@media (max-width: 600px) {
+  .gestion-container {
+    padding: 8px 0;
+  }
+
+  .header-row {
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: 12px;
+  }
+
+  .header-acciones {
+    flex-wrap: wrap;
+  }
+
+  .tabs-nav {
+    flex-wrap: wrap;
+  }
+
+  .tab-nav-btn {
+    padding: 8px 10px;
+    font-size: 13px;
+  }
+}
+@media (max-width: 768px) {
+  /* Las tablas de mensajes no tienen contenedor con scroll: la tabla misma se desplaza. */
+  .tabla-mensajes {
+    display: block;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .tabla-mensajes thead th {
+    white-space: nowrap;
+  }
+
+  .toolbar-acciones,
+  .barra-flotante,
+  .programacion-cabecera {
+    flex-wrap: wrap;
+  }
+}

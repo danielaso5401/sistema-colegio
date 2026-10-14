@@ -131,6 +131,10 @@ export class CrearEstudiante implements OnInit {
         this.periodos = periodos;
         this.gradosRaw = grados;
         this.seccionesRaw = secciones;
+        // El select de período trabaja con el nombre (ver [value]="periodo.nombre" en el html).
+        if (!this.nuevoEstudiante.periodo) {
+          this.nuevoEstudiante.periodo = this.academicoService.periodoActual(periodos)?.nombre ?? '';
+        }
         this.cdr.detectChanges();
       },
       error: (err) => {

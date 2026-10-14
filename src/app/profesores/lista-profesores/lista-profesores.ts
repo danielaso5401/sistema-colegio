@@ -12,13 +12,18 @@ import { CrearProfesor } from '../modales/crear-profesor/crear-profesor';
 import { EditarProfesor } from '../modales/editar-profesor/editar-profesor';
 import { AccesoService } from '../../services/acceso';
 
+import { Paginacion } from '../../shared/paginacion';
+import { Paginador } from '../../shared/paginador/paginador';
 @Component({
   selector: 'app-lista-profesores',
   templateUrl: './lista-profesores.html',
   styleUrls: ['./lista-profesores.css'],
-  imports: [CommonModule, FormsModule, MatIconModule, VerProfesor],
+  imports: [CommonModule, FormsModule, MatIconModule, VerProfesor, Paginador],
 })
 export class ListaProfesores implements OnInit {
+
+  // Paginación de la tabla (solo visual; ver shared/paginacion.ts)
+  pag = new Paginacion();
   profesores: Profesor[] = [];
   profesoresFiltrados: Profesor[] = [];
 

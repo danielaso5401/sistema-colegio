@@ -13,15 +13,20 @@ import { AuthService } from '../services/auth';
 import { AccesoService } from '../services/acceso';
 import Swal from 'sweetalert2';
 
+import { Paginacion } from '../shared/paginacion';
+import { Paginador } from '../shared/paginador/paginador';
 @Component({
   selector: 'app-usuarios',
   standalone: true,
-  imports: [CommonModule, FormsModule, MatIconModule, CrearUsuario, ActualizarUsuario, VerUsuario],
+  imports: [CommonModule, FormsModule, MatIconModule, CrearUsuario, ActualizarUsuario, VerUsuario, Paginador],
   templateUrl: './usuarios.html',
   styleUrls: ['./usuarios.css']
 })
 
 export class Usuarios implements OnInit {
+
+  // Paginación de la tabla (solo visual; ver shared/paginacion.ts)
+  pag = new Paginacion();
   usuarios: Usuario[] = [];
   usuariosFiltrados: Usuario[] = [];
   mostrarModalVer = false;

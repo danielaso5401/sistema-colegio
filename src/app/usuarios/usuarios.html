@@ -80,7 +80,7 @@
         </tr>
       </thead>
       <tbody>
-        <tr *ngFor="let usuario of usuariosFiltrados">
+        <tr *ngFor="let usuario of pag.pagina(usuariosFiltrados)">
           <td>
             <div class="student-profile-row">
               <div class="table-avatar-wrapper">
@@ -137,6 +137,7 @@
       </tbody>
     </table>
   </div>
+  <app-paginador [pag]="pag" [total]="usuariosFiltrados.length"></app-paginador>
 
 </div>
 

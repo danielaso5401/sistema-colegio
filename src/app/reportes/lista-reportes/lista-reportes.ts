@@ -9,6 +9,8 @@ import Swal from 'sweetalert2';
 import { AcademicoService } from '../../services/academico';
 import { ReporteService } from '../../services/reporte';
 import { CatalogoCurso, CatalogoGrado, CatalogoSeccion } from '../../models/academico.model';
+import { Paginacion } from '../../shared/paginacion';
+import { Paginador } from '../../shared/paginador/paginador';
 import {
   BimestreReporte,
   CatalogoItem,
@@ -63,11 +65,16 @@ function haceDiasIso(dias: number): string {
 @Component({
   selector: 'app-lista-reportes',
   standalone: true,
-  imports: [CommonModule, FormsModule, MatIconModule, MatProgressSpinnerModule],
+  imports: [CommonModule, FormsModule, MatIconModule, MatProgressSpinnerModule, Paginador],
   templateUrl: './lista-reportes.html',
   styleUrl: './lista-reportes.css'
 })
 export class ListaReportes implements OnInit {
+
+  // Paginación de cada tabla de resultados (solo visual; la exportación a Excel trae todo).
+  pagAsistencia = new Paginacion();
+  pagPagos = new Paginacion();
+  pagNotas = new Paginacion();
 
   private academicoService = inject(AcademicoService);
   private reporteService = inject(ReporteService);
@@ -122,6 +129,12 @@ export class ListaReportes implements OnInit {
         this.gradosRaw = grados ?? [];
         this.seccionesRaw = secciones ?? [];
         this.cursosDisponibles = cursos ?? [];
+
+        const actual = this.academicoService.periodoActual(this.periodosDisponibles)?.id ?? null;
+        for (const filtros of [this.fAsistencia, this.fPagos, this.fNotas]) {
+          if (filtros.id_periodo == null) filtros.id_periodo = actual;
+        }
+
         this.cargandoCatalogo = false;
         this.cdr.detectChanges();
       },

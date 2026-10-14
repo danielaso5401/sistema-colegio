@@ -205,6 +205,9 @@
 
 /* Imagen del QR optimizada en proporciones */
 .profile-qr-img {
+  flex-shrink: 0;
+  aspect-ratio: 1 / 1;
+  object-fit: contain;
   width: 76px;
   height: 76px;
   display: block;

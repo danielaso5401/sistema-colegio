@@ -38,6 +38,8 @@ import {
   ConfigurarEvaluaciones,
   ConfigurarEvaluacionesData
 } from '../modales/configurar-evaluaciones/configurar-evaluaciones';
+import { Paginacion } from '../../shared/paginacion';
+import { Paginador } from '../../shared/paginador/paginador';
 
 const NOTA_APROBATORIA = 11;
 
@@ -50,12 +52,16 @@ const NOTA_APROBATORIA = 11;
     ReactiveFormsModule,
     MatIconModule,
     MatProgressSpinnerModule,
-    MatTooltipModule
+    MatTooltipModule,
+    Paginador
   ],
   templateUrl: './lista-notas.html',
   styleUrl: './lista-notas.css'
 })
 export class ListaNotas implements OnInit {
+
+  // Paginación de la grilla (solo visual: guardar y los KPIs usan todas las filas).
+  pag = new Paginacion(25);
 
   private fb = inject(FormBuilder);
   private academicoService = inject(AcademicoService);
@@ -319,6 +325,11 @@ export class ListaNotas implements OnInit {
 
         this.gradosRaw = grados ?? [];
         this.seccionesRaw = secciones ?? [];
+
+        const periodoCtrl = this.filtrosForm.get('periodo')!;
+        if (periodoCtrl.value == null) {
+          periodoCtrl.setValue(this.academicoService.periodoActual(this.periodosDisponibles)?.id ?? null);
+        }
 
         this.cargandoCatalogo = false;
         this.cdr.detectChanges();

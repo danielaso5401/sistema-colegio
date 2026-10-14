@@ -26,6 +26,7 @@
 
 .modal-contenido {
   width: 520px;
+  max-width: calc(100vw - 24px);
 
   max-height: 90vh;
 

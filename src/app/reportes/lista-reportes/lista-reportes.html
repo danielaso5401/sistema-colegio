@@ -140,7 +140,7 @@
             </tr>
           </thead>
           <tbody>
-            <tr *ngFor="let f of filasAsistencia">
+            <tr *ngFor="let f of pagAsistencia.pagina(filasAsistencia)">
               <td>{{ f.codigo }}</td>
               <td class="celda-nombre">{{ f.estudiante }}</td>
               <td>{{ f.grado }}</td>
@@ -154,6 +154,7 @@
           </tbody>
         </table>
       </div>
+      <app-paginador [pag]="pagAsistencia" [total]="filasAsistencia.length"></app-paginador>
     </div>
 
     <!-- ===== Pagos ===== -->
@@ -286,7 +287,7 @@
             </tr>
           </thead>
           <tbody>
-            <tr *ngFor="let f of filasPagos">
+            <tr *ngFor="let f of pagPagos.pagina(filasPagos)">
               <td>{{ f.codigo }}</td>
               <td class="celda-nombre">{{ f.estudiante }}</td>
               <td>{{ f.grado }}</td>
@@ -299,6 +300,7 @@
           </tbody>
         </table>
       </div>
+      <app-paginador [pag]="pagPagos" [total]="filasPagos.length"></app-paginador>
     </div>
 
     <!-- ===== Notas ===== -->
@@ -398,7 +400,7 @@
             </tr>
           </thead>
           <tbody>
-            <tr *ngFor="let f of filasNotas">
+            <tr *ngFor="let f of pagNotas.pagina(filasNotas)">
               <td>{{ f.codigo }}</td>
               <td class="celda-nombre">{{ f.estudiante }}</td>
               <td>{{ f.grado }}</td>
@@ -413,6 +415,7 @@
           </tbody>
         </table>
       </div>
+      <app-paginador [pag]="pagNotas" [total]="filasNotas.length"></app-paginador>
     </div>
 
   </ng-container>

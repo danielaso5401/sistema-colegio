@@ -7,10 +7,11 @@ import { CourseService } from '../../services/course';
 import { MatDialog } from '@angular/material/dialog';
 import { VerCursos } from '../modales/ver-cursos/ver-cursos';
 import { EditarCursos } from '../modales/editar-cursos/editar-cursos';
-import { MatPaginatorModule, PageEvent } from '@angular/material/paginator';
 import { EliminarCursos } from '../modales/eliminar-cursos/eliminar-cursos';
 import { CrearCursos } from '../modales/crear-cursos/crear-cursos';
 import { AccesoService } from '../../services/acceso';
+import { Paginacion } from '../../shared/paginacion';
+import { Paginador } from '../../shared/paginador/paginador';
 
 export interface Curso {
   id_curso: number;
@@ -37,7 +38,7 @@ export interface Curso {
     CommonModule,
     FormsModule,
     MatIconModule,
-    MatPaginatorModule
+    Paginador
   ],
   templateUrl: './lista-cursos.html',
   styleUrl: './lista-cursos.css',
@@ -55,9 +56,8 @@ export class ListaCursos implements OnInit {
   selectedNivel = 'Todos';
   selectedEstado = 'Todos';
 
-  pageSize = 5;
-  pageIndex = 0;
-  pageSizeOptions = [5,10, 15, 20];
+  // Paginación de la tabla (solo visual; ver shared/paginacion.ts)
+  pag = new Paginacion();
   niveles: string[] = [];
   estados = ['ACTIVO', 'INACTIVO'];
 
@@ -81,15 +81,6 @@ export class ListaCursos implements OnInit {
         this.niveles = [
           ...new Set(this.cursos.map(c => c.nivel))
         ];
-        // Si la página actual quedó fuera del rango, volver a la última válida
-        const maxPage = Math.max(
-          Math.ceil(this.cursosFiltrados.length / this.pageSize) - 1,
-          0
-        );
-
-        if (this.pageIndex > maxPage) {
-          this.pageIndex = maxPage;
-        }
       },
 
       error: (err) => {
@@ -98,19 +89,6 @@ export class ListaCursos implements OnInit {
 
     });
 
-  }
-
-  get cursosPaginados(): Curso[] {
-
-    const inicio = this.pageIndex * this.pageSize;
-    const fin = inicio + this.pageSize;
-
-    return this.cursosFiltrados.slice(inicio, fin);
-
-  }
-  cambiarPagina(event: PageEvent): void {
-    this.pageIndex = event.pageIndex;
-    this.pageSize = event.pageSize;
   }
 
   get totalCursos(): number {

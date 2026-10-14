@@ -13,6 +13,8 @@ import { StudentService } from '../../services/student';
 import { AcademicoService } from '../../services/academico';
 import { AccesoService } from '../../services/acceso';
 
+import { Paginacion } from '../../shared/paginacion';
+import { Paginador } from '../../shared/paginador/paginador';
 interface Estudiante {
   id: number;
   codigo: string;
@@ -29,11 +31,14 @@ interface Estudiante {
 @Component({
   selector: 'app-lista-estudiantes',
   standalone: true,
-  imports: [CommonModule, FormsModule, MatIconModule, MatDialogModule],
+  imports: [CommonModule, FormsModule, MatIconModule, MatDialogModule, Paginador],
   templateUrl: './lista-estudiantes.html',
   styleUrl: './lista-estudiantes.css'
 })
 export class ListaEstudiantes implements OnInit {
+
+  // Paginación de la tabla (solo visual; ver shared/paginacion.ts)
+  pag = new Paginacion();
   
   constructor(
     private dialog: MatDialog,

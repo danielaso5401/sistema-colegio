@@ -1,4 +1,4 @@
-import { Component, OnInit, inject } from '@angular/core';
+import { ChangeDetectorRef, Component, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { MatDialogRef } from '@angular/material/dialog';
@@ -18,6 +18,10 @@ import { MatIconModule } from '@angular/material/icon';
 export class CrearProfesor implements OnInit {
 
   private academicoService = inject(AcademicoService);
+  private cdr = inject(ChangeDetectorRef);
+
+  // Período que toman por defecto las filas de asignación nuevas.
+  private periodoActualId = 0;
 
   loading = false;
   errorMensaje = '';
@@ -66,6 +70,10 @@ export class CrearProfesor implements OnInit {
         this.gradosRaw = grados;
         this.seccionesRaw = secciones;
         this.cursos = cursos;
+
+        this.periodoActualId = this.academicoService.periodoActual(periodos)?.id ?? 0;
+        this.assignments.forEach(a => { if (!a.periodo) a.periodo = this.periodoActualId; });
+        this.cdr.markForCheck();
       },
       error: (err) => console.error('Error al cargar el catálogo académico', err)
     });
@@ -91,7 +99,7 @@ export class CrearProfesor implements OnInit {
   }
 
   agregarAsignacion(): void {
-    this.assignments.push({ curso: 0, grado: 0, seccion: 0, periodo: 0 });
+    this.assignments.push({ curso: 0, grado: 0, seccion: 0, periodo: this.periodoActualId });
     this.nivelesPorFila.push(null);
   }
 
