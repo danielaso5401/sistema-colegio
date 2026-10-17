@@ -60,14 +60,19 @@ export class Navbar implements OnInit {
     this.accesoService.cargar().subscribe({
       next: (data) => {
         this.modulosPermitidos = data.sin_restricciones ? null : (data.modulos_permitidos ?? []);
+        this.modulosBloqueados = data.modulos_bloqueados ?? [];
       },
       error: (err) => console.error('No se pudieron cargar los permisos del menú', err)
     });
   }
 
+  // Módulos vetados aunque el usuario esté "sin restricciones" (la parte económica para no-ADMIN).
+  private modulosBloqueados: string[] = [];
+
   get menuItemsVisibles() {
-    if (this.modulosPermitidos === null) return this.menuItems; // sin restricciones (o aún cargando)
-    return this.menuItems.filter(item => item.id === 'inicio' || this.modulosPermitidos!.includes(item.id));
+    const items = this.menuItems.filter(item => !this.modulosBloqueados.includes(item.id));
+    if (this.modulosPermitidos === null) return items; // sin restricciones (o aún cargando)
+    return items.filter(item => item.id === 'inicio' || this.modulosPermitidos!.includes(item.id));
   }
 
   // ACOPLE: Todas las opciones con sus respectivas rutas absolutas bajo la base '/app/'

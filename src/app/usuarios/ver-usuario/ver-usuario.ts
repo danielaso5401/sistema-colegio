@@ -1,7 +1,7 @@
 import { Component, EventEmitter, Input, Output } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { MatIconModule } from '@angular/material/icon';
-import { Usuario } from '../../models/usuario.model';
+import { Usuario, nombreRol } from '../../models/usuario.model';
 
 @Component({
   selector: 'app-ver-usuario',
@@ -11,6 +11,7 @@ import { Usuario } from '../../models/usuario.model';
   styleUrls: ['./ver-usuario.css']
 })
 export class VerUsuario {
+  readonly nombreRol = nombreRol;
   @Input() usuario!: Usuario;
   @Output() cerrar = new EventEmitter<void>();
 

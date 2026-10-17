@@ -16,7 +16,8 @@ export const moduloGuard: CanActivateFn = (route) => {
 
   return accesoService.cargar().pipe(
     map(data => {
-      if (!data || data.sin_restricciones || data.modulos_permitidos.includes(modulo)) {
+      const bloqueado = data?.modulos_bloqueados?.includes(modulo);
+      if (!bloqueado && (!data || data.sin_restricciones || data.modulos_permitidos.includes(modulo))) {
         return true;
       }
       router.navigate(['/app/dashboard']);

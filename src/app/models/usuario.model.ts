@@ -1,3 +1,18 @@
+export type RolUsuario = 'ADMIN' | 'USER' | 'DOCENTE' | 'AUXILIAR';
+
+// Nombres visibles de los roles (mismo catálogo que security/roles.py en el backend; los
+// permisos predeterminados de cada rol se piden a /api/security/roles/).
+export const ROLES_USUARIO: { valor: RolUsuario; nombre: string }[] = [
+  { valor: 'ADMIN', nombre: 'Administrador' },
+  { valor: 'USER', nombre: 'Usuario' },
+  { valor: 'DOCENTE', nombre: 'Docente' },
+  { valor: 'AUXILIAR', nombre: 'Auxiliar' },
+];
+
+export function nombreRol(rol: string | null | undefined): string {
+  return ROLES_USUARIO.find(r => r.valor === rol)?.nombre ?? rol ?? '';
+}
+
 export interface Usuario {
   id_user?: number;
   username: string;
@@ -5,7 +20,8 @@ export interface Usuario {
   first_name: string;
   last_name: string;
   password?: string;
-  role: 'USER' | 'ADMIN';
+  role: RolUsuario;
+  id_docente?: number | null;   // profesor vinculado (solo DOCENTE): define sus cursos y alumnos
   id_organization: number;
   status: 'ACTIVO' | 'INACTIVO';
 }

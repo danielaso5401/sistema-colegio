@@ -4,7 +4,7 @@ import { FormsModule } from '@angular/forms';
 import { CrearUsuario } from './crear-usuario/crear-usuario';
 import { ActualizarUsuario } from './actualizar-usuario/actualizar-usuario';
 import { UsuariosService } from '../services/usuarios';
-import { Usuario } from '../models/usuario.model';
+import { ROLES_USUARIO, Usuario, nombreRol } from '../models/usuario.model';
 import { MatIconModule } from '@angular/material/icon';
 import { VerUsuario } from './ver-usuario/ver-usuario';
 import { MatDialog } from '@angular/material/dialog';
@@ -25,6 +25,9 @@ import { Paginador } from '../shared/paginador/paginador';
 
 export class Usuarios implements OnInit {
 
+  readonly roles = ROLES_USUARIO;
+  readonly nombreRol = nombreRol;
+
   // Paginación de la tabla (solo visual; ver shared/paginacion.ts)
   pag = new Paginacion();
   usuarios: Usuario[] = [];
@@ -33,7 +36,7 @@ export class Usuarios implements OnInit {
 
   busqueda = '';
   filtroRol = '';
-  filtroEstado = '';
+  filtroEstado = 'ACTIVO'; // por defecto solo los activos; "Todos los estados" muestra el resto
 
   mostrarModalCrear = false;
   mostrarModalEditar = false;
@@ -60,7 +63,7 @@ export class Usuarios implements OnInit {
     this.usuariosService.getUsuarios().subscribe({
       next: (data) => {
         this.usuarios = data;
-        this.usuariosFiltrados = data;
+        this.aplicarFiltros();
         this.cdr.detectChanges();
 
       },

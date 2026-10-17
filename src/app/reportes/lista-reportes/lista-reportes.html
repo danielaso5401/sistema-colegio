@@ -17,7 +17,7 @@
       <button type="button" class="tab-nav-btn" [class.active]="pestanaActiva === 'asistencia'" (click)="cambiarPestana('asistencia')">
         <mat-icon>fact_check</mat-icon> Asistencia
       </button>
-      <button type="button" class="tab-nav-btn" [class.active]="pestanaActiva === 'pagos'" (click)="cambiarPestana('pagos')">
+      <button type="button" class="tab-nav-btn" *ngIf="esAdmin" [class.active]="pestanaActiva === 'pagos'" (click)="cambiarPestana('pagos')">
         <mat-icon>payments</mat-icon> Pagos
       </button>
       <button type="button" class="tab-nav-btn" [class.active]="pestanaActiva === 'notas'" (click)="cambiarPestana('notas')">
@@ -158,7 +158,7 @@
     </div>
 
     <!-- ===== Pagos ===== -->
-    <div *ngIf="pestanaActiva === 'pagos'">
+    <div *ngIf="pestanaActiva === 'pagos' && esAdmin">
       <div class="filtros-card">
         <div class="filtros-campos">
           <div class="campo-box">

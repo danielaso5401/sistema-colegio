@@ -47,6 +47,7 @@ export class AccesoService {
    * (o si falló) se permite por defecto, igual que el guard de rutas: el backend es la
    * protección real, esto es solo para no mostrar botones que luego fallarían. */
   puede(modulo: string, accion: Accion): boolean {
+    if (this.snapshot?.modulos_bloqueados?.includes(modulo)) return false;
     if (!this.snapshot || this.snapshot.sin_restricciones) return true;
 
     const fila = this.snapshot.permisos.find(p => p.modulo === modulo);
@@ -56,6 +57,32 @@ export class AccesoService {
       : accion === 'crear' ? fila.puede_crear
       : accion === 'editar' ? fila.puede_editar
       : fila.puede_eliminar;
+  }
+
+  /** Ver el módulo: además de los permisos, respeta los módulos vetados (p. ej. pagos). */
+  puedeVer(modulo: string): boolean { return this.puede(modulo, 'ver'); }
+
+  /** La parte económica (pagos, recordatorios de pago, ingresos) es solo del ADMIN. */
+  get esAdmin(): boolean {
+    return (this.snapshot?.role ?? this.rolDeSesion()) === 'ADMIN';
+  }
+
+  get esDocente(): boolean {
+    return (this.snapshot?.role ?? this.rolDeSesion()) === 'DOCENTE';
+  }
+
+  /** Profesor vinculado al usuario DOCENTE (null si no tiene o no es docente). */
+  get idDocente(): number | null {
+    return this.snapshot?.id_docente ?? null;
+  }
+
+  // Respaldo mientras el caché de permisos no haya cargado: el rol guardado al iniciar sesión.
+  private rolDeSesion(): string | null {
+    try {
+      return JSON.parse(localStorage.getItem('user') ?? 'null')?.role ?? null;
+    } catch {
+      return null;
+    }
   }
 
   puedeCrear(modulo: string): boolean { return this.puede(modulo, 'crear'); }

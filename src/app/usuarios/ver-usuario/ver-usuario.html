@@ -56,7 +56,7 @@
           <div class="dato">
             <span class="dato-label">Rol</span>
             <span class="badge" [ngClass]="usuario.role === 'ADMIN' ? 'badge-admin' : 'badge-user'">
-              {{ usuario.role }}
+              {{ nombreRol(usuario.role) }}
             </span>
           </div>
           <div class="dato">

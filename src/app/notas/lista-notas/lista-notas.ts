@@ -38,6 +38,8 @@ import {
   ConfigurarEvaluaciones,
   ConfigurarEvaluacionesData
 } from '../modales/configurar-evaluaciones/configurar-evaluaciones';
+import { NotasAlumno, NotasAlumnoData } from '../modales/notas-alumno/notas-alumno';
+import { NotasPorAlumno } from '../notas-por-alumno/notas-por-alumno';
 import { Paginacion } from '../../shared/paginacion';
 import { Paginador } from '../../shared/paginador/paginador';
 
@@ -53,12 +55,16 @@ const NOTA_APROBATORIA = 11;
     MatIconModule,
     MatProgressSpinnerModule,
     MatTooltipModule,
-    Paginador
+    Paginador,
+    NotasPorAlumno
   ],
   templateUrl: './lista-notas.html',
   styleUrl: './lista-notas.css'
 })
 export class ListaNotas implements OnInit {
+
+  // Pestaña activa: registro de notas por curso (grilla) o consulta de las notas de un alumno.
+  vista: 'curso' | 'alumno' = 'curso';
 
   // Paginación de la grilla (solo visual: guardar y los KPIs usan todas las filas).
   pag = new Paginacion(25);
@@ -574,6 +580,22 @@ export class ListaNotas implements OnInit {
 
     ref.afterClosed().subscribe((guardado: boolean) => {
       if (guardado && this.filasForm.length > 0) this.buscarNotas();
+    });
+  }
+
+  // Libreta del alumno: todas sus notas guardadas (todos los cursos, los cuatro bimestres).
+  verNotasAlumno(fila: AbstractControl): void {
+    const data: NotasAlumnoData = {
+      idMatricula: fila.value.id_matricula,
+      nombre: this.nombreCompletoFila(fila),
+      idCurso: this.filtrosForm.value.curso ?? null,
+      bimestre: this.filtrosForm.value.bimestre ?? null
+    };
+
+    this.dialog.open(NotasAlumno, {
+      width: '920px',
+      maxWidth: '96vw',
+      data
     });
   }
 

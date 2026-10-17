@@ -66,8 +66,7 @@
             <div class="campo">
               <label>Rol</label>
               <select formControlName="role">
-                <option value="USER">USER</option>
-                <option value="ADMIN">ADMIN</option>
+                <option *ngFor="let r of roles" [value]="r.valor">{{ r.nombre }}</option>
               </select>
             </div>
             <div class="campo">
@@ -77,6 +76,18 @@
                 <option value="INACTIVO">INACTIVO</option>
               </select>
             </div>
+          </div>
+          <div class="campo campo-ancho" *ngIf="form.value.role === 'DOCENTE'">
+            <label>Profesor vinculado</label>
+            <select formControlName="id_docente">
+              <option [ngValue]="null">Sin vincular (no verá horarios, alumnos ni notas)</option>
+              <option *ngFor="let p of profesores" [ngValue]="p.id_docente">
+                {{ p.apellidos }}, {{ p.nombres }}{{ p.status !== 'ACTIVO' ? ' (inactivo)' : '' }}
+              </option>
+            </select>
+            <small class="ayuda-campo">
+              El docente solo verá los horarios, alumnos y cursos de las asignaciones de este profesor.
+            </small>
           </div>
           <div class="campo campo-ancho">
             <label>Módulos y permisos</label>

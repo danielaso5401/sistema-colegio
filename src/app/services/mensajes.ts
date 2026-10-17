@@ -5,9 +5,15 @@ import { Observable } from 'rxjs';
 import { environment } from '../../environments/environment';
 import {
   ApiResponse,
+  BoletasSeccion,
+  FiltroBoletas,
+  ResultadoEnvioBoleta,
+  EstadoGmail,
   MessageLog,
   PagoRecordatorio,
-  ProgramacionAsistencia,
+  CatalogoProgramaciones,
+  ProgramacionEnvio,
+  ProgramacionPayload,
   ResultadoEnvio,
   ResumenAsistencia
 } from '../models/mensaje.model';
@@ -36,6 +42,18 @@ export class MensajesService {
     return this.http.post<ApiResponse<null>>(`${this.api}/carnet/enviar/`, { id_estudiante: idEstudiante });
   }
 
+  getBoletasNotas(filtro: FiltroBoletas): Observable<ApiResponse<BoletasSeccion>> {
+    return this.http.get<ApiResponse<BoletasSeccion>>(`${this.api}/notas/`, {
+      params: { ...filtro }
+    });
+  }
+
+  enviarBoletasNotas(filtro: FiltroBoletas, idsEstudiante: number[]): Observable<ApiResponse<{ resultados: ResultadoEnvioBoleta[] }>> {
+    return this.http.post<ApiResponse<{ resultados: ResultadoEnvioBoleta[] }>>(
+      `${this.api}/notas/enviar/`, { ...filtro, ids_estudiante: idsEstudiante }
+    );
+  }
+
   enviarAsistencia(idEstudiante: number, anio: number, mes: number): Observable<ApiResponse<ResumenAsistencia>> {
     return this.http.post<ApiResponse<ResumenAsistencia>>(
       `${this.api}/asistencia/enviar/`, { id_estudiante: idEstudiante, anio, mes }
@@ -50,11 +68,31 @@ export class MensajesService {
     return this.http.get<ApiResponse<MessageLog[]>>(`${this.api}/logs/`, { params });
   }
 
-  getProgramacionAsistencia(): Observable<ApiResponse<ProgramacionAsistencia>> {
-    return this.http.get<ApiResponse<ProgramacionAsistencia>>(`${this.api}/programacion/asistencia/`);
+  // ===== Programaciones de envío automático =====
+
+  getProgramaciones(): Observable<ApiResponse<CatalogoProgramaciones>> {
+    return this.http.get<ApiResponse<CatalogoProgramaciones>>(`${this.api}/programaciones/`);
   }
 
-  guardarProgramacionAsistencia(payload: Omit<ProgramacionAsistencia, 'configurada' | 'ultimo_envio_at' | 'proximo_envio'>): Observable<ApiResponse<ProgramacionAsistencia>> {
-    return this.http.put<ApiResponse<ProgramacionAsistencia>>(`${this.api}/programacion/asistencia/`, payload);
+  crearProgramacion(payload: ProgramacionPayload): Observable<ApiResponse<ProgramacionEnvio>> {
+    return this.http.post<ApiResponse<ProgramacionEnvio>>(`${this.api}/programaciones/`, payload);
+  }
+
+  actualizarProgramacion(id: number, payload: ProgramacionPayload): Observable<ApiResponse<ProgramacionEnvio>> {
+    return this.http.put<ApiResponse<ProgramacionEnvio>>(`${this.api}/programaciones/${id}/`, payload);
+  }
+
+  eliminarProgramacion(id: number): Observable<ApiResponse<null>> {
+    return this.http.delete<ApiResponse<null>>(`${this.api}/programaciones/${id}/`);
+  }
+  // ===== Estado de la API de Gmail (solo ADMIN; el backend devuelve 403 a otros roles) =====
+
+  getEstadoGmail(): Observable<ApiResponse<EstadoGmail>> {
+    return this.http.get<ApiResponse<EstadoGmail>>(`${this.api}/gmail/estado/`);
+  }
+
+  // Renueva el token ante Google para comprobar la autorización; no envía correos.
+  probarConexionGmail(): Observable<ApiResponse<{ token_expira: string | null }>> {
+    return this.http.post<ApiResponse<{ token_expira: string | null }>>(`${this.api}/gmail/probar/`, {});
   }
 }

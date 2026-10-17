@@ -1,0 +1,139 @@
+<div class="gmail-panel">
+
+  <div class="estado-carga" *ngIf="cargando && !estado">
+    <mat-spinner diameter="20"></mat-spinner> Consultando el estado de la API de Gmail...
+  </div>
+
+  <div class="estado-carga error" *ngIf="!cargando && error">
+    <span>{{ error }}</span>
+    <button type="button" class="btn-secundario" (click)="cargar()">Reintentar</button>
+  </div>
+
+  <ng-container *ngIf="estado && presentacion as p">
+
+    <!-- Estado general -->
+    <div class="tarjeta-estado" [ngClass]="p.clase">
+      <mat-icon class="icono-estado">{{ p.icono }}</mat-icon>
+      <div class="estado-texto">
+        <span class="estado-etiqueta">API de Gmail</span>
+        <h3>{{ p.titulo }}</h3>
+        <p>{{ p.detalle }}</p>
+        <p class="metodo">Método de envío activo: <strong>{{ metodo }}</strong></p>
+      </div>
+      <div class="estado-acciones">
+        <button type="button" class="btn-primary" [disabled]="probando || !estado.configuracion.token_configurado" (click)="probarConexion()">
+          <mat-icon>{{ probando ? 'hourglass_top' : 'wifi_tethering' }}</mat-icon>
+          {{ probando ? 'Probando...' : 'Probar conexión' }}
+        </button>
+        <button type="button" class="btn-secundario" [disabled]="cargando" (click)="cargar()">
+          <mat-icon>refresh</mat-icon> Actualizar
+        </button>
+      </div>
+    </div>
+
+    <div class="resultado-prueba" *ngIf="resultadoPrueba as r" [class.ok]="r.ok">
+      <mat-icon>{{ r.ok ? 'verified' : 'cancel' }}</mat-icon>
+      <span>{{ r.mensaje }} <small>({{ r.fecha | date:'HH:mm:ss' }})</small></span>
+    </div>
+    <p class="nota-prueba">"Probar conexión" renueva la autorización con Google; no envía ningún correo.</p>
+
+    <div class="alerta" *ngIf="ultimoEnvioFallo && estado.ultimo_error as e">
+      <mat-icon>report</mat-icon>
+      <div>
+        <strong>El último envío falló</strong> ({{ e.fecha | date:'dd/MM/yyyy HH:mm' }} · {{ e.tipo }} a {{ e.destinatario }})
+        <span class="alerta-detalle">{{ e.detalle }}</span>
+      </div>
+    </div>
+
+    <div class="alerta" *ngIf="estado.estado !== 'CONECTADO'">
+      <mat-icon>terminal</mat-icon>
+      <div>
+        <strong>Cómo autorizar la cuenta</strong>
+        <span class="alerta-detalle">En el servidor del backend ejecuta <code>python manage.py gmail_authorize</code>
+          (requiere el archivo <code>client_secret.json</code> de Google Cloud).</span>
+      </div>
+    </div>
+
+    <!-- Configuración -->
+    <h4 class="subtitulo">Configuración</h4>
+    <div class="grid-datos">
+      <div class="dato">
+        <span class="dato-label">Credenciales OAuth (client_secret.json)</span>
+        <span class="dato-valor" [class.si]="estado.configuracion.cliente_configurado" [class.no]="!estado.configuracion.cliente_configurado">
+          {{ estado.configuracion.cliente_configurado ? 'Presentes' : 'No encontradas' }}
+        </span>
+      </div>
+      <div class="dato">
+        <span class="dato-label">Token de acceso (gmail_token.json)</span>
+        <span class="dato-valor" [class.si]="estado.configuracion.token_configurado" [class.no]="!estado.configuracion.token_configurado">
+          {{ estado.configuracion.token_configurado ? 'Autorizado' : 'Sin autorizar' }}
+        </span>
+      </div>
+      <div class="dato">
+        <span class="dato-label">Renovación automática (refresh token)</span>
+        <span class="dato-valor" [class.si]="estado.configuracion.tiene_refresh_token" [class.no]="!estado.configuracion.tiene_refresh_token">
+          {{ estado.configuracion.tiene_refresh_token ? 'Disponible' : 'No disponible' }}
+        </span>
+      </div>
+      <div class="dato">
+        <span class="dato-label">Permisos del token</span>
+        <span class="dato-valor">{{ permisos }}</span>
+      </div>
+      <div class="dato">
+        <span class="dato-label">Acceso vigente hasta</span>
+        <span class="dato-valor">
+          <ng-container *ngIf="estado.configuracion.token_expira; else sinFecha">
+            {{ estado.configuracion.token_expira | date:'dd/MM/yyyy HH:mm' }}
+            <small *ngIf="estado.configuracion.token_expirado && estado.configuracion.tiene_refresh_token">(vencido: se renueva solo al enviar)</small>
+          </ng-container>
+          <ng-template #sinFecha>—</ng-template>
+        </span>
+      </div>
+      <div class="dato">
+        <span class="dato-label">SMTP de respaldo</span>
+        <span class="dato-valor">{{ estado.smtp_respaldo_configurado ? 'Configurado' : 'No configurado' }}</span>
+      </div>
+    </div>
+    <p class="error-lectura" *ngIf="estado.configuracion.error_lectura">{{ estado.configuracion.error_lectura }}</p>
+
+    <!-- Actividad -->
+    <h4 class="subtitulo">Actividad de los últimos 30 días</h4>
+    <div class="kpis">
+      <div class="kpi"><span class="kpi-label">Enviados</span><span class="kpi-valor verde">{{ estado.ultimos_30_dias.enviados }}</span></div>
+      <div class="kpi"><span class="kpi-label">Con error</span><span class="kpi-valor rojo">{{ estado.ultimos_30_dias.errores }}</span></div>
+      <div class="kpi"><span class="kpi-label">Tasa de éxito</span><span class="kpi-valor">{{ tasaExito === null ? '—' : tasaExito + '%' }}</span></div>
+      <div class="kpi">
+        <span class="kpi-label">Último envío exitoso</span>
+        <span class="kpi-valor pequeno">{{ estado.ultimo_envio_exitoso ? (estado.ultimo_envio_exitoso.fecha | date:'dd/MM/yyyy HH:mm') : '—' }}</span>
+      </div>
+    </div>
+
+    <div class="tabla-scroll" *ngIf="estado.ultimos_30_dias.por_tipo.length; else sinActividad">
+      <table class="tabla-gmail">
+        <thead><tr><th>Tipo de correo</th><th>Enviados</th><th>Con error</th></tr></thead>
+        <tbody>
+          <tr *ngFor="let f of estado.ultimos_30_dias.por_tipo">
+            <td>{{ f.tipo }}</td>
+            <td class="verde">{{ f.enviados }}</td>
+            <td [class.rojo]="f.errores > 0">{{ f.errores }}</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <ng-template #sinActividad><p class="vacio">No hubo envíos en los últimos 30 días.</p></ng-template>
+
+    <ng-container *ngIf="estado.errores_recientes.length">
+      <h4 class="subtitulo">Errores recientes</h4>
+      <div class="lista-errores">
+        <div class="error-item" *ngFor="let e of estado.errores_recientes">
+          <div class="error-cabecera">
+            <strong>{{ e.tipo }}</strong>
+            <span>{{ e.fecha | date:'dd/MM/yyyy HH:mm' }} · {{ e.destinatario }}</span>
+          </div>
+          <span class="error-detalle">{{ e.detalle || 'Sin detalle' }}</span>
+        </div>
+      </div>
+    </ng-container>
+
+  </ng-container>
+</div>

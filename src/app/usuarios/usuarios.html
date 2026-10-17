@@ -56,8 +56,7 @@
 
     <select [(ngModel)]="filtroRol" (ngModelChange)="aplicarFiltros()" class="filter-select">
       <option value="">Todos los roles</option>
-      <option value="ADMIN">ADMIN</option>
-      <option value="USER">USER</option>
+      <option *ngFor="let r of roles" [value]="r.valor">{{ r.nombre }}</option>
     </select>
 
     <select [(ngModel)]="filtroEstado" (ngModelChange)="aplicarFiltros()" class="filter-select">
@@ -99,7 +98,7 @@
 
           <td>
             <span class="badge" [ngClass]="usuario.role === 'ADMIN' ? 'badge-admin' : 'badge-user'">
-              {{ usuario.role }}
+              {{ nombreRol(usuario.role) }}
             </span>
           </td>
 

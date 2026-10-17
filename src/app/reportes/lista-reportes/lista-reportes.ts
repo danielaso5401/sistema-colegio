@@ -8,6 +8,7 @@ import Swal from 'sweetalert2';
 
 import { AcademicoService } from '../../services/academico';
 import { ReporteService } from '../../services/reporte';
+import { AccesoService } from '../../services/acceso';
 import { CatalogoCurso, CatalogoGrado, CatalogoSeccion } from '../../models/academico.model';
 import { Paginacion } from '../../shared/paginacion';
 import { Paginador } from '../../shared/paginador/paginador';
@@ -78,6 +79,8 @@ export class ListaReportes implements OnInit {
 
   private academicoService = inject(AcademicoService);
   private reporteService = inject(ReporteService);
+  // El reporte de pagos es información económica: solo para ADMIN (el backend también lo exige).
+  readonly esAdmin = inject(AccesoService).esAdmin;
   private cdr = inject(ChangeDetectorRef);
 
   readonly estadosAsistencia = ESTADOS_ASISTENCIA;

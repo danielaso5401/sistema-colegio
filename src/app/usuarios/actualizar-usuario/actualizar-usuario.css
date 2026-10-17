@@ -224,3 +224,5 @@
     gap: 12px;
   }
 }
+
+.ayuda-campo { display: block; margin-top: 4px; font-size: 12px; color: #64748b; }

@@ -1,285 +1,305 @@
 <div class="gestion-container">
-
-  <!-- CONTEXTO DE REGISTRO -->
-  <form [formGroup]="filtrosForm" class="contexto-card">
-    <div class="contexto-titulo-row">
-      <span class="contexto-titulo">Contexto de Registro</span>
-      <span class="pill-vivo" [class.pill-vivo-on]="estadoConexion === 'conectado'"
-            [class.pill-vivo-conectando]="estadoConexion === 'conectando'"
-            matTooltip="Los cambios de notas hechos desde otros dispositivos se reflejan aquí automáticamente">
-        <span class="pill-vivo-punto"></span>{{ etiquetaConexion }}
-      </span>
-    </div>
-
-    <div class="contexto-campos">
-      <div class="campo-box">
-        <label>Período</label>
-        <div class="campo-select-wrapper">
-          <select formControlName="periodo">
-            <option [ngValue]="null" disabled>Selecciona</option>
-            <option *ngFor="let p of periodosDisponibles" [ngValue]="p.id">{{ p.nombre }}</option>
-          </select>
-          <mat-icon class="campo-chevron">expand_more</mat-icon>
-        </div>
-      </div>
-
-      <div class="campo-box">
-        <label>Nivel</label>
-        <div class="campo-select-wrapper">
-          <select formControlName="nivel">
-            <option [ngValue]="null" disabled>Selecciona</option>
-            <option *ngFor="let n of nivelesDisponibles" [ngValue]="n.id">{{ n.nombre }}</option>
-          </select>
-          <mat-icon class="campo-chevron">expand_more</mat-icon>
-        </div>
-      </div>
-
-      <div class="campo-box" [class.campo-bloqueado]="filtrosForm.get('grado')?.disabled"
-           [matTooltip]="tooltipBloqueo('grado')" [matTooltipDisabled]="!filtrosForm.get('grado')?.disabled">
-        <label>Grado</label>
-        <div class="campo-select-wrapper">
-          <select formControlName="grado">
-            <option [ngValue]="null" disabled>Selecciona</option>
-            <option *ngFor="let g of gradosDisponibles" [ngValue]="g.id">{{ g.nombre }}</option>
-          </select>
-          <mat-icon class="campo-chevron" *ngIf="!filtrosForm.get('grado')?.disabled">expand_more</mat-icon>
-          <mat-icon class="campo-candado" *ngIf="filtrosForm.get('grado')?.disabled">lock</mat-icon>
-        </div>
-      </div>
-
-      <div class="campo-box" [class.campo-bloqueado]="filtrosForm.get('seccion')?.disabled"
-           [matTooltip]="tooltipBloqueo('seccion')" [matTooltipDisabled]="!filtrosForm.get('seccion')?.disabled">
-        <label>Sección</label>
-        <div class="campo-select-wrapper">
-          <select formControlName="seccion">
-            <option [ngValue]="null" disabled>Selecciona</option>
-            <option [ngValue]="TODAS_SECCIONES">Todas las secciones</option>
-            <option *ngFor="let s of seccionesDisponibles" [ngValue]="s.id">{{ s.nombre }}</option>
-          </select>
-          <mat-icon class="campo-chevron" *ngIf="!filtrosForm.get('seccion')?.disabled">expand_more</mat-icon>
-          <mat-icon class="campo-candado" *ngIf="filtrosForm.get('seccion')?.disabled">lock</mat-icon>
-        </div>
-      </div>
-
-      <div class="campo-box">
-        <label>Área / Curso</label>
-        <div class="campo-select-wrapper">
-          <select formControlName="curso">
-            <option [ngValue]="null" disabled>Selecciona</option>
-            <option *ngFor="let c of cursosDisponibles" [ngValue]="c.id">{{ c.nombre }}</option>
-          </select>
-          <mat-icon class="campo-chevron">expand_more</mat-icon>
-        </div>
-      </div>
-
-      <div class="campo-box">
-        <label>Bimestre</label>
-        <div class="campo-select-wrapper">
-          <select formControlName="bimestre">
-            <option [ngValue]="null" disabled>Selecciona</option>
-            <option *ngFor="let b of bimestresDisponibles" [ngValue]="b.value">{{ b.label }}</option>
-          </select>
-          <mat-icon class="campo-chevron">expand_more</mat-icon>
-        </div>
-      </div>
-
-      <button class="btn-buscar" type="button" [disabled]="filtrosForm.invalid || cargandoGrupo" (click)="buscarNotas()">
-        <mat-spinner *ngIf="cargandoGrupo" diameter="18"></mat-spinner>
-        <mat-icon *ngIf="!cargandoGrupo">search</mat-icon>
-        Buscar
-      </button>
-    </div>
-
-    <div class="breadcrumb-linea" *ngIf="mostrarContexto">
-      <span>{{ periodoSeleccionadoNombre }}</span>
-      <mat-icon class="breadcrumb-sep">chevron_right</mat-icon>
-      <span>{{ nivelSeleccionadoNombre }}</span>
-      <mat-icon class="breadcrumb-sep">chevron_right</mat-icon>
-      <span class="breadcrumb-destacado">{{ gradoSeleccionadoNombre }} "{{ seccionSeleccionadaNombre }}"</span>
-      <mat-icon class="breadcrumb-sep">chevron_right</mat-icon>
-      <span class="breadcrumb-destacado">{{ cursoSeleccionadoNombre }}</span>
-      <mat-icon class="breadcrumb-sep">chevron_right</mat-icon>
-      <span>{{ bimestreSeleccionadoNombre }}</span>
-      <span class="breadcrumb-punto">·</span>
-      <span>{{ filasForm.length }} estudiante{{ filasForm.length === 1 ? '' : 's' }}</span>
-    </div>
-  </form>
-
-  <div class="loading-catalogo" *ngIf="cargandoCatalogo">
-    <mat-spinner diameter="18"></mat-spinner> Cargando catálogo de períodos, grados y cursos...
+  <!-- Pestañas: registro por curso (grilla) o consulta de todas las notas de un alumno -->
+  <div class="vista-tabs">
+    <button type="button" class="vista-tab" [class.activa]="vista === 'curso'" (click)="vista = 'curso'">
+      <mat-icon>edit_note</mat-icon> Registro por curso
+    </button>
+    <button type="button" class="vista-tab" [class.activa]="vista === 'alumno'" (click)="vista = 'alumno'">
+      <mat-icon>person_search</mat-icon> Por alumno
+    </button>
   </div>
 
-  <!-- KPIs -->
-  <div class="kpi-grid-v2" *ngIf="filasForm.length > 0">
-    <div class="kpi-card-v2">
-      <div class="kpi-card-v2-header">
-        <div class="kpi-icon-circle kpi-icon-azul"><mat-icon>trending_up</mat-icon></div>
-        <span class="kpi-label-v2">Promedio aula</span>
-      </div>
-      <div class="kpi-number-v2 kpi-numero-azul">{{ promedioAula ?? '—' }}</div>
-    </div>
+  <app-notas-por-alumno *ngIf="vista === 'alumno'"></app-notas-por-alumno>
 
-    <div class="kpi-card-v2">
-      <div class="kpi-card-v2-header">
-        <div class="kpi-icon-circle kpi-icon-verde"><mat-icon>check_circle</mat-icon></div>
-        <span class="kpi-label-v2">Aprobados</span>
-      </div>
-      <div class="kpi-number-v2 kpi-numero-verde">{{ totalAprobados }}</div>
-    </div>
+  <!-- [hidden] y no *ngIf: al volver a la pestaña se conserva lo que se estaba editando -->
+  <div [hidden]="vista !== 'curso'">
 
-    <div class="kpi-card-v2">
-      <div class="kpi-card-v2-header">
-        <div class="kpi-icon-circle kpi-icon-rojo"><mat-icon>error</mat-icon></div>
-        <span class="kpi-label-v2">Desaprobados</span>
-      </div>
-      <div class="kpi-number-v2 kpi-numero-rojo">{{ totalDesaprobados }}</div>
-    </div>
-
-    <div class="kpi-card-v2">
-      <div class="kpi-card-v2-header">
-        <div class="kpi-icon-circle kpi-icon-gris"><mat-icon>groups</mat-icon></div>
-        <span class="kpi-label-v2">Sin nota</span>
-      </div>
-      <div class="kpi-number-v2 kpi-numero-gris">{{ totalSinNota }}</div>
-    </div>
-  </div>
-
-  <ng-container *ngIf="filasForm.length > 0; else sinResultados">
-
-    <div class="banner-cerrada" *ngIf="actaCerrada">
-      <mat-icon>lock</mat-icon>
-      <span><strong>Acta cerrada.</strong> Las notas de este grupo ya no se pueden modificar. Puedes imprimir el acta.</span>
-    </div>
-
-    <div class="banner-aviso" *ngIf="!actaCerrada && !configurada">
-      <mat-icon>info</mat-icon>
-      <span>Este curso aún no tiene evaluaciones y pesos configurados. Usa <strong>Evaluaciones y pesos</strong> antes de cerrar el acta.</span>
-    </div>
-
-    <div class="header-tabla">
-      <div class="header-tabla-titulo">
-        <h2>{{ cursoSeleccionadoNombre }} — {{ gradoSeleccionadoNombre }} "{{ seccionSeleccionadaNombre }}" · {{ bimestreSeleccionadoNombre }}</h2>
-        <p>Ingresa las notas de cada estudiante (escala 0 – 20)</p>
-      </div>
-      <div class="acciones-acta">
-        <button class="btn-secundario" type="button" [disabled]="actaCerrada" (click)="configurarEvaluaciones()"
-                matTooltip="Define las evaluaciones y sus porcentajes para este curso y bimestre">
-          <mat-icon>percent</mat-icon> Evaluaciones y pesos
-        </button>
-        <button class="btn-secundario" type="button" [disabled]="!seccionEsUnica" (click)="imprimirActa()"
-                [matTooltip]="seccionEsUnica ? 'Imprimir el acta en PDF' : 'Selecciona una sola sección para imprimir el acta'">
-          <mat-icon>print</mat-icon> Imprimir acta
-        </button>
-        <button class="btn-cerrar" type="button" *ngIf="!actaCerrada" [disabled]="!puedeCerrarActa || cerrandoActa" (click)="cerrarActa()"
-                [matTooltip]="puedeCerrarActa ? 'Cierra el acta y bloquea las notas' : 'Completa todas las notas y configura los pesos para cerrar'">
-          <mat-spinner *ngIf="cerrandoActa" diameter="16"></mat-spinner>
-          <mat-icon *ngIf="!cerrandoActa">lock</mat-icon>
-          Cerrar acta
-        </button>
-        <button class="btn-primary" [disabled]="guardando || actaCerrada" (click)="guardarNotas()">
-          <mat-spinner *ngIf="guardando" diameter="18"></mat-spinner>
-          <mat-icon *ngIf="!guardando">save</mat-icon>
-          Guardar Notas
-        </button>
-      </div>
-    </div>
-
-    <div class="toolbar-tabla">
-      <div class="search-input-wrapper">
-        <mat-icon class="search-icon">search</mat-icon>
-        <input type="text" [(ngModel)]="busquedaLocal" [ngModelOptions]="{standalone: true}"
-               placeholder="Buscar en la lista por nombre o código...">
-      </div>
-    </div>
-
-    <div class="table-responsive">
-      <table class="notas-table">
-        <thead>
-          <tr>
-            <th class="col-numero">#</th>
-            <th class="col-alumno">APELLIDOS Y NOMBRES</th>
-            <th>CÓDIGO</th>
-            <th *ngIf="!seccionEsUnica">SECCIÓN</th>
-            <th *ngFor="let c of componentesActuales">
-              <span class="th-componente">{{ c.codigo }}</span>
-              <span class="th-componente-sub">{{ c.nombre }}<ng-container *ngIf="c.peso !== null"> · {{ c.peso }}%</ng-container></span>
-            </th>
-            <th>PROMEDIO</th>
-            <th>LOGRO</th>
-            <th>CONDICIÓN</th>
-            <th>OBSERVACIÓN</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr *ngFor="let fila of pag.pagina(filasFiltradas); let i = index">
-            <td class="col-numero">{{ pag.numero(i) }}</td>
-            <td class="col-alumno"><span class="name-text">{{ nombreCompletoFila(fila) }}</span></td>
-            <td class="font-medium">{{ fila.value.codigo }}</td>
-            <td *ngIf="!seccionEsUnica"><span class="badge-seccion">{{ seccionNombre(fila.value.id_seccion) }}</span></td>
-
-            <td *ngFor="let c of componentesActuales"
-                [formGroup]="notaCtrl(fila, c.codigo)!"
-                [class.fila-actualizada]="filasActualizadas.has(fila.value.id_matricula)">
-              <input type="number" class="input-nota" [ngClass]="claseNota(notaCtrl(fila, c.codigo)?.value?.nota)"
-                     min="0" max="20" step="1" formControlName="nota" placeholder="--" [readonly]="actaCerrada">
-            </td>
-
-            <td>
-              <span class="celda-promedio" [ngClass]="claseNota(promedioFila(fila))">
-                {{ promedioFila(fila) ?? '—' }}
-              </span>
-            </td>
-            <td>
-              <span class="badge-logro" [ngClass]="claseNota(promedioFila(fila))">
-                {{ logroDeNota(promedioFila(fila)) }}
-              </span>
-            </td>
-            <td>
-              <span class="badge-condicion" [ngClass]="'badge-' + condicionFila(fila)">
-                <ng-container [ngSwitch]="condicionFila(fila)">
-                  <span *ngSwitchCase="'aprobado'">Aprobado</span>
-                  <span *ngSwitchCase="'desaprobado'">Desaprobado</span>
-                  <span *ngSwitchDefault>Sin nota</span>
-                </ng-container>
-              </span>
-            </td>
-            <td>
-              <input type="text" class="input-observacion" [formControl]="$any(fila.get('observacion'))"
-                     placeholder="Opcional..." [readonly]="actaCerrada">
-            </td>
-          </tr>
-        </tbody>
-      </table>
-
-      <div class="no-results" *ngIf="filasFiltradas.length === 0">
-        No se encontraron alumnos con ese nombre o código.
-      </div>
-
-      <app-paginador [pag]="pag" [total]="filasFiltradas.length"></app-paginador>
-
-      <div class="tabla-footer">
-        <span class="tabla-footer-formula">
-          <ng-container *ngIf="configurada; else formulaSimple">
-            Promedio ponderado = {{ formulaPonderada }} · Aprobado ≥ 11 / AD ≥ 18 / A 14-17 / B 11-13 / C &lt; 11
-          </ng-container>
-          <ng-template #formulaSimple>
-            Promedio simple de las notas registradas · Aprobado ≥ 11 / AD ≥ 18 / A 14-17 / B 11-13 / C &lt; 11
-          </ng-template>
+    <!-- CONTEXTO DE REGISTRO -->
+    <form [formGroup]="filtrosForm" class="contexto-card">
+      <div class="contexto-titulo-row">
+        <span class="contexto-titulo">Contexto de Registro</span>
+        <span class="pill-vivo" [class.pill-vivo-on]="estadoConexion === 'conectado'"
+              [class.pill-vivo-conectando]="estadoConexion === 'conectando'"
+              matTooltip="Los cambios de notas hechos desde otros dispositivos se reflejan aquí automáticamente">
+          <span class="pill-vivo-punto"></span>{{ etiquetaConexion }}
         </span>
-        <button class="link-guardar" type="button" [disabled]="guardando || actaCerrada" (click)="guardarNotas()">
-          <mat-icon>save</mat-icon> Guardar
+      </div>
+
+      <div class="contexto-campos">
+        <div class="campo-box">
+          <label>Período</label>
+          <div class="campo-select-wrapper">
+            <select formControlName="periodo">
+              <option [ngValue]="null" disabled>Selecciona</option>
+              <option *ngFor="let p of periodosDisponibles" [ngValue]="p.id">{{ p.nombre }}</option>
+            </select>
+            <mat-icon class="campo-chevron">expand_more</mat-icon>
+          </div>
+        </div>
+
+        <div class="campo-box">
+          <label>Nivel</label>
+          <div class="campo-select-wrapper">
+            <select formControlName="nivel">
+              <option [ngValue]="null" disabled>Selecciona</option>
+              <option *ngFor="let n of nivelesDisponibles" [ngValue]="n.id">{{ n.nombre }}</option>
+            </select>
+            <mat-icon class="campo-chevron">expand_more</mat-icon>
+          </div>
+        </div>
+
+        <div class="campo-box" [class.campo-bloqueado]="filtrosForm.get('grado')?.disabled"
+             [matTooltip]="tooltipBloqueo('grado')" [matTooltipDisabled]="!filtrosForm.get('grado')?.disabled">
+          <label>Grado</label>
+          <div class="campo-select-wrapper">
+            <select formControlName="grado">
+              <option [ngValue]="null" disabled>Selecciona</option>
+              <option *ngFor="let g of gradosDisponibles" [ngValue]="g.id">{{ g.nombre }}</option>
+            </select>
+            <mat-icon class="campo-chevron" *ngIf="!filtrosForm.get('grado')?.disabled">expand_more</mat-icon>
+            <mat-icon class="campo-candado" *ngIf="filtrosForm.get('grado')?.disabled">lock</mat-icon>
+          </div>
+        </div>
+
+        <div class="campo-box" [class.campo-bloqueado]="filtrosForm.get('seccion')?.disabled"
+             [matTooltip]="tooltipBloqueo('seccion')" [matTooltipDisabled]="!filtrosForm.get('seccion')?.disabled">
+          <label>Sección</label>
+          <div class="campo-select-wrapper">
+            <select formControlName="seccion">
+              <option [ngValue]="null" disabled>Selecciona</option>
+              <option [ngValue]="TODAS_SECCIONES">Todas las secciones</option>
+              <option *ngFor="let s of seccionesDisponibles" [ngValue]="s.id">{{ s.nombre }}</option>
+            </select>
+            <mat-icon class="campo-chevron" *ngIf="!filtrosForm.get('seccion')?.disabled">expand_more</mat-icon>
+            <mat-icon class="campo-candado" *ngIf="filtrosForm.get('seccion')?.disabled">lock</mat-icon>
+          </div>
+        </div>
+
+        <div class="campo-box">
+          <label>Área / Curso</label>
+          <div class="campo-select-wrapper">
+            <select formControlName="curso">
+              <option [ngValue]="null" disabled>Selecciona</option>
+              <option *ngFor="let c of cursosDisponibles" [ngValue]="c.id">{{ c.nombre }}</option>
+            </select>
+            <mat-icon class="campo-chevron">expand_more</mat-icon>
+          </div>
+        </div>
+
+        <div class="campo-box">
+          <label>Bimestre</label>
+          <div class="campo-select-wrapper">
+            <select formControlName="bimestre">
+              <option [ngValue]="null" disabled>Selecciona</option>
+              <option *ngFor="let b of bimestresDisponibles" [ngValue]="b.value">{{ b.label }}</option>
+            </select>
+            <mat-icon class="campo-chevron">expand_more</mat-icon>
+          </div>
+        </div>
+
+        <button class="btn-buscar" type="button" [disabled]="filtrosForm.invalid || cargandoGrupo" (click)="buscarNotas()">
+          <mat-spinner *ngIf="cargandoGrupo" diameter="18"></mat-spinner>
+          <mat-icon *ngIf="!cargandoGrupo">search</mat-icon>
+          Buscar
         </button>
+      </div>
+
+      <div class="breadcrumb-linea" *ngIf="mostrarContexto">
+        <span>{{ periodoSeleccionadoNombre }}</span>
+        <mat-icon class="breadcrumb-sep">chevron_right</mat-icon>
+        <span>{{ nivelSeleccionadoNombre }}</span>
+        <mat-icon class="breadcrumb-sep">chevron_right</mat-icon>
+        <span class="breadcrumb-destacado">{{ gradoSeleccionadoNombre }} "{{ seccionSeleccionadaNombre }}"</span>
+        <mat-icon class="breadcrumb-sep">chevron_right</mat-icon>
+        <span class="breadcrumb-destacado">{{ cursoSeleccionadoNombre }}</span>
+        <mat-icon class="breadcrumb-sep">chevron_right</mat-icon>
+        <span>{{ bimestreSeleccionadoNombre }}</span>
+        <span class="breadcrumb-punto">·</span>
+        <span>{{ filasForm.length }} estudiante{{ filasForm.length === 1 ? '' : 's' }}</span>
+      </div>
+    </form>
+
+    <div class="loading-catalogo" *ngIf="cargandoCatalogo">
+      <mat-spinner diameter="18"></mat-spinner> Cargando catálogo de períodos, grados y cursos...
+    </div>
+
+    <!-- KPIs -->
+    <div class="kpi-grid-v2" *ngIf="filasForm.length > 0">
+      <div class="kpi-card-v2">
+        <div class="kpi-card-v2-header">
+          <div class="kpi-icon-circle kpi-icon-azul"><mat-icon>trending_up</mat-icon></div>
+          <span class="kpi-label-v2">Promedio aula</span>
+        </div>
+        <div class="kpi-number-v2 kpi-numero-azul">{{ promedioAula ?? '—' }}</div>
+      </div>
+
+      <div class="kpi-card-v2">
+        <div class="kpi-card-v2-header">
+          <div class="kpi-icon-circle kpi-icon-verde"><mat-icon>check_circle</mat-icon></div>
+          <span class="kpi-label-v2">Aprobados</span>
+        </div>
+        <div class="kpi-number-v2 kpi-numero-verde">{{ totalAprobados }}</div>
+      </div>
+
+      <div class="kpi-card-v2">
+        <div class="kpi-card-v2-header">
+          <div class="kpi-icon-circle kpi-icon-rojo"><mat-icon>error</mat-icon></div>
+          <span class="kpi-label-v2">Desaprobados</span>
+        </div>
+        <div class="kpi-number-v2 kpi-numero-rojo">{{ totalDesaprobados }}</div>
+      </div>
+
+      <div class="kpi-card-v2">
+        <div class="kpi-card-v2-header">
+          <div class="kpi-icon-circle kpi-icon-gris"><mat-icon>groups</mat-icon></div>
+          <span class="kpi-label-v2">Sin nota</span>
+        </div>
+        <div class="kpi-number-v2 kpi-numero-gris">{{ totalSinNota }}</div>
       </div>
     </div>
 
-  </ng-container>
+    <ng-container *ngIf="filasForm.length > 0; else sinResultados">
 
-  <ng-template #sinResultados>
-    <div class="empty-state" *ngIf="!cargandoGrupo">
-      <mat-icon>grade</mat-icon>
-      <p *ngIf="filtrosForm.invalid">Completa período, nivel, grado, sección, curso y bimestre, luego presiona "Buscar".</p>
-      <p *ngIf="filtrosForm.valid">No hay alumnos matriculados para ese grado y sección, o aún no has presionado "Buscar".</p>
-    </div>
-  </ng-template>
+      <div class="banner-cerrada" *ngIf="actaCerrada">
+        <mat-icon>lock</mat-icon>
+        <span><strong>Acta cerrada.</strong> Las notas de este grupo ya no se pueden modificar. Puedes imprimir el acta.</span>
+      </div>
 
+      <div class="banner-aviso" *ngIf="!actaCerrada && !configurada">
+        <mat-icon>info</mat-icon>
+        <span>Este curso aún no tiene evaluaciones y pesos configurados. Usa <strong>Evaluaciones y pesos</strong> antes de cerrar el acta.</span>
+      </div>
+
+      <div class="header-tabla">
+        <div class="header-tabla-titulo">
+          <h2>{{ cursoSeleccionadoNombre }} — {{ gradoSeleccionadoNombre }} "{{ seccionSeleccionadaNombre }}" · {{ bimestreSeleccionadoNombre }}</h2>
+          <p>Ingresa las notas de cada estudiante (escala 0 – 20)</p>
+        </div>
+        <div class="acciones-acta">
+          <button class="btn-secundario" type="button" [disabled]="actaCerrada" (click)="configurarEvaluaciones()"
+                  matTooltip="Define las evaluaciones y sus porcentajes para este curso y bimestre">
+            <mat-icon>percent</mat-icon> Evaluaciones y pesos
+          </button>
+          <button class="btn-secundario" type="button" [disabled]="!seccionEsUnica" (click)="imprimirActa()"
+                  [matTooltip]="seccionEsUnica ? 'Imprimir el acta en PDF' : 'Selecciona una sola sección para imprimir el acta'">
+            <mat-icon>print</mat-icon> Imprimir acta
+          </button>
+          <button class="btn-cerrar" type="button" *ngIf="!actaCerrada" [disabled]="!puedeCerrarActa || cerrandoActa" (click)="cerrarActa()"
+                  [matTooltip]="puedeCerrarActa ? 'Cierra el acta y bloquea las notas' : 'Completa todas las notas y configura los pesos para cerrar'">
+            <mat-spinner *ngIf="cerrandoActa" diameter="16"></mat-spinner>
+            <mat-icon *ngIf="!cerrandoActa">lock</mat-icon>
+            Cerrar acta
+          </button>
+          <button class="btn-primary" [disabled]="guardando || actaCerrada" (click)="guardarNotas()">
+            <mat-spinner *ngIf="guardando" diameter="18"></mat-spinner>
+            <mat-icon *ngIf="!guardando">save</mat-icon>
+            Guardar Notas
+          </button>
+        </div>
+      </div>
+
+      <div class="toolbar-tabla">
+        <div class="search-input-wrapper">
+          <mat-icon class="search-icon">search</mat-icon>
+          <input type="text" [(ngModel)]="busquedaLocal" [ngModelOptions]="{standalone: true}"
+                 placeholder="Buscar en la lista por nombre o código...">
+        </div>
+      </div>
+
+      <div class="table-responsive">
+        <table class="notas-table">
+          <thead>
+            <tr>
+              <th class="col-numero">#</th>
+              <th class="col-alumno">APELLIDOS Y NOMBRES</th>
+              <th>CÓDIGO</th>
+              <th *ngIf="!seccionEsUnica">SECCIÓN</th>
+              <th *ngFor="let c of componentesActuales">
+                <span class="th-componente">{{ c.codigo }}</span>
+                <span class="th-componente-sub">{{ c.nombre }}<ng-container *ngIf="c.peso !== null"> · {{ c.peso }}%</ng-container></span>
+              </th>
+              <th>PROMEDIO</th>
+              <th>LOGRO</th>
+              <th>CONDICIÓN</th>
+              <th>OBSERVACIÓN</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let fila of pag.pagina(filasFiltradas); let i = index">
+              <td class="col-numero">{{ pag.numero(i) }}</td>
+              <td class="col-alumno">
+                <button type="button" class="btn-ver-alumno" (click)="verNotasAlumno(fila)"
+                        matTooltip="Ver todas las notas guardadas de este alumno">
+                  <span class="name-text">{{ nombreCompletoFila(fila) }}</span>
+                  <mat-icon>visibility</mat-icon>
+                </button>
+              </td>
+              <td class="font-medium">{{ fila.value.codigo }}</td>
+              <td *ngIf="!seccionEsUnica"><span class="badge-seccion">{{ seccionNombre(fila.value.id_seccion) }}</span></td>
+
+              <td *ngFor="let c of componentesActuales"
+                  [formGroup]="notaCtrl(fila, c.codigo)!"
+                  [class.fila-actualizada]="filasActualizadas.has(fila.value.id_matricula)">
+                <input type="number" class="input-nota" [ngClass]="claseNota(notaCtrl(fila, c.codigo)?.value?.nota)"
+                       min="0" max="20" step="1" formControlName="nota" placeholder="--" [readonly]="actaCerrada">
+              </td>
+
+              <td>
+                <span class="celda-promedio" [ngClass]="claseNota(promedioFila(fila))">
+                  {{ promedioFila(fila) ?? '—' }}
+                </span>
+              </td>
+              <td>
+                <span class="badge-logro" [ngClass]="claseNota(promedioFila(fila))">
+                  {{ logroDeNota(promedioFila(fila)) }}
+                </span>
+              </td>
+              <td>
+                <span class="badge-condicion" [ngClass]="'badge-' + condicionFila(fila)">
+                  <ng-container [ngSwitch]="condicionFila(fila)">
+                    <span *ngSwitchCase="'aprobado'">Aprobado</span>
+                    <span *ngSwitchCase="'desaprobado'">Desaprobado</span>
+                    <span *ngSwitchDefault>Sin nota</span>
+                  </ng-container>
+                </span>
+              </td>
+              <td>
+                <input type="text" class="input-observacion" [formControl]="$any(fila.get('observacion'))"
+                       placeholder="Opcional..." [readonly]="actaCerrada">
+              </td>
+            </tr>
+          </tbody>
+        </table>
+
+        <div class="no-results" *ngIf="filasFiltradas.length === 0">
+          No se encontraron alumnos con ese nombre o código.
+        </div>
+
+        <app-paginador [pag]="pag" [total]="filasFiltradas.length"></app-paginador>
+
+        <div class="tabla-footer">
+          <span class="tabla-footer-formula">
+            <ng-container *ngIf="configurada; else formulaSimple">
+              Promedio ponderado = {{ formulaPonderada }} · Aprobado ≥ 11 / AD ≥ 18 / A 14-17 / B 11-13 / C &lt; 11
+            </ng-container>
+            <ng-template #formulaSimple>
+              Promedio simple de las notas registradas · Aprobado ≥ 11 / AD ≥ 18 / A 14-17 / B 11-13 / C &lt; 11
+            </ng-template>
+          </span>
+          <button class="link-guardar" type="button" [disabled]="guardando || actaCerrada" (click)="guardarNotas()">
+            <mat-icon>save</mat-icon> Guardar
+          </button>
+        </div>
+      </div>
+
+    </ng-container>
+
+    <ng-template #sinResultados>
+      <div class="empty-state" *ngIf="!cargandoGrupo">
+        <mat-icon>grade</mat-icon>
+        <p *ngIf="filtrosForm.invalid">Completa período, nivel, grado, sección, curso y bimestre, luego presiona "Buscar".</p>
+        <p *ngIf="filtrosForm.valid">No hay alumnos matriculados para ese grado y sección, o aún no has presionado "Buscar".</p>
+      </div>
+    </ng-template>
+  </div>
 </div>

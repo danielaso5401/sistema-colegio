@@ -1,0 +1,74 @@
+<div class="panel">
+
+  <div class="buscador">
+    <div class="campo campo-periodo">
+      <label>Período</label>
+      <select [(ngModel)]="idPeriodo" (ngModelChange)="cargarAlumnos()" [disabled]="cargandoCatalogo">
+        <option [ngValue]="null" disabled>Selecciona</option>
+        <option *ngFor="let p of periodos" [ngValue]="p.id">{{ p.nombre }}</option>
+      </select>
+    </div>
+
+    <div class="campo campo-busqueda">
+      <label>Alumno</label>
+      <div class="input-buscar">
+        <mat-icon>search</mat-icon>
+        <input type="search" placeholder="Busca por apellidos, nombres o código..." [(ngModel)]="busqueda"
+               (ngModelChange)="seleccionado = null" [disabled]="cargandoCatalogo || cargandoAlumnos || !idPeriodo">
+      </div>
+    </div>
+  </div>
+
+  <div class="estado" *ngIf="cargandoCatalogo || cargandoAlumnos">
+    <mat-spinner diameter="18"></mat-spinner> Cargando alumnos...
+  </div>
+
+  <!-- ===== Resultados de la búsqueda ===== -->
+  <ng-container *ngIf="!cargandoCatalogo && !cargandoAlumnos && !seleccionado">
+    <div class="vacio" *ngIf="idPeriodo && alumnos.length === 0">
+      <mat-icon>group_off</mat-icon>
+      <p>No hay alumnos matriculados en este período.</p>
+    </div>
+
+    <ng-container *ngIf="alumnos.length > 0">
+      <p class="conteo">
+        <ng-container *ngIf="busqueda.trim(); else todos">{{ totalCoincidencias }} coincidencia(s)</ng-container>
+        <ng-template #todos>{{ alumnos.length }} alumno(s) matriculado(s) — escribe para filtrar</ng-template>
+        <span *ngIf="totalCoincidencias > resultados.length"> · se muestran los primeros {{ resultados.length }}</span>
+      </p>
+
+      <div class="resultados">
+        <button type="button" class="resultado" *ngFor="let a of resultados" (click)="elegir(a)">
+          <div class="avatar">{{ a.nombre.charAt(0) }}</div>
+          <div class="datos">
+            <span class="nombre">{{ a.nombre }}</span>
+            <span class="sub">{{ a.codigo }} · {{ a.grado }} "{{ a.seccion }}"</span>
+          </div>
+          <span class="chip-estado" *ngIf="a.estado !== 'MATRICULADO'">{{ a.estado | titlecase }}</span>
+          <mat-icon class="ir">chevron_right</mat-icon>
+        </button>
+      </div>
+
+      <div class="vacio" *ngIf="resultados.length === 0">
+        <mat-icon>person_search</mat-icon>
+        <p>Ningún alumno coincide con «{{ busqueda }}».</p>
+      </div>
+    </ng-container>
+  </ng-container>
+
+  <!-- ===== Notas del alumno elegido ===== -->
+  <ng-container *ngIf="seleccionado">
+    <div class="alumno-elegido">
+      <div class="avatar grande">{{ seleccionado.nombre.charAt(0) }}</div>
+      <div class="datos">
+        <span class="nombre">{{ seleccionado.nombre }}</span>
+        <span class="sub">{{ seleccionado.codigo }} · {{ seleccionado.grado }} "{{ seleccionado.seccion }}"</span>
+      </div>
+      <button type="button" class="btn-secundario" (click)="cambiarAlumno()">
+        <mat-icon>swap_horiz</mat-icon> Cambiar alumno
+      </button>
+    </div>
+
+    <app-libreta-alumno [idMatricula]="seleccionado.id_matricula"></app-libreta-alumno>
+  </ng-container>
+</div>

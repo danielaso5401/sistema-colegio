@@ -1,9 +1,9 @@
 import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { Observable } from 'rxjs';
+import { Observable, map, shareReplay } from 'rxjs';
 
 import { environment } from '../../environments/environment';
-import { ApiResponse, MisPermisos, ModuloCatalogo, PermisoModulo, PermisosUsuario } from '../models/permiso.model';
+import { ApiResponse, MisPermisos, ModuloCatalogo, PermisoModulo, PermisosUsuario, RolCatalogo } from '../models/permiso.model';
 
 @Injectable({
   providedIn: 'root'
@@ -15,6 +15,17 @@ export class PermisoService {
 
   obtenerModulos(): Observable<ApiResponse<ModuloCatalogo[]>> {
     return this.http.get<ApiResponse<ModuloCatalogo[]>>(`${this.api}/modulos/`);
+  }
+
+  // Catálogo fijo: se pide una sola vez por sesión.
+  private roles$?: Observable<RolCatalogo[]>;
+
+  obtenerRoles(): Observable<RolCatalogo[]> {
+    this.roles$ ??= this.http.get<ApiResponse<RolCatalogo[]>>(`${this.api}/roles/`).pipe(
+      map(resp => resp.data ?? []),
+      shareReplay(1)
+    );
+    return this.roles$;
   }
 
   obtenerPermisosUsuario(idUsuario: number): Observable<ApiResponse<PermisosUsuario>> {

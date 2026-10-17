@@ -2,11 +2,13 @@ import { Component, EventEmitter, Input, OnInit, Output, ViewChild } from '@angu
 import { CommonModule } from '@angular/common';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MatIconModule } from '@angular/material/icon';
-import { Usuario } from '../../models/usuario.model';
+import { ROLES_USUARIO, Usuario } from '../../models/usuario.model';
 import { UsuariosService } from '../../services/usuarios';
 import { PermisoService } from '../../services/permiso';
 import { PermisoModulo } from '../../models/permiso.model';
 import { PermisosGrid } from '../permisos-grid/permisos-grid';
+import { ProfesoresService } from '../../services/profesores';
+import { Profesor } from '../../models/profesor.model';
 
 @Component({
   selector: 'app-actualizar-usuario',
@@ -21,6 +23,7 @@ export class ActualizarUsuario implements OnInit {
   @Output() usuarioActualizado = new EventEmitter<void>();
   @ViewChild(PermisosGrid) permisosGrid?: PermisosGrid;
 
+  readonly roles = ROLES_USUARIO;
   mostrarPassword = false;
   enviando = false;
   errorMensaje = '';
@@ -30,7 +33,8 @@ export class ActualizarUsuario implements OnInit {
   constructor(
     private fb: FormBuilder,
     private usuariosService: UsuariosService,
-    private permisoService: PermisoService
+    private permisoService: PermisoService,
+    private profesoresService: ProfesoresService
   ) {}
 
   ngOnInit(): void {
@@ -43,8 +47,11 @@ export class ActualizarUsuario implements OnInit {
       password: ['', [Validators.minLength(8)]],
       role: [this.usuario.role, Validators.required],
       status: [this.usuario.status, Validators.required],
-      id_organization: [this.usuario.id_organization, Validators.required]
+      id_organization: [this.usuario.id_organization, Validators.required],
+      id_docente: [this.usuario.id_docente ?? null]
     });
+    this.cargarProfesores();
+    this.form.get('role')!.valueChanges.subscribe(() => this.sugerirProfesor());
 
     if (this.usuario.id_user) {
       this.permisoService.obtenerPermisosUsuario(this.usuario.id_user).subscribe({
@@ -52,6 +59,36 @@ export class ActualizarUsuario implements OnInit {
         error: (err) => console.error('No se pudieron cargar los permisos actuales', err)
       });
     }
+  }
+
+  // ===== Profesor vinculado (solo rol DOCENTE) =====
+  profesores: Profesor[] = [];
+
+  private cargarProfesores(): void {
+    this.profesoresService.getProfesores().subscribe({
+      next: (lista) => {
+        const datos = Array.isArray(lista) ? lista : ((lista as any)?.data ?? []);
+        this.profesores = [...datos].sort((a: Profesor, b: Profesor) =>
+          `${a.apellidos} ${a.nombres}`.localeCompare(`${b.apellidos} ${b.nombres}`, 'es'));
+        this.sugerirProfesor();
+      },
+      error: (err) => console.error('No se pudieron cargar los profesores', err)
+    });
+  }
+
+  /** Si es DOCENTE y aún no tiene profesor, propone el que tiene su mismo correo. */
+  sugerirProfesor(): void {
+    const v = this.form.value;
+    if (v.role !== 'DOCENTE' || v.id_docente || !v.email) return;
+    const igual = this.profesores.find(p => (p.email ?? '').toLowerCase() === String(v.email).toLowerCase());
+    if (igual) this.form.patchValue({ id_docente: igual.id_docente });
+  }
+
+  /** Mensaje del backend (p. ej. "Ese profesor ya está vinculado al usuario ...") o uno genérico. */
+  private mensajeError(err: any, porDefecto: string): string {
+    const e = err?.error;
+    const primero = e && typeof e === 'object' ? Object.values(e)[0] : null;
+    return (Array.isArray(primero) ? primero[0] : (typeof primero === 'string' ? primero : null)) || porDefecto;
   }
 
   get payload() {
@@ -63,6 +100,7 @@ export class ActualizarUsuario implements OnInit {
       username: v.username,
       role: v.role,
       status: v.status,
+      id_docente: v.role === 'DOCENTE' ? v.id_docente : null,
       id_organization: v.id_organization
     };
     if (v.password) {
@@ -111,7 +149,7 @@ export class ActualizarUsuario implements OnInit {
       },
       error: (err) => {
         this.enviando = false;
-        this.errorMensaje = 'Ocurrió un error al actualizar el usuario.';
+        this.errorMensaje = this.mensajeError(err, 'Ocurrió un error al actualizar el usuario.');
         console.error(err);
       }
     });
