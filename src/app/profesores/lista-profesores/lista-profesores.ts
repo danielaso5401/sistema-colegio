@@ -7,6 +7,7 @@ import { CommonModule } from '@angular/common';
 import { VerProfesor } from '../modales/ver-profesor/ver-profesor';
 import { EliminarProfesor } from '../modales/eliminar-profesor/eliminar-profesor';
 import Swal from 'sweetalert2';
+import { firstValueFrom } from 'rxjs';
 import { MatDialog } from '@angular/material/dialog';
 import { CrearProfesor } from '../modales/crear-profesor/crear-profesor';
 import { EditarProfesor } from '../modales/editar-profesor/editar-profesor';
@@ -14,11 +15,13 @@ import { AccesoService } from '../../services/acceso';
 
 import { Paginacion } from '../../shared/paginacion';
 import { Paginador } from '../../shared/paginador/paginador';
+import { EstadoGrilla } from '../../shared/estado-grilla/estado-grilla';
+import { mensajeErrorHttp, notificarErrorAccion, notificarErrorCarga } from '../../shared/notificar-error';
 @Component({
   selector: 'app-lista-profesores',
   templateUrl: './lista-profesores.html',
   styleUrls: ['./lista-profesores.css'],
-  imports: [CommonModule, FormsModule, MatIconModule, VerProfesor, Paginador],
+  imports: [CommonModule, FormsModule, MatIconModule, VerProfesor, Paginador, EstadoGrilla],
 })
 export class ListaProfesores implements OnInit {
 
@@ -26,6 +29,8 @@ export class ListaProfesores implements OnInit {
   pag = new Paginacion();
   profesores: Profesor[] = [];
   profesoresFiltrados: Profesor[] = [];
+  cargando = true;
+  error = '';
 
   asignaciones: AsignacionProfesor[] = [];
   asignacionesFiltradas: AsignacionProfesor[] = [];
@@ -52,14 +57,21 @@ export class ListaProfesores implements OnInit {
   }
 
   cargarProfesores(): void {
+    this.cargando = true;
+    this.error = '';
     this.profesoresService.getProfesores().subscribe({
       next: (data) => {
         this.profesores = data;
         this.profesoresFiltrados = data;
         this.totalDocentes = data.length;
+        this.cargando = false;
         this.cdr.detectChanges();
       },
-      error: (err) => console.error('Error al cargar profesores', err),
+      error: (err) => {
+        this.cargando = false;
+        this.error = notificarErrorCarga(err, 'No se pudieron cargar los profesores.');
+        this.cdr.detectChanges();
+      },
     });
   }
 
@@ -70,7 +82,7 @@ export class ListaProfesores implements OnInit {
         this.asignacionesFiltradas = data;
         this.cdr.detectChanges();
       },
-      error: (err) => console.error('Error al cargar asignaciones', err),
+      error: (err) => notificarErrorCarga(err, 'No se pudieron cargar las asignaciones.'),
     });
   }
 
@@ -103,13 +115,14 @@ export class ListaProfesores implements OnInit {
     });
   }
   aplicarFiltrosProfesores(): void {
+    const texto = this.busqueda.toLowerCase();
     this.profesoresFiltrados = this.profesores.filter((p) => {
-      const texto = this.busqueda.toLowerCase();
       const coincideBusqueda =
         p.nombres.toLowerCase().includes(texto) ||
         p.apellidos.toLowerCase().includes(texto) ||
         (p.especialidad && p.especialidad.toLowerCase().includes(texto));
-      return coincideBusqueda;
+      const coincideEstado = this.filtroEstado ? p.status === this.filtroEstado : true;
+      return coincideBusqueda && coincideEstado;
     });
   }
 
@@ -156,18 +169,58 @@ export class ListaProfesores implements OnInit {
     });
     dialogRef.afterClosed().subscribe((resultado: boolean) => {
       if (resultado) {
-        this.profesores = this.profesores.filter((p) => p.id_docente !== profesor.id_docente);
-        this.profesoresFiltrados = this.profesoresFiltrados.filter(
-          (p) => p.id_docente !== profesor.id_docente,
-        );
-        this.cdr.detectChanges();
+        // "Eliminar" en realidad lo desactiva: se queda en la lista como INACTIVO (y se puede reactivar).
+        this.cambiarEstadoLocal(profesor.id_docente, 'INACTIVO');
         Swal.fire({
-          icon: 'success',
-          title: '¡Profesor eliminado!',
-          text: `El profesor ${profesor.nombres} ${profesor.apellidos} ha sido eliminado correctamente.`,
+          toast: true, position: 'top-end', icon: 'success', showConfirmButton: false, timer: 2500,
+          title: `${profesor.nombres} ${profesor.apellidos} quedó desactivado`,
         });
       }
     });
+  }
+
+  reactivarProfesor(profesor: Profesor): void {
+    Swal.fire({
+      icon: 'question',
+      title: '¿Reactivar profesor?',
+      html: `<strong>${escaparHtml(profesor.nombres)} ${escaparHtml(profesor.apellidos)}</strong> volverá a estar activo. ` +
+        'Se recuperan sus asignaciones del período vigente que nadie más haya tomado.',
+      showCancelButton: true,
+      confirmButtonText: 'Sí, reactivar',
+      cancelButtonText: 'Cancelar',
+      confirmButtonColor: '#16a34a',
+      showLoaderOnConfirm: true,
+      allowOutsideClick: () => !Swal.isLoading(),
+      allowEscapeKey: () => !Swal.isLoading(),
+      // El diálogo muestra su loader hasta que el backend confirme; si falla, se queda abierto con el motivo.
+      preConfirm: () => firstValueFrom(this.profesoresService.reactivarProfesor(profesor.id_docente))
+        .catch((err) => { Swal.showValidationMessage(mensajeErrorHttp(err, 'No se pudo reactivar al profesor.')); }),
+    }).then((r) => {
+      if (!r.isConfirmed || !r.value) return;
+      this.cambiarEstadoLocal(profesor.id_docente, 'ACTIVO');
+      const { asignaciones_omitidas } = r.value.data;
+      Swal.fire({
+        icon: asignaciones_omitidas ? 'warning' : 'success',
+        title: 'Profesor reactivado',
+        text: r.value.message,
+      });
+    });
+  }
+
+  // Fila recién cambiada (desactivada / reactivada), resaltada un momento para ubicarla.
+  filaResaltada: number | null = null;
+
+  private cambiarEstadoLocal(id: number, estado: 'ACTIVO' | 'INACTIVO'): void {
+    this.profesores = this.profesores.map((p) => (p.id_docente === id ? { ...p, status: estado } : p));
+    this.aplicarFiltrosProfesores();
+    this.filaResaltada = id;
+    this.cdr.detectChanges();
+    setTimeout(() => {
+      if (this.filaResaltada === id) {
+        this.filaResaltada = null;
+        this.cdr.detectChanges();
+      }
+    }, 2500);
   }
 
   eliminarAsignacion(asignacion: AsignacionProfesor): void {
@@ -186,7 +239,7 @@ export class ListaProfesores implements OnInit {
         );
         this.cdr.detectChanges();
       },
-      error: (err) => console.error('Error al eliminar asignación', err),
+      error: (err) => notificarErrorAccion(err, 'No se pudo eliminar la asignación'),
     });
   }
 
@@ -208,4 +261,9 @@ export class ListaProfesores implements OnInit {
       }
     });
   }
+}
+
+/** Evita que nombres con "<" o "&" rompan el HTML del diálogo. */
+function escaparHtml(texto: string): string {
+  return String(texto ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 }

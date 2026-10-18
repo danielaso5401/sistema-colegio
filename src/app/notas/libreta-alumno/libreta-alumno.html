@@ -1,9 +1,6 @@
-<div class="loading" *ngIf="cargando">
-  <mat-spinner diameter="36"></mat-spinner>
-</div>
+<app-estado-grilla [cargando]="cargando" [error]="errorMensaje" texto="Cargando notas del alumno..." (reintentar)="cargar()"></app-estado-grilla>
 
-<ng-container *ngIf="!cargando">
-  <p class="error" *ngIf="errorMensaje">{{ errorMensaje }}</p>
+<ng-container *ngIf="!cargando && !errorMensaje">
 
   <ng-container *ngIf="libreta">
     <div class="resumen">

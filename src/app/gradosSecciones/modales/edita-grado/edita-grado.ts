@@ -6,6 +6,8 @@ import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 
 import { AcademicoService } from '../../../services/academico';
 import { CatalogoNivel } from '../../../models/academico.model';
+import { mensajeErrorHttp, notificarErrorCarga } from '../../../shared/notificar-error';
+import { EstadoFormulario } from '../../../shared/estado-formulario/estado-formulario';
 
 export interface EditaGradoData {
   id_grado: number;
@@ -16,7 +18,7 @@ export interface EditaGradoData {
 @Component({
   selector: 'app-edita-grado',
   standalone: true,
-  imports: [CommonModule, FormsModule, MatProgressSpinnerModule],
+  imports: [CommonModule, FormsModule, MatProgressSpinnerModule, EstadoFormulario],
   templateUrl: './edita-grado.html',
   styleUrl: './edita-grado.css'
 })
@@ -29,6 +31,12 @@ export class EditaGrado implements OnInit {
   errorMensaje = '';
 
   cargandoNiveles = true;
+  errorNiveles = '';
+
+  /** Sin el catálogo de niveles el formulario queda incompleto: no se permite guardar. */
+  get datosListos(): boolean {
+    return !this.cargandoNiveles && !this.errorNiveles;
+  }
   niveles: CatalogoNivel[] = [];
 
   grado = {
@@ -44,6 +52,14 @@ export class EditaGrado implements OnInit {
   ngOnInit(): void {
     this.grado = { nombre: this.data.nombre, id_level: this.data.id_level };
 
+    this.cargarNiveles();
+  }
+
+  cargarNiveles(): void {
+    this.cargandoNiveles = true;
+    this.errorNiveles = '';
+    this.errorMensaje = '';
+    this.cdr.detectChanges();
     this.academicoService.getNiveles().subscribe({
       next: (niveles) => {
         this.niveles = niveles;
@@ -51,9 +67,8 @@ export class EditaGrado implements OnInit {
         this.cdr.detectChanges();
       },
       error: (err) => {
-        console.error('Error al cargar el catálogo de niveles', err);
         this.cargandoNiveles = false;
-        this.errorMensaje = 'No se pudo cargar el catálogo de niveles. Cierra e intenta de nuevo.';
+        this.errorNiveles = notificarErrorCarga(err, 'No se pudo cargar el catálogo de niveles.');
         this.cdr.detectChanges();
       }
     });
@@ -65,7 +80,7 @@ export class EditaGrado implements OnInit {
   }
 
   guardar(): void {
-    if (!this.validarFormulario()) return;
+    if (!this.datosListos || !this.validarFormulario()) return;
 
     this.loading = true;
     this.errorMensaje = '';
@@ -80,7 +95,7 @@ export class EditaGrado implements OnInit {
       },
       error: (err) => {
         this.loading = false;
-        this.errorMensaje = err?.error?.message || 'Ocurrió un error al actualizar el grado. Intenta de nuevo.';
+        this.errorMensaje = mensajeErrorHttp(err, 'Ocurrió un error al actualizar el grado. Intenta de nuevo.');
         console.error(err);
       }
     });

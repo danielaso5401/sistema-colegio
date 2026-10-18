@@ -133,6 +133,14 @@
 
             <tbody>
 
+                <tr *ngIf="cargando || error">
+                    <td colspan="7">
+                        <app-estado-grilla [cargando]="cargando" [error]="error" texto="Cargando cursos..." (reintentar)="obtenerCursos()"></app-estado-grilla>
+                    </td>
+                </tr>
+
+                <ng-container *ngIf="!cargando && !error">
+
                 <tr *ngFor="let curso of pag.pagina(cursosFiltrados)">
 
                     <td>
@@ -217,11 +225,13 @@
 
                 </tr>
 
+                </ng-container>
+
             </tbody>
 
         </table>
 
-        <app-paginador [pag]="pag" [total]="cursosFiltrados.length"></app-paginador>
+        <app-paginador [pag]="pag" [total]="cargando || error ? 0 : cursosFiltrados.length"></app-paginador>
 
     </div>
 

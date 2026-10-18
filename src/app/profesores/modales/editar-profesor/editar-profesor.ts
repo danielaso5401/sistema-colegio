@@ -10,11 +10,13 @@ import { ProfesoresService } from '../../../services/profesores';
 import { AcademicoService } from '../../../services/academico';
 import { CatalogoCurso, CatalogoGrado, CatalogoNivel, CatalogoPeriodo, CatalogoSeccion } from '../../../models/academico.model';
 import { AsignacionPayload, CrearProfesorPayload, Profesor } from '../../../models/profesor.model';
+import { mensajeErrorHttp, notificarErrorCarga } from '../../../shared/notificar-error';
+import { EstadoFormulario } from '../../../shared/estado-formulario/estado-formulario';
 
 @Component({
   selector: 'app-editar-profesor',
   standalone: true,
-  imports: [CommonModule, FormsModule, MatProgressSpinnerModule, MatIconModule],
+  imports: [CommonModule, FormsModule, MatProgressSpinnerModule, MatIconModule, EstadoFormulario],
   templateUrl: './editar-profesor.html',
   styleUrl: './editar-profesor.css',
 })
@@ -27,6 +29,13 @@ export class EditarProfesor implements OnInit {
   private periodoActualId = 0;
 
   cargandoDatos = true;
+  // Si fallan el catálogo o las asignaciones actuales no se muestra el formulario: guardarlo
+  // así borraría las asignaciones reales del profesor.
+  errorDatos = '';
+
+  get datosListos(): boolean {
+    return !this.cargandoDatos && !this.errorDatos;
+  }
   guardando = false;
   errorMensaje = '';
 
@@ -68,6 +77,13 @@ export class EditarProfesor implements OnInit {
       organization_id: this.data.organization_id ?? 1
     };
 
+    this.cargarDatos();
+  }
+
+  cargarDatos(): void {
+    this.cargandoDatos = true;
+    this.errorDatos = '';
+    this.cdr.detectChanges();
     forkJoin({
       niveles: this.academicoService.getNiveles(),
       periodos: this.academicoService.getPeriodos(),
@@ -102,9 +118,8 @@ export class EditarProfesor implements OnInit {
         this.cdr.detectChanges();
       },
       error: (err) => {
-        console.error('Error al cargar los datos del profesor', err);
         this.cargandoDatos = false;
-        this.errorMensaje = 'No se pudieron cargar los datos del profesor. Intenta nuevamente.';
+        this.errorDatos = notificarErrorCarga(err, 'No se pudieron cargar los datos del profesor.');
         this.cdr.detectChanges();
       }
     });
@@ -146,6 +161,7 @@ export class EditarProfesor implements OnInit {
   }
 
   guardar(): void {
+    if (!this.datosListos) return;
     if (!this.validarFormulario()) return;
 
     this.guardando = true;
@@ -170,7 +186,7 @@ export class EditarProfesor implements OnInit {
       },
       error: (err) => {
         this.guardando = false;
-        this.errorMensaje = 'Ocurrió un error al actualizar el profesor. Intenta de nuevo.';
+        this.errorMensaje = mensajeErrorHttp(err, 'Ocurrió un error al actualizar el profesor. Intenta de nuevo.');
         console.error(err);
         this.cdr.detectChanges();
       }

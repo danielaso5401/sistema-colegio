@@ -13,6 +13,8 @@ import { StudentService } from '../../../services/student';
 import { EnrollmentService } from '../../../services/enrollment';
 import { CatalogoGrado, CatalogoNivel, CatalogoPeriodo, CatalogoSeccion } from '../../../models/academico.model';
 import { EstadoMatricula, MatriculaPayload } from '../../../models/enrollment.model';
+import { mensajeErrorHttp, notificarErrorCarga } from '../../../shared/notificar-error';
+import { EstadoFormulario } from '../../../shared/estado-formulario/estado-formulario';
 
 interface Apoderado {
   dni: string;
@@ -28,7 +30,7 @@ interface Apoderado {
 @Component({
   selector: 'app-crear-estudiante',
   standalone: true,
-  imports: [CommonModule, FormsModule, MatIconModule, MatTabsModule, MatProgressSpinnerModule],
+  imports: [CommonModule, FormsModule, MatIconModule, MatTabsModule, MatProgressSpinnerModule, EstadoFormulario],
   templateUrl: './crear-estudiante.html',
   styleUrl: './crear-estudiante.css',
 })
@@ -119,7 +121,22 @@ export class CrearEstudiante implements OnInit {
     this.nuevoEstudiante.codigo = `EST${(Math.floor(Math.random() * 9000) + 1000)}`;
   }
 
+  // Catálogo de los selects de Nivel / Grado / Sección / Período: sin él no se puede guardar.
+  cargandoCatalogo = true;
+  errorCatalogo = '';
+
+  get datosListos(): boolean {
+    return !this.cargandoCatalogo && !this.errorCatalogo;
+  }
+
   ngOnInit(): void {
+    this.cargarCatalogo();
+  }
+
+  cargarCatalogo(): void {
+    this.cargandoCatalogo = true;
+    this.errorCatalogo = '';
+    this.cdr.detectChanges();
     forkJoin({
       niveles: this.academicoService.getNiveles(),
       periodos: this.academicoService.getPeriodos(),
@@ -135,10 +152,12 @@ export class CrearEstudiante implements OnInit {
         if (!this.nuevoEstudiante.periodo) {
           this.nuevoEstudiante.periodo = this.academicoService.periodoActual(periodos)?.nombre ?? '';
         }
+        this.cargandoCatalogo = false;
         this.cdr.detectChanges();
       },
       error: (err) => {
-        console.error('Error al cargar el catálogo de niveles/períodos/grados/secciones', err);
+        this.cargandoCatalogo = false;
+        this.errorCatalogo = notificarErrorCarga(err, 'No se pudo cargar el catálogo de niveles, períodos, grados y secciones.');
         this.cdr.detectChanges();
       }
     });
@@ -296,7 +315,7 @@ export class CrearEstudiante implements OnInit {
   }
 
   guardarEstudiante(): void {
-    if (this.guardando) return;
+    if (this.guardando || !this.datosListos) return;
 
     this.estudianteForm.form.markAllAsTouched();
 
@@ -465,27 +484,10 @@ export class CrearEstudiante implements OnInit {
   // Tolera distintos formatos de error del backend: {message}, {detail}, o un objeto
   // {campo: ["mensaje", ...]} típico de validaciones de Django REST Framework.
   private extraerMensajeError(err: any): string {
-    const cuerpo = err?.error;
-
-    if (typeof cuerpo === 'string') return cuerpo;
-    if (cuerpo?.message) return cuerpo.message;
-    if (cuerpo?.detail) return cuerpo.detail;
-
-    if (cuerpo && typeof cuerpo === 'object') {
-      const primerCampo = Object.keys(cuerpo)[0];
-      if (primerCampo) {
-        const valor = cuerpo[primerCampo];
-        const mensaje = Array.isArray(valor) ? valor[0] : valor;
-        if (typeof mensaje === 'string') {
-          return `${primerCampo}: ${mensaje}`;
-        }
-      }
-    }
-
-    if (err?.status === 0) return 'No se pudo conectar con el servidor. Verifica tu conexión.';
-
-    return 'Verifica los datos e intenta nuevamente.';
+    if (typeof err?.error === 'string') return err.error;
+    return mensajeErrorHttp(err, 'Verifica los datos e intenta nuevamente.');
   }
+
 
   cancelar(): void {
     if (this.guardando) return;

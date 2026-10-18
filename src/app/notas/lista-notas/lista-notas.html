@@ -67,7 +67,7 @@
           <div class="campo-select-wrapper">
             <select formControlName="seccion">
               <option [ngValue]="null" disabled>Selecciona</option>
-              <option [ngValue]="TODAS_SECCIONES">Todas las secciones</option>
+              <option [ngValue]="TODAS_SECCIONES" *ngIf="seccionesDisponibles.length > 1">Todas las secciones</option>
               <option *ngFor="let s of seccionesDisponibles" [ngValue]="s.id">{{ s.nombre }}</option>
             </select>
             <mat-icon class="campo-chevron" *ngIf="!filtrosForm.get('seccion')?.disabled">expand_more</mat-icon>
@@ -119,8 +119,8 @@
       </div>
     </form>
 
-    <div class="loading-catalogo" *ngIf="cargandoCatalogo">
-      <mat-spinner diameter="18"></mat-spinner> Cargando catálogo de períodos, grados y cursos...
+    <div class="estado-tablero" *ngIf="cargandoCatalogo || errorCatalogo">
+      <app-estado-grilla [cargando]="cargandoCatalogo" [error]="errorCatalogo" texto="Cargando catálogo de períodos, grados y cursos..." (reintentar)="cargarCatalogo()"></app-estado-grilla>
     </div>
 
     <!-- KPIs -->
@@ -165,7 +165,17 @@
         <span><strong>Acta cerrada.</strong> Las notas de este grupo ya no se pueden modificar. Puedes imprimir el acta.</span>
       </div>
 
-      <div class="banner-aviso" *ngIf="!actaCerrada && !configurada">
+      <div class="banner-lectura" *ngIf="todoSoloLectura">
+        <mat-icon>visibility</mat-icon>
+        <span><strong>Solo lectura.</strong> Eres tutor de esta sección: puedes consultar las notas de este curso, pero solo el docente que lo dicta puede modificarlas.</span>
+      </div>
+
+      <div class="banner-lectura" *ngIf="algunoSoloLectura">
+        <mat-icon>visibility</mat-icon>
+        <span>Algunas secciones son <strong>solo de consulta</strong> (eres su tutor). Al guardar, solo se guardan las notas de las secciones donde dictas este curso.</span>
+      </div>
+
+      <div class="banner-aviso" *ngIf="!actaCerrada && !configurada && !todoSoloLectura">
         <mat-icon>info</mat-icon>
         <span>Este curso aún no tiene evaluaciones y pesos configurados. Usa <strong>Evaluaciones y pesos</strong> antes de cerrar el acta.</span>
       </div>
@@ -173,10 +183,10 @@
       <div class="header-tabla">
         <div class="header-tabla-titulo">
           <h2>{{ cursoSeleccionadoNombre }} — {{ gradoSeleccionadoNombre }} "{{ seccionSeleccionadaNombre }}" · {{ bimestreSeleccionadoNombre }}</h2>
-          <p>Ingresa las notas de cada estudiante (escala 0 – 20)</p>
+          <p>{{ todoSoloLectura ? 'Consulta de notas (solo lectura)' : 'Ingresa las notas de cada estudiante (escala 0 – 20)' }}</p>
         </div>
         <div class="acciones-acta">
-          <button class="btn-secundario" type="button" [disabled]="actaCerrada" (click)="configurarEvaluaciones()"
+          <button class="btn-secundario" type="button" *ngIf="!todoSoloLectura" [disabled]="actaCerrada" (click)="configurarEvaluaciones()"
                   matTooltip="Define las evaluaciones y sus porcentajes para este curso y bimestre">
             <mat-icon>percent</mat-icon> Evaluaciones y pesos
           </button>
@@ -184,13 +194,13 @@
                   [matTooltip]="seccionEsUnica ? 'Imprimir el acta en PDF' : 'Selecciona una sola sección para imprimir el acta'">
             <mat-icon>print</mat-icon> Imprimir acta
           </button>
-          <button class="btn-cerrar" type="button" *ngIf="!actaCerrada" [disabled]="!puedeCerrarActa || cerrandoActa" (click)="cerrarActa()"
+          <button class="btn-cerrar" type="button" *ngIf="!actaCerrada && !todoSoloLectura" [disabled]="!puedeCerrarActa || cerrandoActa" (click)="cerrarActa()"
                   [matTooltip]="puedeCerrarActa ? 'Cierra el acta y bloquea las notas' : 'Completa todas las notas y configura los pesos para cerrar'">
             <mat-spinner *ngIf="cerrandoActa" diameter="16"></mat-spinner>
             <mat-icon *ngIf="!cerrandoActa">lock</mat-icon>
             Cerrar acta
           </button>
-          <button class="btn-primary" [disabled]="guardando || actaCerrada" (click)="guardarNotas()">
+          <button class="btn-primary" *ngIf="!todoSoloLectura" [disabled]="guardando || actaCerrada" (click)="guardarNotas()">
             <mat-spinner *ngIf="guardando" diameter="18"></mat-spinner>
             <mat-icon *ngIf="!guardando">save</mat-icon>
             Guardar Notas
@@ -241,7 +251,8 @@
                   [formGroup]="notaCtrl(fila, c.codigo)!"
                   [class.fila-actualizada]="filasActualizadas.has(fila.value.id_matricula)">
                 <input type="number" class="input-nota" [ngClass]="claseNota(notaCtrl(fila, c.codigo)?.value?.nota)"
-                       min="0" max="20" step="1" formControlName="nota" placeholder="--" [readonly]="actaCerrada">
+                       min="0" max="20" step="1" formControlName="nota" placeholder="--" [readonly]="filaBloqueada(fila)"
+                       [class.input-solo-lectura]="fila.value.solo_lectura">
               </td>
 
               <td>
@@ -265,7 +276,7 @@
               </td>
               <td>
                 <input type="text" class="input-observacion" [formControl]="$any(fila.get('observacion'))"
-                       placeholder="Opcional..." [readonly]="actaCerrada">
+                       placeholder="Opcional..." [readonly]="filaBloqueada(fila)">
               </td>
             </tr>
           </tbody>
@@ -286,7 +297,7 @@
               Promedio simple de las notas registradas · Aprobado ≥ 11 / AD ≥ 18 / A 14-17 / B 11-13 / C &lt; 11
             </ng-template>
           </span>
-          <button class="link-guardar" type="button" [disabled]="guardando || actaCerrada" (click)="guardarNotas()">
+          <button class="link-guardar" type="button" *ngIf="!todoSoloLectura" [disabled]="guardando || actaCerrada" (click)="guardarNotas()">
             <mat-icon>save</mat-icon> Guardar
           </button>
         </div>
@@ -295,7 +306,10 @@
     </ng-container>
 
     <ng-template #sinResultados>
-      <div class="empty-state" *ngIf="!cargandoGrupo">
+      <div class="estado-tablero" *ngIf="cargandoGrupo || errorGrupo">
+        <app-estado-grilla [cargando]="cargandoGrupo" [error]="errorGrupo" texto="Cargando notas..." (reintentar)="buscarNotas()"></app-estado-grilla>
+      </div>
+      <div class="empty-state" *ngIf="!cargandoGrupo && !errorGrupo">
         <mat-icon>grade</mat-icon>
         <p *ngIf="filtrosForm.invalid">Completa período, nivel, grado, sección, curso y bimestre, luego presiona "Buscar".</p>
         <p *ngIf="filtrosForm.valid">No hay alumnos matriculados para ese grado y sección, o aún no has presionado "Buscar".</p>

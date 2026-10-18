@@ -1,4 +1,4 @@
-import { ChangeDetectorRef, Component, Input, OnChanges, OnInit, SimpleChanges, inject } from '@angular/core';
+import { ChangeDetectorRef, Component, EventEmitter, Input, OnChanges, OnInit, Output, SimpleChanges, inject } from '@angular/core';
 import { forkJoin } from 'rxjs';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
@@ -8,6 +8,7 @@ import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { PermisoService } from '../../services/permiso';
 import { PermisoModulo, RolCatalogo } from '../../models/permiso.model';
 import { nombreRol } from '../../models/usuario.model';
+import { notificarErrorCarga } from '../../shared/notificar-error';
 
 interface FilaPermisoUI extends PermisoModulo {
   nombre: string;
@@ -32,7 +33,10 @@ const ICONOS_MODULO: Record<string, string> = {
   usuarios: 'people',
 };
 
-type Accion = 'puede_crear' | 'puede_editar' | 'puede_eliminar';
+// Módulos económicos reservados al ADMIN: no aparecen en la grilla (el backend los veta).
+const MODULOS_SOLO_ADMIN = ['pagos'];
+
+type Accion ='puede_crear' | 'puede_editar' | 'puede_eliminar';
 const ACCIONES: Accion[] = ['puede_crear', 'puede_editar', 'puede_eliminar'];
 
 @Component({
@@ -56,9 +60,13 @@ export class PermisosGrid implements OnInit, OnChanges {
     this.aplicarGuardados();
   }
 
+  /** Avisa al formulario cuándo terminó de cargar (o falló) para habilitar / bloquear el guardado. */
+  @Output() estadoCarga = new EventEmitter<{ cargando: boolean; error: string }>();
+
   private guardados: PermisoModulo[] = [];
   private roles: RolCatalogo[] = [];
   cargando = true;
+  errorCarga = '';
   sinRestricciones = true;
   filas: FilaPermisoUI[] = [];
 
@@ -84,6 +92,12 @@ export class PermisosGrid implements OnInit, OnChanges {
   }
 
   ngOnInit(): void {
+    this.cargar();
+  }
+
+  cargar(): void {
+    this.cargando = true;
+    this.errorCarga = '';
     forkJoin({ modulos: this.permisoService.obtenerModulos(), roles: this.permisoService.obtenerRoles() }).subscribe({
       next: ({ modulos, roles }) => {
         this.roles = roles;
@@ -98,10 +112,13 @@ export class PermisosGrid implements OnInit, OnChanges {
           this.aplicarPredeterminados();
         }
         this.cargando = false;
+        this.estadoCarga.emit({ cargando: false, error: '' });
         this.cdr.detectChanges();
       },
-      error: () => {
+      error: (err) => {
+        this.errorCarga = notificarErrorCarga(err, 'No se pudo cargar la grilla de permisos.');
         this.cargando = false;
+        this.estadoCarga.emit({ cargando: false, error: this.errorCarga });
         this.cdr.detectChanges();
       }
     });

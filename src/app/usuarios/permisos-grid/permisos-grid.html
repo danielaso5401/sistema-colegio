@@ -11,7 +11,7 @@
       <mat-spinner diameter="16"></mat-spinner> Cargando módulos...
     </div>
 
-    <ng-container *ngIf="!cargando">
+    <ng-container *ngIf="!cargando && !errorCarga">
 
       <div class="aviso-rol" *ngIf="!accesoCompletoPermitido">
         <mat-icon>badge</mat-icon>

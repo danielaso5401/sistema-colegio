@@ -6,13 +6,16 @@ import { CourseService } from '../../../services/course';
 import { AcademicoService } from '../../../services/academico';
 import { CatalogoNivel } from '../../../models/academico.model';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
+import { notificarErrorAccion, notificarErrorCarga } from '../../../shared/notificar-error';
+import { EstadoFormulario } from '../../../shared/estado-formulario/estado-formulario';
 @Component({
   selector: 'app-editar-curso',
   standalone: true,
   imports: [
     CommonModule,
     FormsModule,
-    MatProgressSpinnerModule
+    MatProgressSpinnerModule,
+    EstadoFormulario
   ],
   templateUrl: './editar-cursos.html',
   styleUrl: './editar-cursos.css'
@@ -27,6 +30,7 @@ export class EditarCursos implements OnInit {
 
   // Cargado desde /academic/levels/
   cargandoNiveles = true;
+  errorNiveles = '';
   niveles: CatalogoNivel[] = [];
 
   constructor(
@@ -38,6 +42,18 @@ export class EditarCursos implements OnInit {
   }
 
   ngOnInit(): void {
+    this.cargarNiveles();
+  }
+
+  /** Sin el catálogo de niveles el campo Nivel queda incompleto: no se permite guardar. */
+  get datosListos(): boolean {
+    return !this.cargandoNiveles && !this.errorNiveles;
+  }
+
+  cargarNiveles(): void {
+    this.cargandoNiveles = true;
+    this.errorNiveles = '';
+    this.cdr.detectChanges();
     this.academicoService.getNiveles().subscribe({
       next: (niveles) => {
         this.niveles = niveles;
@@ -45,14 +61,15 @@ export class EditarCursos implements OnInit {
         this.cdr.detectChanges();
       },
       error: (err) => {
-        console.error('Error al cargar el catálogo de niveles', err);
         this.cargandoNiveles = false;
+        this.errorNiveles = notificarErrorCarga(err, 'No se pudo cargar el catálogo de niveles.');
         this.cdr.detectChanges();
       }
     });
   }
 
   guardar(): void {
+    if (!this.datosListos) return;
     this.loading = true;
     
     const updatedCurso = {
@@ -79,7 +96,8 @@ export class EditarCursos implements OnInit {
       },
       error: (err) => {
         this.loading = false;
-        console.error('Error al actualizar curso', err);
+        notificarErrorAccion(err, 'No se pudo actualizar el curso');
+        this.cdr.detectChanges();
       }
 
     });

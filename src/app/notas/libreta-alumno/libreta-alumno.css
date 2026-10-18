@@ -3,14 +3,6 @@
   container: libreta / inline-size;
 }
 
-.loading {
-  display: flex;
-  justify-content: center;
-  padding: 36px 0;
-}
-
-.error { color: #b91c1c; font-size: 14px; margin: 0; }
-
 /* ===== Resumen ===== */
 .resumen {
   display: grid;

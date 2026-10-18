@@ -13,6 +13,8 @@ import { StudentService } from '../../../services/student';
 import { EnrollmentService } from '../../../services/enrollment';
 import { CatalogoGrado, CatalogoNivel, CatalogoPeriodo, CatalogoSeccion } from '../../../models/academico.model';
 import { EstadoMatricula, MatriculaPayload } from '../../../models/enrollment.model';
+import { mensajeErrorHttp, notificarErrorCarga } from '../../../shared/notificar-error';
+import { EstadoFormulario } from '../../../shared/estado-formulario/estado-formulario';
 
 interface Apoderado {
   id_apoderado: number | null;
@@ -29,7 +31,7 @@ interface Apoderado {
 @Component({
   selector: 'app-editar-estudiante',
   standalone: true,
-  imports: [CommonModule, FormsModule, MatIconModule, MatTabsModule, MatProgressSpinnerModule],
+  imports: [CommonModule, FormsModule, MatIconModule, MatTabsModule, MatProgressSpinnerModule, EstadoFormulario],
   templateUrl: './editar-estudiante.html',
   styleUrl: './editar-estudiante.css'
 })
@@ -44,6 +46,13 @@ export class EditarEstudiante implements OnInit {
   tabActiva = 0;
   guardando = false;
   cargandoDatos = true;
+  // Si fallan los datos del alumno o el catálogo no se muestra el formulario: guardarlo vacío
+  // pisaría los datos reales del estudiante.
+  errorDatos = '';
+
+  get datosListos(): boolean {
+    return !this.cargandoDatos && !this.errorDatos;
+  }
 
   readonly fechaMaxima: string = new Date().toISOString().split('T')[0];
 
@@ -135,10 +144,16 @@ export class EditarEstudiante implements OnInit {
   }
 
   ngOnInit(): void {
+    this.cargarDatos();
+  }
+
+  cargarDatos(): void {
     const id = this.estudianteEditado.id;
+    this.errorDatos = '';
 
     if (!id) {
       this.cargandoDatos = false;
+      this.errorDatos = 'Falta el ID del registro. Cierra esta ventana y recarga la lista.';
       this.cdr.detectChanges();
       Swal.fire({
         icon: 'error',
@@ -148,6 +163,8 @@ export class EditarEstudiante implements OnInit {
       return;
     }
 
+    this.cargandoDatos = true;
+    this.cdr.detectChanges();
     forkJoin({
       niveles: this.academicoService.getNiveles(),
       periodos: this.academicoService.getPeriodos(),
@@ -185,14 +202,9 @@ export class EditarEstudiante implements OnInit {
         this.cdr.detectChanges();
       },
       error: (err) => {
-        console.error('Error al cargar los datos del estudiante', err);
         this.cargandoDatos = false;
+        this.errorDatos = notificarErrorCarga(err, 'No se pudieron cargar los datos del estudiante.');
         this.cdr.detectChanges();
-        Swal.fire({
-          icon: 'error',
-          title: 'No se pudieron cargar los datos del estudiante',
-          text: 'Cierra esta ventana e intenta nuevamente.'
-        });
       }
     });
   }
@@ -393,7 +405,7 @@ export class EditarEstudiante implements OnInit {
   // ===== Guardado =====
 
   guardar(): void {
-    if (this.guardando) return;
+    if (this.guardando || !this.datosListos) return;
 
     this.estudianteForm.form.markAllAsTouched();
 
@@ -550,25 +562,10 @@ export class EditarEstudiante implements OnInit {
   }
 
   private extraerMensajeError(err: any): string {
-    const cuerpo = err?.error;
-
-    if (typeof cuerpo === 'string') return cuerpo;
-    if (cuerpo?.message) return cuerpo.message;
-    if (cuerpo?.detail) return cuerpo.detail;
-
-    if (cuerpo && typeof cuerpo === 'object') {
-      const primerCampo = Object.keys(cuerpo)[0];
-      if (primerCampo) {
-        const valor = cuerpo[primerCampo];
-        const mensaje = Array.isArray(valor) ? valor[0] : valor;
-        if (typeof mensaje === 'string') return `${primerCampo}: ${mensaje}`;
-      }
-    }
-
-    if (err?.status === 0) return 'No se pudo conectar con el servidor. Verifica tu conexión.';
-
-    return 'Verifica los datos e intenta nuevamente.';
+    if (typeof err?.error === 'string') return err.error;
+    return mensajeErrorHttp(err, 'Verifica los datos e intenta nuevamente.');
   }
+
 
   cancelar(): void {
     if (this.guardando) return;

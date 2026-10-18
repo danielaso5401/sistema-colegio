@@ -19,12 +19,11 @@
     </div>
   </div>
 
-  <div class="estado" *ngIf="cargandoCatalogo || cargandoAlumnos">
-    <mat-spinner diameter="18"></mat-spinner> Cargando alumnos...
-  </div>
+  <app-estado-grilla [cargando]="cargandoCatalogo || cargandoAlumnos" [error]="errorCatalogo || errorAlumnos"
+                     texto="Cargando alumnos..." (reintentar)="reintentar()"></app-estado-grilla>
 
   <!-- ===== Resultados de la búsqueda ===== -->
-  <ng-container *ngIf="!cargandoCatalogo && !cargandoAlumnos && !seleccionado">
+  <ng-container *ngIf="!cargandoCatalogo && !cargandoAlumnos && !errorCatalogo && !errorAlumnos && !seleccionado">
     <div class="vacio" *ngIf="idPeriodo && alumnos.length === 0">
       <mat-icon>group_off</mat-icon>
       <p>No hay alumnos matriculados en este período.</p>

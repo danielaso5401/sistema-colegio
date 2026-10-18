@@ -8,6 +8,8 @@ import { MatTooltipModule } from '@angular/material/tooltip';
 import { CourseService } from '../../../services/course';
 import { AcademicoService } from '../../../services/academico';
 import { CatalogoNivel } from '../../../models/academico.model';
+import { mensajeErrorHttp, notificarErrorCarga } from '../../../shared/notificar-error';
+import { EstadoFormulario } from '../../../shared/estado-formulario/estado-formulario';
 
 // Palabras sin peso semántico: se ignoran al armar el acrónimo del código
 const PALABRAS_IGNORADAS = new Set([
@@ -22,7 +24,8 @@ const PALABRAS_IGNORADAS = new Set([
     FormsModule,
     MatIconModule,
     MatProgressSpinnerModule,
-    MatTooltipModule
+    MatTooltipModule,
+    EstadoFormulario
   ],
   templateUrl: './crear-cursos.html',
   styleUrl: './crear-cursos.css'
@@ -37,6 +40,9 @@ export class CrearCursos implements OnInit {
 
   // Cargado desde /academic/levels/
   cargandoNiveles = true;
+  errorNiveles = '';
+  cargandoCodigos = true;
+  errorCodigos = '';
   niveles: CatalogoNivel[] = [];
 
   // Códigos ya existentes (de /academic/course-list/), para sugerir uno único al generarlo
@@ -61,6 +67,25 @@ export class CrearCursos implements OnInit {
   ) {}
 
   ngOnInit(): void {
+    this.cargarDatos();
+  }
+
+  /** El formulario solo se puede guardar cuando cargaron los niveles y los códigos existentes. */
+  get datosListos(): boolean {
+    return !this.cargandoNiveles && !this.cargandoCodigos && !this.errorNiveles && !this.errorCodigos;
+  }
+
+  get errorDatos(): string {
+    return this.errorNiveles || this.errorCodigos;
+  }
+
+  cargarDatos(): void {
+    this.cargandoNiveles = true;
+    this.cargandoCodigos = true;
+    this.errorNiveles = '';
+    this.errorCodigos = '';
+    this.cdr.detectChanges();
+
     this.academicoService.getNiveles().subscribe({
       next: (niveles) => {
         this.niveles = niveles;
@@ -68,8 +93,8 @@ export class CrearCursos implements OnInit {
         this.cdr.detectChanges();
       },
       error: (err) => {
-        console.error('Error al cargar el catálogo de niveles', err);
         this.cargandoNiveles = false;
+        this.errorNiveles = notificarErrorCarga(err, 'No se pudo cargar el catálogo de niveles.');
         this.cdr.detectChanges();
       }
     });
@@ -79,8 +104,14 @@ export class CrearCursos implements OnInit {
         (Array.isArray(cursos) ? cursos : []).forEach(c => {
           if (c?.codigo) this.codigosExistentes.add(String(c.codigo).toUpperCase());
         });
+        this.cargandoCodigos = false;
+        this.cdr.detectChanges();
       },
-      error: (err) => console.error('Error al cargar los códigos de curso existentes', err)
+      error: (err) => {
+        this.cargandoCodigos = false;
+        this.errorCodigos = notificarErrorCarga(err, 'No se pudieron cargar los códigos de curso existentes.');
+        this.cdr.detectChanges();
+      }
     });
   }
 
@@ -142,6 +173,7 @@ export class CrearCursos implements OnInit {
   }
 
   guardar() {
+    if (!this.datosListos) return;
     if (!this.validarFormulario()) return;
 
     this.loading = true;
@@ -169,8 +201,9 @@ export class CrearCursos implements OnInit {
 
       error: err => {
         this.loading = false;
-        this.errorMensaje = 'Ocurrió un error al crear el curso. Intenta de nuevo.';
+        this.errorMensaje = mensajeErrorHttp(err, 'Ocurrió un error al crear el curso. Intenta de nuevo.');
         console.error(err);
+        this.cdr.detectChanges();
       }
 
     });

@@ -2,15 +2,15 @@ import { ChangeDetectorRef, Component, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { MatIconModule } from '@angular/material/icon';
-import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { forkJoin } from 'rxjs';
-import Swal from 'sweetalert2';
 
 import { AcademicoService } from '../../services/academico';
 import { EnrollmentService } from '../../services/enrollment';
 import { StudentService } from '../../services/student';
 import { CatalogoGrado, CatalogoPeriodo, CatalogoSeccion } from '../../models/academico.model';
 import { LibretaAlumnoView } from '../libreta-alumno/libreta-alumno';
+import { EstadoGrilla } from '../../shared/estado-grilla/estado-grilla';
+import { notificarErrorCarga } from '../../shared/notificar-error';
 
 /** Alumno matriculado en el período elegido (una fila por alumno). */
 interface AlumnoMatriculado {
@@ -37,7 +37,7 @@ function normalizar(texto: string): string {
 @Component({
   selector: 'app-notas-por-alumno',
   standalone: true,
-  imports: [CommonModule, FormsModule, MatIconModule, MatProgressSpinnerModule, LibretaAlumnoView],
+  imports: [CommonModule, FormsModule, MatIconModule, LibretaAlumnoView, EstadoGrilla],
   templateUrl: './notas-por-alumno.html',
   styleUrl: './notas-por-alumno.css'
 })
@@ -57,6 +57,8 @@ export class NotasPorAlumno implements OnInit {
   idPeriodo: number | null = null;
   cargandoCatalogo = true;
   cargandoAlumnos = false;
+  errorCatalogo = '';
+  errorAlumnos = '';
 
   alumnos: AlumnoMatriculado[] = [];
   busqueda = '';
@@ -76,6 +78,19 @@ export class NotasPorAlumno implements OnInit {
   }
 
   ngOnInit(): void {
+    this.cargarCatalogo();
+  }
+
+  /** Reintento desde la grilla: si falló el catálogo se recarga todo; si no, solo los alumnos. */
+  reintentar(): void {
+    if (this.errorCatalogo) this.cargarCatalogo();
+    else this.cargarAlumnos();
+  }
+
+  cargarCatalogo(): void {
+    this.cargandoCatalogo = true;
+    this.errorCatalogo = '';
+    this.cdr.detectChanges();
     forkJoin({
       periodos: this.academicoService.getPeriodos(),
       grados: this.academicoService.getGrados(),
@@ -95,8 +110,8 @@ export class NotasPorAlumno implements OnInit {
       },
       error: (err) => {
         this.cargandoCatalogo = false;
+        this.errorCatalogo = notificarErrorCarga(err, 'No se pudo cargar el catálogo de alumnos.');
         this.cdr.detectChanges();
-        Swal.fire({ icon: 'error', title: 'No se pudo cargar el catálogo', text: err?.error?.message || '' });
       }
     });
   }
@@ -104,6 +119,7 @@ export class NotasPorAlumno implements OnInit {
   cargarAlumnos(): void {
     this.seleccionado = null;
     this.alumnos = [];
+    this.errorAlumnos = '';
     if (!this.idPeriodo) {
       this.cdr.detectChanges();
       return;
@@ -138,8 +154,8 @@ export class NotasPorAlumno implements OnInit {
       },
       error: (err) => {
         this.cargandoAlumnos = false;
+        this.errorAlumnos = notificarErrorCarga(err, 'No se pudieron cargar los alumnos.');
         this.cdr.detectChanges();
-        Swal.fire({ icon: 'error', title: 'No se pudieron cargar los alumnos', text: err?.error?.message || '' });
       }
     });
   }

@@ -127,16 +127,6 @@
 /* ==========================================================================
    Estados de carga / vacío
    ========================================================================== */
-.loading-state {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 14px;
-  padding: 60px 20px;
-  color: #64748b;
-  font-size: 14px;
-}
-
 .empty-state {
   display: flex;
   flex-direction: column;

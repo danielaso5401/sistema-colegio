@@ -257,15 +257,9 @@
   margin: 0 2px;
 }
 
-.loading-catalogo {
-  display: flex;
-  align-items: center;
-  gap: 10px;
+.estado-tablero {
   background: white;
   border: 1px solid #e2e8f0;
-  padding: 10px 16px;
-  font-size: 13px;
-  color: #64748b;
   border-radius: 12px;
   margin-bottom: 14px;
 }
@@ -819,3 +813,18 @@ input[readonly] { background: #f1f5f9; cursor: not-allowed; }
     padding: 12px;
   }
 }
+/* Tutor de la sección que no dicta el curso: puede consultar, no editar */
+.banner-lectura {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 14px;
+  border-radius: 10px;
+  font-size: 13px;
+  margin-bottom: 12px;
+  background: #f5f3ff;
+  color: #5b21b6;
+  border: 1px solid #ddd6fe;
+}
+.banner-lectura mat-icon { font-size: 18px; width: 18px; height: 18px; flex: none; }
+.input-solo-lectura { background: #f8fafc; cursor: default; }

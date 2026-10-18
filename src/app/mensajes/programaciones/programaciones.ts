@@ -13,6 +13,7 @@ import {
   ProgramacionPayload,
   TipoProgramacion
 } from '../../models/mensaje.model';
+import { mensajeErrorHttp, notificarErrorAccion, notificarErrorCarga } from '../../shared/notificar-error';
 
 const DIAS_SEMANA = ['Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado', 'Domingo'];
 
@@ -90,7 +91,7 @@ export class ProgramacionesEnvio implements OnInit {
       error: (err) => {
         this.cargando = false;
         this.cdr.detectChanges();
-        Swal.fire({ icon: 'error', title: 'No se pudieron cargar las programaciones', text: err?.error?.message || '' });
+        notificarErrorCarga(err, 'No se pudieron cargar las programaciones');
       }
     });
   }
@@ -200,7 +201,7 @@ export class ProgramacionesEnvio implements OnInit {
         const errores = err?.error?.errors;
         const primero = errores ? Object.values(errores)[0] : null;
         this.errorFormulario = (Array.isArray(primero) ? primero[0] : primero) as string
-          || err?.error?.message || 'No se pudo guardar la programación.';
+          || mensajeErrorHttp(err, 'No se pudo guardar la programación.');
         this.cdr.detectChanges();
       }
     });
@@ -211,11 +212,7 @@ export class ProgramacionesEnvio implements OnInit {
     this.mensajesService.actualizarProgramacion(p.id_programacion, payload).subscribe({
       next: () => this.cargar(),
       error: (err) => {
-        const errores = err?.error?.errors;
-        Swal.fire({
-          icon: 'error', title: 'No se pudo cambiar el estado',
-          text: (errores && Object.values(errores)[0] as string) || err?.error?.message || ''
-        });
+        notificarErrorAccion(err, 'No se pudo cambiar el estado');
       }
     });
   }
@@ -233,7 +230,7 @@ export class ProgramacionesEnvio implements OnInit {
       if (!r.isConfirmed) return;
       this.mensajesService.eliminarProgramacion(p.id_programacion).subscribe({
         next: () => this.cargar(),
-        error: (err) => Swal.fire({ icon: 'error', title: 'No se pudo eliminar', text: err?.error?.message || '' })
+        error: (err) => notificarErrorAccion(err, 'No se pudo eliminar')
       });
     });
   }

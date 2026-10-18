@@ -74,15 +74,6 @@
 }
 
 /* ===== Estados ===== */
-.estado {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  color: #64748b;
-  font-size: 13px;
-  padding: 12px 0;
-}
-
 .vacio {
   text-align: center;
   color: #94a3b8;

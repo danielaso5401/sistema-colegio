@@ -4,6 +4,7 @@ import { Chart } from 'chart.js/auto';
 import { MatIcon } from "@angular/material/icon";
 
 import { DashboardService } from '../services/dashboard';
+import { notificarErrorCarga } from '../shared/notificar-error';
 import {
   AlertaDashboard,
   ClaveMetrica,
@@ -76,7 +77,7 @@ export class Dashboard implements OnInit, OnDestroy {
       },
       error: (err) => {
         this.cargando = false;
-        this.error = err?.error?.message || 'No se pudo cargar el dashboard.';
+        this.error = notificarErrorCarga(err, 'No se pudo cargar el dashboard.');
         this.cdr.detectChanges();
       }
     });

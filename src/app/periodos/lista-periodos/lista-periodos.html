@@ -11,16 +11,7 @@
     </button>
   </div>
 
-  <div class="estado-carga" *ngIf="cargando">Cargando períodos...</div>
-
-  <div class="estado-carga error" *ngIf="!cargando && error">
-    <span>{{ error }}</span>
-    <button type="button" (click)="cargar()">Reintentar</button>
-  </div>
-
-  <ng-container *ngIf="!cargando && !error">
-
-    <div class="resumen-grid">
+    <div class="resumen-grid" *ngIf="!cargando && !error">
       <div class="resumen-card vigente" *ngIf="periodoVigente as v; else sinVigente">
         <div class="resumen-icono"><mat-icon>event_available</mat-icon></div>
         <div class="resumen-info">
@@ -62,7 +53,7 @@
       </div>
     </div>
 
-    <div class="table-responsive" *ngIf="periodos.length > 0; else vacio">
+    <div class="table-responsive" *ngIf="cargando || error || periodos.length > 0; else vacio">
       <table class="periodos-table">
         <thead>
           <tr>
@@ -76,6 +67,12 @@
           </tr>
         </thead>
         <tbody>
+          <tr *ngIf="cargando || error">
+            <td colspan="7">
+              <app-estado-grilla [cargando]="cargando" [error]="error" texto="Cargando períodos..." (reintentar)="cargar()"></app-estado-grilla>
+            </td>
+          </tr>
+          <ng-container *ngIf="!cargando && !error">
           <tr *ngFor="let p of pag.pagina(periodos)" [class.fila-vigente]="estado(p) === 'vigente'">
             <td class="col-anio">{{ p.anio }}</td>
             <td>{{ p.descripcion || '—' }}</td>
@@ -94,10 +91,11 @@
               </div>
             </td>
           </tr>
+          </ng-container>
         </tbody>
       </table>
     </div>
-    <app-paginador [pag]="pag" [total]="periodos.length"></app-paginador>
+    <app-paginador [pag]="pag" [total]="cargando || error ? 0 : periodos.length"></app-paginador>
 
     <ng-template #vacio>
       <div class="vacio">
@@ -106,5 +104,4 @@
       </div>
     </ng-template>
 
-  </ng-container>
 </div>

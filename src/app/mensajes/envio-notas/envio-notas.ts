@@ -13,6 +13,7 @@ import { Paginacion } from '../../shared/paginacion';
 import { Paginador } from '../../shared/paginador/paginador';
 import { CatalogoGrado, CatalogoNivel, CatalogoPeriodo, CatalogoSeccion } from '../../models/academico.model';
 import { AlumnoBoleta, Bimestre, BoletasSeccion, FiltroBoletas } from '../../models/mensaje.model';
+import { notificarErrorAccion, notificarErrorCarga } from '../../shared/notificar-error';
 
 const BIMESTRES: { value: Bimestre; label: string }[] = [
   { value: 'I', label: 'Bimestre I' },
@@ -118,7 +119,7 @@ export class EnvioNotas implements OnInit {
       error: (err) => {
         this.cargandoCatalogo = false;
         this.cdr.detectChanges();
-        Swal.fire({ icon: 'error', title: 'No se pudo cargar el catálogo académico', text: err?.error?.message || '' });
+        notificarErrorCarga(err, 'No se pudo cargar el catálogo académico');
       }
     });
   }
@@ -164,7 +165,7 @@ export class EnvioNotas implements OnInit {
       error: (err) => {
         this.cargando = false;
         this.cdr.detectChanges();
-        Swal.fire({ icon: 'error', title: 'No se pudieron cargar las notas', text: err?.error?.message || '' });
+        notificarErrorCarga(err, 'No se pudieron cargar las notas');
       }
     });
   }
@@ -232,7 +233,7 @@ export class EnvioNotas implements OnInit {
         error: (err) => {
           this.enviando = false;
           this.cdr.detectChanges();
-          Swal.fire({ icon: 'error', title: 'No se pudieron enviar las boletas', text: err?.error?.message || '' });
+          notificarErrorAccion(err, 'No se pudieron enviar las boletas');
         }
       });
     });

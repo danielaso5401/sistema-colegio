@@ -2,7 +2,6 @@ import { ChangeDetectorRef, Component, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { MatIconModule } from '@angular/material/icon';
-import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { forkJoin, of } from 'rxjs';
 import Swal from 'sweetalert2';
 
@@ -10,6 +9,8 @@ import { MensajesService } from '../../services/mensajes';
 import { StudentService } from '../../services/student';
 import { Paginacion } from '../../shared/paginacion';
 import { Paginador } from '../../shared/paginador/paginador';
+import { EstadoGrilla } from '../../shared/estado-grilla/estado-grilla';
+import { notificarErrorAccion, notificarErrorCarga } from '../../shared/notificar-error';
 import { AuthService } from '../../services/auth';
 import { EstadoGmailPanel } from '../estado-gmail/estado-gmail';
 import { ProgramacionesEnvio } from '../programaciones/programaciones';
@@ -50,7 +51,7 @@ const MESES = [
 @Component({
   selector: 'app-lista-mensajes',
   standalone: true,
-  imports: [CommonModule, FormsModule, MatIconModule, MatProgressSpinnerModule, Paginador, EstadoGmailPanel, ProgramacionesEnvio, EnvioNotas],
+  imports: [CommonModule, FormsModule, MatIconModule, Paginador, EstadoGrilla, EstadoGmailPanel, ProgramacionesEnvio, EnvioNotas],
   templateUrl: './lista-mensajes.html',
   styleUrl: './lista-mensajes.css'
 })
@@ -79,6 +80,7 @@ export class ListaMensajes implements OnInit {
   // 403 a los demás), así que los demás entran directo a Carné.
   pestanaActiva: Pestana = this.esAdmin ? 'recordatorios' : 'carnet';
   cargando = true;
+  error = '';
 
   cambiarPestana(p: Pestana): void {
     this.pestanaActiva = p;
@@ -151,7 +153,7 @@ export class ListaMensajes implements OnInit {
         },
         error: (err) => {
           this.enviandoRecordatorios = false;
-          Swal.fire({ icon: 'error', title: 'No se pudieron enviar los recordatorios', text: err?.error?.message || '' });
+          notificarErrorAccion(err, 'No se pudieron enviar los recordatorios');
           this.cdr.detectChanges();
         }
       });
@@ -188,7 +190,7 @@ export class ListaMensajes implements OnInit {
       },
       error: (err) => {
         this.enviandoCarnetId = null;
-        Swal.fire({ icon: 'error', title: 'No se pudo enviar el carné', text: err?.error?.message || 'Intenta nuevamente.' });
+        notificarErrorAccion(err, 'No se pudo enviar el carné');
         this.cdr.detectChanges();
       }
     });
@@ -228,7 +230,7 @@ export class ListaMensajes implements OnInit {
       },
       error: (err) => {
         this.enviandoAsistencia = false;
-        Swal.fire({ icon: 'error', title: 'No se pudo enviar el reporte', text: err?.error?.message || 'Intenta nuevamente.' });
+        notificarErrorAccion(err, 'No se pudo enviar el reporte');
         this.cdr.detectChanges();
       }
     });
@@ -237,18 +239,21 @@ export class ListaMensajes implements OnInit {
   // ===== Historial =====
   logs: MessageLog[] = [];
   cargandoLogs = false;
+  errorLogs = '';
   filtroTipoLog: TipoMensaje | '' = '';
 
   cargarLogs(): void {
     this.cargandoLogs = true;
+    this.errorLogs = '';
     this.mensajesService.getLogs(this.filtroTipoLog ? { tipo: this.filtroTipoLog } : undefined).subscribe({
       next: (resp) => {
         this.logs = resp.data ?? [];
         this.cargandoLogs = false;
         this.cdr.detectChanges();
       },
-      error: () => {
+      error: (err) => {
         this.cargandoLogs = false;
+        this.errorLogs = notificarErrorCarga(err, 'No se pudo cargar el historial de envíos.');
         this.cdr.detectChanges();
       }
     });
@@ -256,7 +261,12 @@ export class ListaMensajes implements OnInit {
 
   // ===== Carga inicial =====
   ngOnInit(): void {
+    this.cargarDatos();
+  }
+
+  cargarDatos(): void {
     this.cargando = true;
+    this.error = '';
 
     const sinPagos = of({ data: { pendientes: [], vencidos: [] } } as unknown as ApiResponse<{ pendientes: PagoRecordatorio[]; vencidos: PagoRecordatorio[] }>);
 
@@ -277,9 +287,8 @@ export class ListaMensajes implements OnInit {
         this.cdr.detectChanges();
       },
       error: (err) => {
-        console.error('Error al cargar el módulo de mensajes', err);
         this.cargando = false;
-        Swal.fire({ icon: 'error', title: 'No se pudo cargar el módulo', text: err?.error?.message || '' });
+        this.error = notificarErrorCarga(err, 'No se pudo cargar el módulo de mensajes.');
         this.cdr.detectChanges();
       }
     });
@@ -291,7 +300,8 @@ export class ListaMensajes implements OnInit {
         this.pendientes = resp.data?.pendientes ?? [];
         this.vencidos = resp.data?.vencidos ?? [];
         this.cdr.detectChanges();
-      }
+      },
+      error: (err) => notificarErrorCarga(err, 'No se pudieron actualizar los pagos pendientes.')
     });
   }
 

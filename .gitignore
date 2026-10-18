@@ -42,3 +42,9 @@ __screenshots__/
 # System files
 .DS_Store
 Thumbs.db
+
+# Graphify (grafo de conocimiento del código: se regenera con `graphify update .`)
+graphify-out/
+graphify-out-*/
+.graphify/
+.graphify_*

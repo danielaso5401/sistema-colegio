@@ -111,11 +111,12 @@
     </div>
 
     <p class="error-mensaje" *ngIf="errorMensaje">{{ errorMensaje }}</p>
+    <app-estado-formulario [cargando]="cargandoCatalogo" [error]="errorCatalogo" texto="Cargando cursos, grados, secciones y períodos..." (reintentar)="cargarCatalogo()"></app-estado-formulario>
   </div>
 
   <div class="modal-footer">
     <button class="btn-secondary" (click)="cancelar()">Cancelar</button>
-    <button class="btn-primary" [disabled]="loading" (click)="guardar()">
+    <button class="btn-primary" [disabled]="loading || !datosListos" (click)="guardar()">
       {{ loading ? 'Creando...' : 'Crear Profesor' }}
     </button>
   </div>

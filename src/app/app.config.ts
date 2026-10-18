@@ -12,6 +12,7 @@ import { routes } from './app.routes';
 import { authInterceptor } from './interceptors/auth.interceptor';
 import { errorInterceptor } from './interceptors/error-interceptor';
 import { PaginadorIntlEs } from './shared/paginador-intl';
+import { bloqueoInterceptor } from './shared/bloqueo/bloqueo';
 
 export const appConfig: ApplicationConfig = {
   providers: [
@@ -24,6 +25,7 @@ export const appConfig: ApplicationConfig = {
       withInterceptors([
         authInterceptor,
         errorInterceptor,
+        bloqueoInterceptor,
       ])
     )
   ]

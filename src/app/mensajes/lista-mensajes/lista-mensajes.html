@@ -7,11 +7,11 @@
     </div>
   </div>
 
-  <div class="loading-catalogo" *ngIf="cargando">
-    <mat-spinner diameter="18"></mat-spinner> Cargando...
+  <div class="estado-tablero" *ngIf="cargando || error">
+    <app-estado-grilla [cargando]="cargando" [error]="error" texto="Cargando mensajes..." (reintentar)="cargarDatos()"></app-estado-grilla>
   </div>
 
-  <ng-container *ngIf="!cargando">
+  <ng-container *ngIf="!cargando && !error">
 
     <!-- Pestañas -->
     <div class="tabs-nav">
@@ -253,16 +253,14 @@
         </div>
       </div>
 
-      <div class="loading-catalogo" *ngIf="cargandoLogs">
-        <mat-spinner diameter="18"></mat-spinner> Cargando historial...
-      </div>
+      <app-estado-grilla [cargando]="cargandoLogs" [error]="errorLogs" texto="Cargando historial..." (reintentar)="cargarLogs()"></app-estado-grilla>
 
-      <div class="empty-state" *ngIf="!cargandoLogs && logs.length === 0">
+      <div class="empty-state" *ngIf="!cargandoLogs && !errorLogs && logs.length === 0">
         <mat-icon>mail</mat-icon>
         <p>Aún no se ha enviado ningún correo.</p>
       </div>
 
-      <table class="tabla-mensajes" *ngIf="!cargandoLogs && logs.length > 0">
+      <table class="tabla-mensajes" *ngIf="!cargandoLogs && !errorLogs && logs.length > 0">
         <thead>
           <tr>
             <th>Fecha</th>
@@ -290,7 +288,7 @@
           </tr>
         </tbody>
       </table>
-      <app-paginador [pag]="pagLogs" [total]="logs.length"></app-paginador>
+      <app-paginador [pag]="pagLogs" [total]="cargandoLogs || errorLogs ? 0 : logs.length"></app-paginador>
     </div>
 
     <!-- ===== Estado de la API de Gmail (solo administrador) ===== -->

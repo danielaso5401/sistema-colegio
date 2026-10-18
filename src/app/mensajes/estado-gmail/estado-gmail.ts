@@ -5,6 +5,7 @@ import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 
 import { MensajesService } from '../../services/mensajes';
 import { EstadoGmail, EstadoGmailApi } from '../../models/mensaje.model';
+import { mensajeErrorHttp } from '../../shared/notificar-error';
 
 const PRESENTACION: Record<EstadoGmailApi, { titulo: string; detalle: string; icono: string; clase: string }> = {
   CONECTADO: {
@@ -65,7 +66,7 @@ export class EstadoGmailPanel implements OnInit {
       },
       error: (err) => {
         this.cargando = false;
-        this.error = err?.error?.message || 'No se pudo obtener el estado de la API de Gmail.';
+        this.error = mensajeErrorHttp(err, 'No se pudo obtener el estado de la API de Gmail.');
         this.cdr.detectChanges();
       }
     });
@@ -85,7 +86,7 @@ export class EstadoGmailPanel implements OnInit {
         this.probando = false;
         this.resultadoPrueba = {
           ok: false,
-          mensaje: err?.error?.message || 'No se pudo contactar a Google.',
+          mensaje: mensajeErrorHttp(err, 'No se pudo contactar a Google.'),
           fecha: new Date()
         };
         this.cdr.detectChanges();

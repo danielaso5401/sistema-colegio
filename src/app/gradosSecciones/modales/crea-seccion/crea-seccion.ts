@@ -7,6 +7,8 @@ import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { AcademicoService } from '../../../services/academico';
 import { ProfesoresService } from '../../../services/profesores';
 import { Profesor } from '../../../models/profesor.model';
+import { mensajeErrorHttp, notificarErrorCarga } from '../../../shared/notificar-error';
+import { EstadoFormulario } from '../../../shared/estado-formulario/estado-formulario';
 
 export interface CreaSeccionData {
   id_grado: number;
@@ -16,7 +18,7 @@ export interface CreaSeccionData {
 @Component({
   selector: 'app-crea-seccion',
   standalone: true,
-  imports: [CommonModule, FormsModule, MatProgressSpinnerModule],
+  imports: [CommonModule, FormsModule, MatProgressSpinnerModule, EstadoFormulario],
   templateUrl: './crea-seccion.html',
   styleUrl: './crea-seccion.css'
 })
@@ -30,6 +32,12 @@ export class CreaSeccion implements OnInit {
   errorMensaje = '';
 
   cargandoProfesores = true;
+  errorProfesores = '';
+
+  /** Sin la lista de profesores para el tutor el formulario queda incompleto: no se permite guardar. */
+  get datosListos(): boolean {
+    return !this.cargandoProfesores && !this.errorProfesores;
+  }
   profesores: Profesor[] = [];
 
   seccion = {
@@ -44,6 +52,14 @@ export class CreaSeccion implements OnInit {
   ) {}
 
   ngOnInit(): void {
+    this.cargarProfesores();
+  }
+
+  cargarProfesores(): void {
+    this.cargandoProfesores = true;
+    this.errorProfesores = '';
+    this.errorMensaje = '';
+    this.cdr.detectChanges();
     this.profesoresService.getProfesores().subscribe({
       next: (profesores) => {
         this.profesores = profesores;
@@ -51,8 +67,8 @@ export class CreaSeccion implements OnInit {
         this.cdr.detectChanges();
       },
       error: (err) => {
-        console.error('Error al cargar el catálogo de profesores', err);
         this.cargandoProfesores = false;
+        this.errorProfesores = notificarErrorCarga(err, 'No se pudo cargar la lista de profesores para el tutor.');
         this.cdr.detectChanges();
       }
     });
@@ -64,7 +80,7 @@ export class CreaSeccion implements OnInit {
   }
 
   guardar(): void {
-    if (!this.validarFormulario()) return;
+    if (!this.datosListos || !this.validarFormulario()) return;
 
     this.loading = true;
     this.errorMensaje = '';
@@ -81,7 +97,7 @@ export class CreaSeccion implements OnInit {
       },
       error: (err) => {
         this.loading = false;
-        this.errorMensaje = err?.error?.message || 'Ocurrió un error al crear la sección. Intenta de nuevo.';
+        this.errorMensaje = mensajeErrorHttp(err, 'Ocurrió un error al crear la sección. Intenta de nuevo.');
         console.error(err);
       }
     });

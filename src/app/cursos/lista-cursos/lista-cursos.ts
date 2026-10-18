@@ -12,6 +12,8 @@ import { CrearCursos } from '../modales/crear-cursos/crear-cursos';
 import { AccesoService } from '../../services/acceso';
 import { Paginacion } from '../../shared/paginacion';
 import { Paginador } from '../../shared/paginador/paginador';
+import { EstadoGrilla } from '../../shared/estado-grilla/estado-grilla';
+import { notificarErrorAccion, notificarErrorCarga } from '../../shared/notificar-error';
 
 export interface Curso {
   id_curso: number;
@@ -38,7 +40,8 @@ export interface Curso {
     CommonModule,
     FormsModule,
     MatIconModule,
-    Paginador
+    Paginador,
+    EstadoGrilla
   ],
   templateUrl: './lista-cursos.html',
   styleUrl: './lista-cursos.css',
@@ -62,6 +65,8 @@ export class ListaCursos implements OnInit {
   estados = ['ACTIVO', 'INACTIVO'];
 
   cursos: Curso[] = [];
+  cargando = true;
+  error = '';
 
   ngOnInit(): void {
     this.obtenerCursos();
@@ -69,22 +74,26 @@ export class ListaCursos implements OnInit {
   }
 
   obtenerCursos(): void {
+    this.cargando = true;
+    this.error = '';
 
     this.courseService.getAll().subscribe({
 
       next: (response: any[]) => {
 
         this.cursos = response;
-        this.cdr.detectChanges();
-        console.log('Cursos obtenidos:', this.cursos);
         // Llena automáticamente el combo de niveles
         this.niveles = [
           ...new Set(this.cursos.map(c => c.nivel))
         ];
+        this.cargando = false;
+        this.cdr.detectChanges();
       },
 
       error: (err) => {
-        console.error('Error al obtener cursos', err);
+        this.cargando = false;
+        this.error = notificarErrorCarga(err, 'No se pudieron cargar los cursos.');
+        this.cdr.detectChanges();
       }
 
     });
@@ -166,15 +175,19 @@ export class ListaCursos implements OnInit {
 
       if(result){
 
-        this.courseService.delete(curso.id_curso).subscribe(() => {
+        this.courseService.delete(curso.id_curso).subscribe({
 
-          this.obtenerCursos();
-          this.cdr.detectChanges();
-          Swal.fire({
-            icon: 'success',
-            title: 'Curso eliminado',
-            text: 'El curso fue eliminado correctamente'
-          });
+          next: () => {
+            this.obtenerCursos();
+            this.cdr.detectChanges();
+            Swal.fire({
+              icon: 'success',
+              title: 'Curso eliminado',
+              text: 'El curso fue eliminado correctamente'
+            });
+          },
+
+          error: (err) => notificarErrorAccion(err, 'No se pudo eliminar el curso')
 
         });
 

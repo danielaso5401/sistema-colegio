@@ -1,10 +1,11 @@
 import { ChangeDetectorRef, Component, EventEmitter, Input, OnChanges, Output, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { MatIconModule } from '@angular/material/icon';
-import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 
 import { NotaService } from '../../services/nota';
 import { Bimestre, CursoLibreta, LibretaAlumno } from '../../models/nota.model';
+import { EstadoGrilla } from '../../shared/estado-grilla/estado-grilla';
+import { notificarErrorCarga } from '../../shared/notificar-error';
 
 /**
  * Libreta de un alumno: todos sus cursos con nota en los cuatro bimestres, con el detalle
@@ -14,7 +15,7 @@ import { Bimestre, CursoLibreta, LibretaAlumno } from '../../models/nota.model';
 @Component({
   selector: 'app-libreta-alumno',
   standalone: true,
-  imports: [CommonModule, MatIconModule, MatProgressSpinnerModule],
+  imports: [CommonModule, MatIconModule, EstadoGrilla],
   templateUrl: './libreta-alumno.html',
   styleUrl: './libreta-alumno.css'
 })
@@ -42,7 +43,7 @@ export class LibretaAlumnoView implements OnChanges {
     this.cargar();
   }
 
-  private cargar(): void {
+  cargar(): void {
     this.cargando = true;
     this.errorMensaje = '';
     this.libreta = null;
@@ -62,7 +63,7 @@ export class LibretaAlumnoView implements OnChanges {
       },
       error: (err) => {
         if (id !== this.idMatricula) return;
-        this.errorMensaje = err?.error?.message || 'No se pudieron cargar las notas del alumno.';
+        this.errorMensaje = notificarErrorCarga(err, 'No se pudieron cargar las notas del alumno.');
         this.cargando = false;
         this.cdr.detectChanges();
       }

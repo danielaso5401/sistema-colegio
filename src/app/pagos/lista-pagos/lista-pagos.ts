@@ -13,6 +13,8 @@ import { MatTooltipModule } from '@angular/material/tooltip';
 import Swal from 'sweetalert2';
 import { Paginacion } from '../../shared/paginacion';
 import { Paginador } from '../../shared/paginador/paginador';
+import { EstadoGrilla } from '../../shared/estado-grilla/estado-grilla';
+import { notificarErrorAccion, notificarErrorCarga } from '../../shared/notificar-error';
 
 import { AcademicoService } from '../../services/academico';
 import { StudentService } from '../../services/student';
@@ -58,7 +60,8 @@ interface AlumnoVista {
     MatTableModule,
     MatProgressSpinnerModule,
     MatTooltipModule,
-    Paginador
+    Paginador,
+    EstadoGrilla
   ],
   templateUrl: './lista-pagos.html',
   styleUrl: './lista-pagos.css'
@@ -141,7 +144,8 @@ export class ListaPagos implements OnInit {
   filasForm = this.fb.array<FormGroup>([]);
   busquedaLocal = '';
 
-  cargandoPagos = false;
+  cargandoPagos = true;
+  errorPagos = '';
   guardando = false;
 
   ngOnInit(): void {
@@ -331,8 +335,8 @@ export class ListaPagos implements OnInit {
         this.cdr.detectChanges();
       },
       error: (err) => {
-        console.error('Error al cargar el catálogo académico', err);
         this.cargandoCatalogo = false;
+        notificarErrorCarga(err, 'No se pudo cargar el catálogo para los filtros.');
         this.cdr.detectChanges();
       }
     });
@@ -396,6 +400,7 @@ export class ListaPagos implements OnInit {
 
   cargarPagos(): void {
     this.cargandoPagos = true;
+    this.errorPagos = '';
 
     forkJoin({
       pagos: this.pagoService.listarTodos(),
@@ -429,13 +434,8 @@ export class ListaPagos implements OnInit {
         this.cdr.detectChanges();
       },
       error: (err) => {
-        console.error('Error al cargar los pagos', err);
         this.cargandoPagos = false;
-        Swal.fire({
-          icon: 'error',
-          title: 'No se pudieron cargar los pagos',
-          text: err?.error?.message || 'Verifica la conexión con el servidor e intenta nuevamente.'
-        });
+        this.errorPagos = notificarErrorCarga(err, 'No se pudieron cargar los pagos.');
         this.cdr.detectChanges();
       }
     });
@@ -590,11 +590,7 @@ export class ListaPagos implements OnInit {
       },
       error: (err) => {
         this.guardando = false;
-        Swal.fire({
-          icon: 'error',
-          title: 'No se pudo guardar',
-          text: err?.error?.message || 'Intenta nuevamente.'
-        });
+        notificarErrorAccion(err, 'No se pudo guardar');
       }
     });
   }
@@ -637,11 +633,7 @@ export class ListaPagos implements OnInit {
           this.cargarPagos();
         },
         error: (err) => {
-          Swal.fire({
-            icon: 'error',
-            title: 'No se pudo anular el cobro',
-            text: err?.error?.message || 'Intenta nuevamente.'
-          });
+          notificarErrorAccion(err, 'No se pudo anular el cobro');
         }
       });
     });

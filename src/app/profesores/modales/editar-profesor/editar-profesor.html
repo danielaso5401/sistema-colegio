@@ -17,7 +17,9 @@
     <button class="btn-close" (click)="cancelar()">✕</button>
   </div>
 
-  <div class="form-scroll" *ngIf="!cargandoDatos">
+  <app-estado-formulario class="estado-catalogo" *ngIf="errorDatos" [error]="errorDatos" (reintentar)="cargarDatos()"></app-estado-formulario>
+
+  <div class="form-scroll" *ngIf="datosListos">
     <div class="form-grid">
       <div class="form-group">
         <label>Nombres *</label>
@@ -120,7 +122,7 @@
 
   <div class="modal-footer" *ngIf="!cargandoDatos">
     <button class="btn-secondary" (click)="cancelar()">Cancelar</button>
-    <button class="btn-primary" [disabled]="guardando" (click)="guardar()">
+    <button class="btn-primary" [disabled]="guardando || !datosListos" (click)="guardar()">
       {{ guardando ? 'Guardando...' : 'Guardar Cambios' }}
     </button>
   </div>

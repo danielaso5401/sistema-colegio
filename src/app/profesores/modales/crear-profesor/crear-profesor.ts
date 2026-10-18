@@ -9,11 +9,13 @@ import { AcademicoService } from '../../../services/academico';
 import { CatalogoCurso, CatalogoGrado, CatalogoNivel, CatalogoPeriodo, CatalogoSeccion } from '../../../models/academico.model';
 import { AsignacionPayload, CrearProfesorPayload } from '../../../models/profesor.model';
 import { MatIconModule } from '@angular/material/icon';
+import { mensajeErrorHttp, notificarErrorCarga } from '../../../shared/notificar-error';
+import { EstadoFormulario } from '../../../shared/estado-formulario/estado-formulario';
 @Component({
   selector: 'app-crear-profesor',
   templateUrl: './crear-profesor.html',
   styleUrls: ['./crear-profesor.css'],
-  imports: [CommonModule, FormsModule, MatProgressSpinnerModule, MatIconModule],
+  imports: [CommonModule, FormsModule, MatProgressSpinnerModule, MatIconModule, EstadoFormulario],
 })
 export class CrearProfesor implements OnInit {
 
@@ -25,6 +27,13 @@ export class CrearProfesor implements OnInit {
 
   loading = false;
   errorMensaje = '';
+  // Catálogo de las asignaciones (curso / grado / sección / período): sin él no se permite guardar.
+  cargandoCatalogo = true;
+  errorCatalogo = '';
+
+  get datosListos(): boolean {
+    return !this.cargandoCatalogo && !this.errorCatalogo;
+  }
 
   // Catálogo cargado desde /academic/levels|academic-periods|grades|sections|course-list/
   niveles: CatalogoNivel[] = [];
@@ -57,6 +66,13 @@ export class CrearProfesor implements OnInit {
   ) {}
 
   ngOnInit(): void {
+    this.cargarCatalogo();
+  }
+
+  cargarCatalogo(): void {
+    this.cargandoCatalogo = true;
+    this.errorCatalogo = '';
+    this.cdr.markForCheck();
     forkJoin({
       niveles: this.academicoService.getNiveles(),
       periodos: this.academicoService.getPeriodos(),
@@ -73,9 +89,14 @@ export class CrearProfesor implements OnInit {
 
         this.periodoActualId = this.academicoService.periodoActual(periodos)?.id ?? 0;
         this.assignments.forEach(a => { if (!a.periodo) a.periodo = this.periodoActualId; });
+        this.cargandoCatalogo = false;
         this.cdr.markForCheck();
       },
-      error: (err) => console.error('Error al cargar el catálogo académico', err)
+      error: (err) => {
+        this.cargandoCatalogo = false;
+        this.errorCatalogo = notificarErrorCarga(err, 'No se pudo cargar el catálogo académico.');
+        this.cdr.markForCheck();
+      }
     });
   }
 
@@ -115,7 +136,7 @@ export class CrearProfesor implements OnInit {
   }
 
   guardar(): void {
-    if (!this.validarFormulario()) return;
+    if (!this.datosListos || !this.validarFormulario()) return;
 
     this.loading = true;
     this.errorMensaje = '';
@@ -139,8 +160,9 @@ export class CrearProfesor implements OnInit {
       },
       error: (err) => {
         this.loading = false;
-        this.errorMensaje = 'Ocurrió un error al crear el profesor. Intenta de nuevo.';
+        this.errorMensaje = mensajeErrorHttp(err, 'Ocurrió un error al crear el profesor. Intenta de nuevo.');
         console.error(err);
+        this.cdr.markForCheck();
       }
     });
   }

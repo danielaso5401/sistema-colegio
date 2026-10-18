@@ -10,6 +10,8 @@ import Swal from 'sweetalert2';
 import { HorarioService } from '../../../services/horario';
 import { ProfesoresService } from '../../../services/profesores';
 import { Asignacion, Aula, DiaSemana, HorarioPayload } from '../../../models/horario.model';
+import { mensajeErrorHttp, notificarErrorCarga } from '../../../shared/notificar-error';
+import { EstadoFormulario } from '../../../shared/estado-formulario/estado-formulario';
 
 export interface HorarioModalData {
   idHorario?: number;
@@ -26,7 +28,7 @@ export interface HorarioModalData {
 @Component({
   selector: 'app-horario-modal',
   standalone: true,
-  imports: [CommonModule, FormsModule, MatIconModule, MatProgressSpinnerModule],
+  imports: [CommonModule, FormsModule, MatIconModule, MatProgressSpinnerModule, EstadoFormulario],
   templateUrl: './horario-modal.html',
   styleUrl: './horario-modal.css'
 })
@@ -48,6 +50,12 @@ export class HorarioModal implements OnInit {
   ];
 
   cargando = true;
+  // Asignaciones / aulas / profesores de los selects: sin ellos no se permite guardar.
+  errorCatalogo = '';
+
+  get datosListos(): boolean {
+    return !this.cargando && !this.errorCatalogo;
+  }
   guardando = false;
   eliminando = false;
   errorMensaje = '';
@@ -79,6 +87,13 @@ export class HorarioModal implements OnInit {
   }
 
   ngOnInit(): void {
+    this.cargarCatalogo();
+  }
+
+  cargarCatalogo(): void {
+    this.cargando = true;
+    this.errorCatalogo = '';
+    this.cdr.detectChanges();
     forkJoin({
       asignaciones: this.horarioService.listarAsignaciones(),
       aulas: this.horarioService.listarAulas(),
@@ -127,9 +142,8 @@ export class HorarioModal implements OnInit {
         this.cdr.detectChanges();
       },
       error: (err) => {
-        console.error('Error al cargar asignaciones/aulas/profesores', err);
         this.cargando = false;
-        this.errorMensaje = 'No se pudo cargar el catálogo. Cierra e intenta de nuevo.';
+        this.errorCatalogo = notificarErrorCarga(err, 'No se pudo cargar el catálogo de asignaciones y aulas.');
         this.cdr.detectChanges();
       }
     });
@@ -181,7 +195,7 @@ export class HorarioModal implements OnInit {
   }
 
   guardar(): void {
-    if (!this.validar()) return;
+    if (!this.datosListos || !this.validar()) return;
 
     this.guardando = true;
     this.errorMensaje = '';
@@ -239,11 +253,8 @@ export class HorarioModal implements OnInit {
   }
 
   private extraerError(err: any): string {
-    const errors = err?.error?.errors;
-    if (!errors) return err?.error?.message || '';
-    if (typeof errors === 'string') return errors;
-    const primerCampo: any = Object.values(errors)[0];
-    return Array.isArray(primerCampo) ? primerCampo[0] : String(primerCampo);
+    if (typeof err?.error?.errors === 'string') return err.error.errors;
+    return mensajeErrorHttp(err, '');
   }
 
   private validar(): boolean {

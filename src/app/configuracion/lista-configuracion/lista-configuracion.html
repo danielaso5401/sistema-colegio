@@ -7,11 +7,11 @@
     </div>
   </div>
 
-  <div class="loading-catalogo" *ngIf="cargando">
-    <mat-spinner diameter="18"></mat-spinner> Cargando configuración...
+  <div class="estado-tablero" *ngIf="cargando || error">
+    <app-estado-grilla [cargando]="cargando" [error]="error" texto="Cargando configuración..." (reintentar)="cargar()"></app-estado-grilla>
   </div>
 
-  <ng-container *ngIf="!cargando">
+  <ng-container *ngIf="!cargando && !error">
 
     <div class="tabs-nav">
       <button type="button" class="tab-nav-btn" [class.active]="pestanaActiva === 'institucion'" (click)="cambiarPestana('institucion')">
@@ -133,9 +133,15 @@
           <h3>Estado del correo</h3>
           <p class="panel-sub">Cómo está enviando el sistema los correos del módulo de Mensajes.</p>
         </div>
-        <button type="button" class="btn-secundario" [disabled]="cargandoCorreo" (click)="refrescarEstadoCorreo()">
-          <mat-icon [class.girando]="cargandoCorreo">refresh</mat-icon> Refrescar
-        </button>
+        <div class="acciones-correo">
+          <button type="button" class="btn-secundario" [disabled]="enviandoPrueba || estadoCorreo?.metodo === 'NINGUNO'"
+                  (click)="enviarCorreoPrueba()" title="Te envía un correo a tu propia dirección con el método activo">
+            <mat-icon>send</mat-icon> {{ enviandoPrueba ? 'Enviando...' : 'Enviar correo de prueba' }}
+          </button>
+          <button type="button" class="btn-secundario" [disabled]="cargandoCorreo" (click)="refrescarEstadoCorreo()">
+            <mat-icon [class.girando]="cargandoCorreo">refresh</mat-icon> Refrescar
+          </button>
+        </div>
       </div>
 
       <ng-container *ngIf="estadoCorreo as e">
@@ -202,34 +208,12 @@
             <mat-icon *ngIf="!guardandoCuenta">save</mat-icon> Guardar perfil
           </button>
         </div>
+        <p class="nota-password">
+          <mat-icon>lock_reset</mat-icon>
+          Para cambiar tu contraseña usa la opción <strong>Cambiar contraseña</strong> del menú lateral, debajo de tu nombre.
+        </p>
       </div>
 
-      <div class="panel-card">
-        <h3>Cambiar contraseña</h3>
-        <p class="panel-sub">La nueva contraseña debe tener al menos 8 caracteres.</p>
-
-        <div class="form-grid">
-          <div class="campo-box campo-box-ancho">
-            <label>Contraseña actual *</label>
-            <input type="password" [(ngModel)]="passwordForm.actual" autocomplete="current-password">
-          </div>
-          <div class="campo-box">
-            <label>Nueva contraseña *</label>
-            <input type="password" [(ngModel)]="passwordForm.nueva" autocomplete="new-password">
-          </div>
-          <div class="campo-box">
-            <label>Confirmar nueva contraseña *</label>
-            <input type="password" [(ngModel)]="passwordForm.confirmar" autocomplete="new-password">
-          </div>
-        </div>
-
-        <div class="panel-acciones">
-          <button type="button" class="btn-primary" [disabled]="cambiandoPassword" (click)="cambiarPassword()">
-            <mat-spinner *ngIf="cambiandoPassword" diameter="16"></mat-spinner>
-            <mat-icon *ngIf="!cambiandoPassword">lock_reset</mat-icon> Cambiar contraseña
-          </button>
-        </div>
-      </div>
     </div>
 
   </ng-container>

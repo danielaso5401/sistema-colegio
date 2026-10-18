@@ -18,7 +18,9 @@
     <button class="btn-close" (click)="cancelar()">✕</button>
   </div>
 
-  <div class="form-scroll" *ngIf="!cargandoCatalogo" [formGroup]="form">
+  <app-estado-formulario class="estado-catalogo" *ngIf="errorCatalogo" [error]="errorCatalogo" (reintentar)="cargarCatalogo()"></app-estado-formulario>
+
+  <div class="form-scroll" *ngIf="datosListos" [formGroup]="form">
     <div class="form-grid">
 
       <div class="form-group">
@@ -84,7 +86,7 @@
 
   <div class="modal-footer" *ngIf="!cargandoCatalogo">
     <button class="btn-secondary" [disabled]="generando" (click)="cancelar()">Cancelar</button>
-    <button class="btn-primary" [disabled]="generando" (click)="generar()">
+    <button class="btn-primary" [disabled]="generando || !datosListos" (click)="generar()">
       {{ generando ? 'Generando...' : 'Generar Cobros' }}
     </button>
   </div>

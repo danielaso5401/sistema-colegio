@@ -11,6 +11,8 @@ import { PeriodoModal, PeriodoModalData } from '../modales/periodo-modal/periodo
 
 import { Paginacion } from '../../shared/paginacion';
 import { Paginador } from '../../shared/paginador/paginador';
+import { EstadoGrilla } from '../../shared/estado-grilla/estado-grilla';
+import { notificarErrorAccion, notificarErrorCarga } from '../../shared/notificar-error';
 const ETIQUETA_ESTADO: Record<EstadoPeriodo, string> = {
   vigente: 'Vigente',
   proximo: 'Próximo',
@@ -20,7 +22,7 @@ const ETIQUETA_ESTADO: Record<EstadoPeriodo, string> = {
 @Component({
   selector: 'app-lista-periodos',
   standalone: true,
-  imports: [CommonModule, MatIconModule, Paginador],
+  imports: [CommonModule, MatIconModule, Paginador, EstadoGrilla],
   templateUrl: './lista-periodos.html',
   styleUrl: './lista-periodos.css'
 })
@@ -53,7 +55,7 @@ export class ListaPeriodos implements OnInit {
       },
       error: (err) => {
         this.cargando = false;
-        this.error = this.periodoService.mensajeError(err, 'No se pudieron cargar los períodos.');
+        this.error = notificarErrorCarga(err, 'No se pudieron cargar los períodos.');
         this.cdr.detectChanges();
       }
     });
@@ -138,11 +140,7 @@ export class ListaPeriodos implements OnInit {
           this.cargar();
         },
         error: (err) => {
-          Swal.fire({
-            icon: 'error',
-            title: 'No se pudo eliminar',
-            text: this.periodoService.mensajeError(err, 'Ocurrió un error al eliminar el período.')
-          });
+          notificarErrorAccion(err, 'No se pudo eliminar', 'Ocurrió un error al eliminar el período.');
         }
       });
     });

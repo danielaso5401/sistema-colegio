@@ -4,7 +4,6 @@ import { MatIconModule } from '@angular/material/icon';
 import { MatButtonModule } from '@angular/material/button';
 import { MatExpansionModule } from '@angular/material/expansion';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
-import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatDialog } from '@angular/material/dialog';
 import { forkJoin } from 'rxjs';
 import Swal from 'sweetalert2';
@@ -19,6 +18,8 @@ import { CreaSeccion } from '../modales/crea-seccion/crea-seccion';
 import { EditaSeccion } from '../modales/edita-seccion/edita-seccion';
 import { EliminaSeccion } from '../modales/elimina-seccion/elimina-seccion';
 import { AccesoService } from '../../services/acceso';
+import { EstadoGrilla } from '../../shared/estado-grilla/estado-grilla';
+import { notificarErrorCarga } from '../../shared/notificar-error';
 
 interface Seccion {
   id: number;
@@ -46,7 +47,7 @@ interface Grado {
     MatButtonModule,
     MatExpansionModule,
     MatProgressBarModule,
-    MatProgressSpinnerModule
+    EstadoGrilla
   ],
   templateUrl: './grados-secciones.html',
   styleUrl: './grados-secciones.css',
@@ -62,7 +63,8 @@ export class GradosSecciones implements OnInit {
 
   protected readonly Math = Math;
 
-  cargando = false;
+  cargando = true;
+  error = '';
   grados: Grado[] = [];
 
   ngOnInit(): void {
@@ -87,6 +89,7 @@ export class GradosSecciones implements OnInit {
 
   cargarDatos(): void {
     this.cargando = true;
+    this.error = '';
 
     forkJoin({
       niveles: this.academicoService.getNiveles(),
@@ -121,13 +124,8 @@ export class GradosSecciones implements OnInit {
         this.cdr.detectChanges();
       },
       error: (err) => {
-        console.error('Error al cargar grados y secciones', err);
         this.cargando = false;
-        Swal.fire({
-          icon: 'error',
-          title: 'No se pudo cargar la estructura académica',
-          text: err?.error?.message || 'Verifica la conexión con el servidor e intenta nuevamente.'
-        });
+        this.error = notificarErrorCarga(err, 'No se pudo cargar la estructura académica.');
         this.cdr.detectChanges();
       }
     });
