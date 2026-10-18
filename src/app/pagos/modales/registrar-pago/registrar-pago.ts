@@ -6,6 +6,7 @@ import { MatIconModule } from '@angular/material/icon';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 
 import { PagoService } from '../../../services/pago';
+import { mensajeErrorHttp } from '../../../shared/notificar-error';
 
 export interface RegistrarPagoData {
   idPago: number;
@@ -59,7 +60,7 @@ export class RegistrarPago {
       },
       error: (err) => {
         this.guardando = false;
-        this.errorMensaje = err?.error?.message || 'No se pudo registrar el pago. Intenta de nuevo.';
+        this.errorMensaje = mensajeErrorHttp(err, 'No se pudo registrar el pago. Intenta de nuevo.');
         console.error(err);
       }
     });

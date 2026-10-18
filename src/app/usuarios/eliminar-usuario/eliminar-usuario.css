@@ -88,3 +88,19 @@
 .btn-peligro mat-icon { font-size: 16px; width: 16px; height: 16px; }
 .btn-peligro:hover:not(:disabled) { background-color: #b91c1c; }
 .btn-peligro:disabled { opacity: 0.6; cursor: not-allowed; }
+.estado-desactivando {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin: 12px 0 0;
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: #fef2f2;
+  color: #b91c1c;
+  font-size: 13px;
+}
+
+/* Spinner blanco dentro del botón rojo */
+.spinner-boton { --mdc-circular-progress-active-indicator-color: #ffffff; --mat-progress-spinner-active-indicator-color: #ffffff; }
+.btn-peligro:disabled { opacity: 0.85; cursor: progress; }

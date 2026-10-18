@@ -3,6 +3,9 @@
 export interface CatalogoPeriodo {
   id: number;
   nombre: string;
+  anio?: number | null;
+  fecha_inicio?: string | null; // YYYY-MM-DD
+  fecha_fin?: string | null;
 }
 
 export interface CatalogoNivel {

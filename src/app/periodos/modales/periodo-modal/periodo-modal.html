@@ -1,0 +1,56 @@
+<div class="modal-container">
+
+  <div class="loading-overlay" *ngIf="loading">
+    <mat-spinner diameter="50"></mat-spinner>
+    <p>Guardando período...</p>
+  </div>
+
+  <div class="modal-header">
+    <div>
+      <h2>{{ esEdicion ? 'Editar Período' : 'Nuevo Período Escolar' }}</h2>
+      <p>{{ esEdicion ? 'Modifica las fechas o la descripción del año escolar.' : 'Registra el año escolar y sus fechas de inicio y fin.' }}</p>
+    </div>
+    <button class="btn-close" (click)="cancelar()">✕</button>
+  </div>
+
+  <div class="form-scroll">
+    <div class="form-grid">
+
+      <div class="form-group">
+        <label>Año *</label>
+        <input type="number" min="2000" max="2100" [(ngModel)]="form.anio" (ngModelChange)="onAnioCambiado()">
+      </div>
+
+      <div class="form-group">
+        <label>Descripción</label>
+        <input [(ngModel)]="form.descripcion" (ngModelChange)="onDescripcionEditada()" placeholder="Ej: Año Escolar 2027">
+      </div>
+
+      <div class="form-group">
+        <label>Fecha de inicio *</label>
+        <input type="date" [(ngModel)]="form.fecha_inicio" (ngModelChange)="onFechaEditada()">
+      </div>
+
+      <div class="form-group">
+        <label>Fecha de fin *</label>
+        <input type="date" [(ngModel)]="form.fecha_fin" (ngModelChange)="onFechaEditada()">
+      </div>
+
+    </div>
+
+    <p class="ayuda" *ngIf="!esEdicion">
+      El período cuyo rango de fechas incluye el día de hoy es el que el sistema toma como vigente
+      (por ejemplo, en el dashboard).
+    </p>
+
+    <p class="error-mensaje" *ngIf="errorMensaje">{{ errorMensaje }}</p>
+  </div>
+
+  <div class="modal-footer">
+    <button class="btn-secondary" [disabled]="loading" (click)="cancelar()">Cancelar</button>
+    <button class="btn-primary" [disabled]="loading" (click)="guardar()">
+      {{ loading ? 'Guardando...' : (esEdicion ? 'Guardar Cambios' : 'Crear Período') }}
+    </button>
+  </div>
+
+</div>

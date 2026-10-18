@@ -1,0 +1,140 @@
+<div class="prog-panel">
+
+  <div class="prog-cabecera">
+    <div>
+      <h3>Envíos automáticos</h3>
+      <p>Programa qué correos se envían solos, con qué frecuencia y en qué fechas. El sistema revisa cada minuto si toca enviar.</p>
+    </div>
+    <button type="button" class="btn-primary" *ngIf="!formularioAbierto && accesoService.puedeCrear('mensajes')" (click)="nueva()">
+      <mat-icon>add</mat-icon> Nueva programación
+    </button>
+  </div>
+
+  <!-- ===== Formulario ===== -->
+  <div class="prog-form" *ngIf="formularioAbierto">
+    <h4>{{ editandoId ? 'Editar programación' : 'Nueva programación' }}</h4>
+
+    <div class="campo">
+      <label>Tipo de correo</label>
+      <div class="opciones-tipo">
+        <button type="button" class="opcion-tipo" *ngFor="let t of tipos" [class.activa]="form.tipo === t.valor" (click)="form.tipo = t.valor">
+          <mat-icon>{{ iconoTipo[t.valor] }}</mat-icon>
+          <span>{{ t.nombre }}</span>
+        </button>
+      </div>
+      <p class="ayuda">{{ ayudaTipo[form.tipo] }}</p>
+    </div>
+
+    <div class="campo">
+      <label>Frecuencia</label>
+      <div class="segmentado">
+        <button type="button" *ngFor="let f of frecuencias" [class.activa]="form.frecuencia === f.valor" (click)="form.frecuencia = f.valor">
+          {{ f.nombre }}
+        </button>
+      </div>
+    </div>
+
+    <div class="fila-campos">
+      <div class="campo" *ngIf="form.frecuencia === 'UNA_VEZ'">
+        <label>Fecha del envío</label>
+        <input type="date" [min]="hoy" [(ngModel)]="form.fecha_envio">
+      </div>
+      <div class="campo" *ngIf="form.frecuencia === 'SEMANAL'">
+        <label>Día de la semana</label>
+        <select [(ngModel)]="form.dia_semana">
+          <option *ngFor="let d of diasSemana; let i = index" [ngValue]="i">{{ d }}</option>
+        </select>
+      </div>
+      <div class="campo" *ngIf="form.frecuencia === 'MENSUAL'">
+        <label>Día del mes (1 a 28)</label>
+        <input type="number" min="1" max="28" [(ngModel)]="form.dia_mes">
+      </div>
+      <div class="campo">
+        <label>Hora</label>
+        <input type="time" [(ngModel)]="form.hora">
+      </div>
+      <div class="campo" *ngIf="form.tipo === 'PAGOS_POR_VENCER'">
+        <label>Avisar con (días de anticipación)</label>
+        <input type="number" min="1" max="30" [(ngModel)]="form.dias_anticipacion">
+      </div>
+    </div>
+
+    <ng-container *ngIf="form.frecuencia !== 'UNA_VEZ'">
+      <label class="check">
+        <input type="checkbox" [(ngModel)]="conVigencia">
+        Limitar a un rango de fechas (vigencia)
+      </label>
+      <div class="fila-campos" *ngIf="conVigencia">
+        <div class="campo">
+          <label>Desde</label>
+          <input type="date" [(ngModel)]="form.vigente_desde">
+        </div>
+        <div class="campo">
+          <label>Hasta</label>
+          <input type="date" [(ngModel)]="form.vigente_hasta">
+        </div>
+      </div>
+    </ng-container>
+
+    <label class="check">
+      <input type="checkbox" [(ngModel)]="form.activo">
+      Programación activa
+    </label>
+
+    <div class="resumen-form">
+      <mat-icon>event_repeat</mat-icon>
+      <span>{{ descripcion(form) }}<ng-container *ngIf="conVigencia && vigencia(form) as v"> · {{ v }}</ng-container></span>
+    </div>
+
+    <p class="error-form" *ngIf="errorFormulario">{{ errorFormulario }}</p>
+
+    <div class="acciones-form">
+      <button type="button" class="btn-secundario" [disabled]="guardando" (click)="cancelar()">Cancelar</button>
+      <button type="button" class="btn-primary" [disabled]="guardando" (click)="guardar()">
+        <mat-icon>save</mat-icon> {{ guardando ? 'Guardando...' : 'Guardar programación' }}
+      </button>
+    </div>
+  </div>
+
+  <!-- ===== Lista ===== -->
+  <div class="estado-carga" *ngIf="cargando"><mat-spinner diameter="18"></mat-spinner> Cargando programaciones...</div>
+
+  <div class="vacio" *ngIf="!cargando && programaciones.length === 0">
+    <mat-icon>schedule_send</mat-icon>
+    <p>No hay envíos programados. Crea uno con «Nueva programación».</p>
+  </div>
+
+  <div class="lista-prog" *ngIf="!cargando && programaciones.length > 0">
+    <div class="prog-item" *ngFor="let p of programaciones" [class.inactiva]="!p.activo">
+      <div class="prog-icono"><mat-icon>{{ iconoTipo[p.tipo] }}</mat-icon></div>
+
+      <div class="prog-info">
+        <div class="prog-titulo">
+          <strong>{{ p.tipo_label }}</strong>
+          <span class="chip" [class.chip-activa]="p.activo">{{ p.activo ? 'Activa' : 'Pausada' }}</span>
+        </div>
+        <span class="prog-desc">{{ descripcion(p) }}<ng-container *ngIf="p.tipo === 'PAGOS_POR_VENCER'"> · pagos que vencen en los próximos {{ p.dias_anticipacion }} días</ng-container></span>
+        <span class="prog-vigencia" *ngIf="vigencia(p) as v"><mat-icon>date_range</mat-icon> {{ v }}</span>
+        <div class="prog-fechas">
+          <span><strong>Próximo envío:</strong> {{ p.activo ? (p.proximo_envio ? fechaHora(p.proximo_envio) : 'ninguno (terminó o fuera de vigencia)') : 'pausada' }}</span>
+          <span><strong>Último envío:</strong> {{ fechaHora(p.ultimo_envio_at) }}<ng-container *ngIf="p.ultimo_resultado"> · {{ p.ultimo_resultado }}</ng-container></span>
+        </div>
+      </div>
+
+      <div class="prog-acciones">
+        <label class="switch" *ngIf="accesoService.puedeEditar('mensajes')" [title]="p.activo ? 'Pausar' : 'Activar'">
+          <input type="checkbox" [checked]="p.activo" (change)="cambiarActivo(p)">
+          <span class="slider"></span>
+        </label>
+        <button type="button" class="btn-icono" title="Editar" *ngIf="accesoService.puedeEditar('mensajes')" (click)="editar(p)">
+          <mat-icon>edit</mat-icon>
+        </button>
+        <button type="button" class="btn-icono btn-borrar" title="Eliminar" *ngIf="accesoService.puedeEliminar('mensajes')" (click)="eliminar(p)">
+          <mat-icon>delete</mat-icon>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <p class="nota">Los envíos usan el método de correo configurado (API de Gmail o SMTP). Cada envío queda registrado en la pestaña Historial.</p>
+</div>

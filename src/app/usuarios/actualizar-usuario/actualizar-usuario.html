@@ -27,7 +27,7 @@
             <label>Email *</label>
             <input type="email" formControlName="email" placeholder="correo@dominio.com" />
             <small class="error" *ngIf="form.get('email')?.touched && form.get('email')?.invalid">
-              Ingresa un email válido
+              {{ form.get('email')?.errors?.['servidor'] || 'Ingresa un email válido' }}
             </small>
           </div>
         </div>
@@ -38,6 +38,9 @@
             <div class="campo">
               <label>Username *</label>
               <input type="text" formControlName="username" placeholder="ej: erikhuaita" />
+              <small class="error" *ngIf="form.get('username')?.errors?.['servidor']">
+                {{ form.get('username')?.errors?.['servidor'] }}
+              </small>
             </div>
             <div class="campo">
               <label>Nueva Contraseña</label>
@@ -51,7 +54,7 @@
                 </button>
               </div>
               <small class="error" *ngIf="form.get('password')?.touched && form.get('password')?.invalid">
-                Mínimo 8 caracteres
+                {{ form.get('password')?.errors?.['servidor'] || 'Mínimo 8 caracteres' }}
               </small>
             </div>
           </div>
@@ -66,8 +69,7 @@
             <div class="campo">
               <label>Rol</label>
               <select formControlName="role">
-                <option value="USER">USER</option>
-                <option value="ADMIN">ADMIN</option>
+                <option *ngFor="let r of roles" [value]="r.valor">{{ r.nombre }}</option>
               </select>
             </div>
             <div class="campo">
@@ -78,9 +80,24 @@
               </select>
             </div>
           </div>
+          <div class="campo campo-ancho" *ngIf="form.value.role === 'DOCENTE'">
+            <label>Profesor vinculado</label>
+            <select formControlName="id_docente">
+              <option [ngValue]="null">Sin vincular (no verá horarios, alumnos ni notas)</option>
+              <option *ngFor="let p of profesores" [ngValue]="p.id_docente">
+                {{ p.apellidos }}, {{ p.nombres }}{{ p.status !== 'ACTIVO' ? ' (inactivo)' : '' }}
+              </option>
+            </select>
+            <small class="error" *ngIf="form.get('id_docente')?.errors?.['servidor']">
+              {{ form.get('id_docente')?.errors?.['servidor'] }}
+            </small>
+            <small class="ayuda-campo">
+              El docente solo verá los horarios, alumnos y cursos de las asignaciones de este profesor.
+            </small>
+          </div>
           <div class="campo campo-ancho">
             <label>Módulos y permisos</label>
-            <app-permisos-grid [role]="form.value.role" [permisosGuardados]="permisosGuardados"></app-permisos-grid>
+            <app-permisos-grid [role]="form.value.role" [permisosGuardados]="permisosGuardados" (estadoCarga)="estadoPermisos = $event"></app-permisos-grid>
           </div>
         </div>
 
@@ -90,6 +107,7 @@
         </div> -->
 
         <p class="error-general" *ngIf="errorMensaje">{{ errorMensaje }}</p>
+        <app-estado-formulario [cargando]="cargandoDatos" [error]="errorDatos" (reintentar)="reintentarCarga()"></app-estado-formulario>
       </form>
     </div>
 
@@ -97,7 +115,7 @@
       <span class="campos-obligatorios">* Campos obligatorios</span>
       <div class="botones">
         <button class="btn-secundario" (click)="cerrarModal()">Cancelar</button>
-        <button class="btn-primario" [disabled]="enviando" (click)="guardar()">
+        <button class="btn-primario" [disabled]="enviando || !datosListos" (click)="guardar()">
           <mat-icon>check</mat-icon> {{ enviando ? 'Guardando...' : 'Guardar Cambios' }}
         </button>
       </div>

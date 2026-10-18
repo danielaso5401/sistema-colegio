@@ -74,15 +74,9 @@
   transform: translateY(-1px);
 }
 
-.loading-catalogo {
-  display: flex;
-  align-items: center;
-  gap: 10px;
+.estado-tablero {
   background: white;
   border: 1px solid #e2e8f0;
-  padding: 10px 16px;
-  font-size: 13px;
-  color: #64748b;
   border-radius: 12px;
   margin-bottom: 14px;
 }
@@ -551,3 +545,46 @@
 .menu-contextual-item-danger mat-icon {
   color: #dc2626;
 }
+
+
+/* ==========================================================
+   TABLET / CELULAR
+========================================================== */
+@media (max-width: 600px) {
+  .gestion-container {
+    padding: 8px 0;
+  }
+
+  .header-row {
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: 12px;
+  }
+
+  .header-acciones {
+    flex-wrap: wrap;
+  }
+
+  .tabs-nav {
+    flex-wrap: wrap;
+  }
+
+  .tab-nav-btn {
+    padding: 8px 10px;
+    font-size: 13px;
+  }
+}
+/* Docente: el contexto ya viene elegido (su horario / su sección de tutoría) */
+.dato-fijo {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  padding: 9px 12px;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  background: #f8fafc;
+  color: #334155;
+  font-size: 14px;
+}
+.dato-fijo mat-icon { font-size: 18px; width: 18px; height: 18px; color: #2563eb; }

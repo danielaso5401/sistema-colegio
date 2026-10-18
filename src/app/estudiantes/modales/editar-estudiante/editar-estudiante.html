@@ -19,7 +19,9 @@
     <p>Cargando datos del estudiante y sus apoderados...</p>
   </div>
 
-  <form *ngIf="!cargandoDatos" (ngSubmit)="guardar()" #estudianteForm="ngForm" class="student-form-modern">
+  <app-estado-formulario class="estado-carga-edicion" *ngIf="errorDatos" [error]="errorDatos" (reintentar)="cargarDatos()"></app-estado-formulario>
+
+  <form *ngIf="datosListos" (ngSubmit)="guardar()" #estudianteForm="ngForm" class="student-form-modern">
 
     <mat-tab-group class="tabs-estudiante" animationDuration="150ms" [(selectedIndex)]="tabActiva">
 
@@ -332,7 +334,7 @@
         Cancelar
       </button>
 
-      <button type="submit" class="btn-submit-modern" [disabled]="guardando">
+      <button type="submit" class="btn-submit-modern" [disabled]="guardando || !datosListos">
         <mat-spinner *ngIf="guardando" diameter="18"></mat-spinner>
         <mat-icon *ngIf="!guardando">save</mat-icon>
         {{ guardando ? 'Guardando...' : 'Guardar Cambios' }}

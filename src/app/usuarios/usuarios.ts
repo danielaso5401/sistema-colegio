@@ -4,7 +4,7 @@ import { FormsModule } from '@angular/forms';
 import { CrearUsuario } from './crear-usuario/crear-usuario';
 import { ActualizarUsuario } from './actualizar-usuario/actualizar-usuario';
 import { UsuariosService } from '../services/usuarios';
-import { Usuario } from '../models/usuario.model';
+import { ROLES_USUARIO, Usuario, nombreRol } from '../models/usuario.model';
 import { MatIconModule } from '@angular/material/icon';
 import { VerUsuario } from './ver-usuario/ver-usuario';
 import { MatDialog } from '@angular/material/dialog';
@@ -13,22 +13,34 @@ import { AuthService } from '../services/auth';
 import { AccesoService } from '../services/acceso';
 import Swal from 'sweetalert2';
 
+import { Paginacion } from '../shared/paginacion';
+import { Paginador } from '../shared/paginador/paginador';
+import { EstadoGrilla } from '../shared/estado-grilla/estado-grilla';
+import { notificarErrorAccion, notificarErrorCarga } from '../shared/notificar-error';
 @Component({
   selector: 'app-usuarios',
   standalone: true,
-  imports: [CommonModule, FormsModule, MatIconModule, CrearUsuario, ActualizarUsuario, VerUsuario],
+  imports: [CommonModule, FormsModule, MatIconModule, CrearUsuario, ActualizarUsuario, VerUsuario, Paginador, EstadoGrilla],
   templateUrl: './usuarios.html',
   styleUrls: ['./usuarios.css']
 })
 
 export class Usuarios implements OnInit {
+
+  readonly roles = ROLES_USUARIO;
+  readonly nombreRol = nombreRol;
+
+  // Paginación de la tabla (solo visual; ver shared/paginacion.ts)
+  pag = new Paginacion();
   usuarios: Usuario[] = [];
   usuariosFiltrados: Usuario[] = [];
+  cargando = true;
+  error = '';
   mostrarModalVer = false;
 
   busqueda = '';
   filtroRol = '';
-  filtroEstado = '';
+  filtroEstado = 'ACTIVO'; // por defecto solo los activos; "Todos los estados" muestra el resto
 
   mostrarModalCrear = false;
   mostrarModalEditar = false;
@@ -51,15 +63,25 @@ export class Usuarios implements OnInit {
     this.accesoService.cargar().subscribe(() => this.cdr.detectChanges());
   }
 
-  cargarUsuarios(): void {
+  /** `silencioso`: refresca sin mostrar el loader de la tabla (después de un cambio ya visible). */
+  cargarUsuarios(silencioso = false): void {
+    if (!silencioso) {
+      this.cargando = true;
+      this.error = '';
+    }
     this.usuariosService.getUsuarios().subscribe({
       next: (data) => {
         this.usuarios = data;
-        this.usuariosFiltrados = data;
+        this.aplicarFiltros();
+        this.cargando = false;
         this.cdr.detectChanges();
-
       },
-      error: (err) => console.error('Error al cargar usuarios', err)
+      error: (err) => {
+        if (silencioso) return; // la fila ya muestra el cambio; no se reemplaza la tabla por un error
+        this.cargando = false;
+        this.error = notificarErrorCarga(err, 'No se pudieron cargar los usuarios.');
+        this.cdr.detectChanges();
+      }
     });
   }
 
@@ -67,6 +89,19 @@ export class Usuarios implements OnInit {
   get totalActivos(): number { return this.usuarios.filter(u => u.status === 'ACTIVO').length; }
   get totalInactivos(): number { return this.usuarios.filter(u => u.status === 'INACTIVO').length; }
   get totalAdministradores(): number { return this.usuarios.filter(u => u.role === 'ADMIN').length; }
+
+  // Fila resaltada un momento después de un cambio (p. ej. al desactivar), para ubicarla.
+  filaResaltada: number | null = null;
+  private resaltarFila(id: number): void {
+    this.filaResaltada = id;
+    this.cdr.detectChanges();
+    setTimeout(() => {
+      if (this.filaResaltada === id) {
+        this.filaResaltada = null;
+        this.cdr.detectChanges();
+      }
+    }, 2500);
+  }
 
   aplicarFiltros(): void {
     this.usuariosFiltrados = this.usuarios.filter(u => {
@@ -125,11 +160,17 @@ export class Usuarios implements OnInit {
 
     dialogRef.afterClosed().subscribe((confirmado: boolean) => {
       if (confirmado) {
-        // "Eliminar" en realidad desactiva al usuario (status -> INACTIVO), no lo borra
-        // de verdad: por eso se recarga la lista desde el backend en vez de quitarlo del
-        // arreglo local, así se ve de una vez marcado como INACTIVO (y no "desaparece y
-        // vuelve" al refrescar la página más tarde).
-        this.cargarUsuarios();
+        // "Eliminar" en realidad desactiva al usuario (status -> INACTIVO), no lo borra.
+        // El backend ya lo confirmó: se marca INACTIVO al instante en la fila (resaltada un
+        // momento) y luego se refresca la lista en segundo plano, sin el loader de la tabla.
+        this.usuarios = this.usuarios.map(u => u.id_user === usuario.id_user ? { ...u, status: 'INACTIVO' } : u);
+        this.aplicarFiltros();
+        this.resaltarFila(usuario.id_user!);
+        Swal.fire({
+          toast: true, position: 'top-end', icon: 'success', showConfirmButton: false, timer: 2500,
+          title: `@${usuario.username} quedó desactivado`
+        });
+        this.cargarUsuarios(true);
       }
     });
   }
@@ -164,7 +205,7 @@ export class Usuarios implements OnInit {
           }
         },
         error: (err) => {
-          Swal.fire('Error', err?.error?.message || 'No se pudo restablecer la contraseña.', 'error');
+          notificarErrorAccion(err, 'No se pudo restablecer la contraseña.');
         },
       });
     });

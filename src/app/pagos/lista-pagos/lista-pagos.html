@@ -18,12 +18,12 @@
     </div>
   </div>
 
-  <div class="loading-catalogo" *ngIf="cargandoPagos">
-    <mat-spinner diameter="18"></mat-spinner> Cargando pagos...
+  <div class="estado-tablero" *ngIf="cargandoPagos || errorPagos">
+    <app-estado-grilla [cargando]="cargandoPagos" [error]="errorPagos" texto="Cargando pagos..." (reintentar)="cargarPagos()"></app-estado-grilla>
   </div>
 
   <!-- KPIs -->
-  <div class="kpi-grid-v2" *ngIf="!cargandoPagos">
+  <div class="kpi-grid-v2" *ngIf="!cargandoPagos && !errorPagos">
     <div class="kpi-card-v2">
       <div class="kpi-card-v2-header">
         <div class="kpi-icon-circle kpi-icon-verde"><mat-icon>payments</mat-icon></div>
@@ -58,7 +58,7 @@
   </div>
 
   <!-- PESTAÑAS: cargan directo, sin necesidad de filtrar antes -->
-  <div class="tabs-nav" *ngIf="!cargandoPagos">
+  <div class="tabs-nav" *ngIf="!cargandoPagos && !errorPagos">
     <button type="button" class="tab-nav-btn" *ngFor="let p of pestanas"
             [class.active]="pestanaActiva === p.value" (click)="cambiarPestana(p.value)">
       <mat-icon>{{ p.icono }}</mat-icon>
@@ -68,7 +68,7 @@
   </div>
 
   <!-- FILTRO OPCIONAL: se aplica después, sobre lo ya cargado -->
-  <div class="filtro-opcional-card" *ngIf="!cargandoPagos" [formGroup]="filtrosForm">
+  <div class="filtro-opcional-card" *ngIf="!cargandoPagos && !errorPagos" [formGroup]="filtrosForm">
     <div class="filtro-opcional-titulo-row">
       <span class="filtro-opcional-titulo"><mat-icon>filter_alt</mat-icon> Filtrar (opcional)</span>
       <button type="button" class="link-limpiar" *ngIf="hayFiltrosActivos" (click)="limpiarFiltros()">
@@ -150,7 +150,7 @@
     </div>
   </div>
 
-  <ng-container *ngIf="!cargandoPagos">
+  <ng-container *ngIf="!cargandoPagos && !errorPagos">
 
     <div class="toolbar-tabla">
       <span class="toolbar-titulo-pestana">{{ tituloPestanaActiva }}</span>
@@ -167,11 +167,11 @@
     </div>
 
     <div class="table-responsive" *ngIf="filasPestanaActiva.length > 0; else pestanaVacia">
-      <table mat-table [dataSource]="filasFiltradas" class="pagos-table">
+      <table mat-table [dataSource]="pag.pagina(filasFiltradas)" class="pagos-table">
 
         <ng-container matColumnDef="numero">
           <th mat-header-cell *matHeaderCellDef class="col-numero">#</th>
-          <td mat-cell *matCellDef="let fila; let i = index" class="col-numero">{{ i + 1 }}</td>
+          <td mat-cell *matCellDef="let fila; let i = index" class="col-numero">{{ pag.numero(i) }}</td>
         </ng-container>
 
         <ng-container matColumnDef="alumno">
@@ -244,6 +244,7 @@
         No se encontraron alumnos con ese nombre o código.
       </div>
     </div>
+    <app-paginador *ngIf="filasPestanaActiva.length > 0" [pag]="pag" [total]="filasFiltradas.length"></app-paginador>
 
     <ng-template #pestanaVacia>
       <div class="empty-state empty-state-pestana">

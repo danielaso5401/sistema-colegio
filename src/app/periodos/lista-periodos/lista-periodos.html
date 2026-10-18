@@ -1,0 +1,107 @@
+<div class="gestion-container">
+
+  <div class="header-row">
+    <div class="title-section">
+      <h1>Períodos Académicos</h1>
+      <p>Años escolares de la institución y sus fechas de inicio y fin</p>
+    </div>
+    <button class="btn-primary" *ngIf="accesoService.puedeCrear('periodos')" (click)="nuevo()">
+      <mat-icon>add</mat-icon>
+      <span>Nuevo Período</span>
+    </button>
+  </div>
+
+    <div class="resumen-grid" *ngIf="!cargando && !error">
+      <div class="resumen-card vigente" *ngIf="periodoVigente as v; else sinVigente">
+        <div class="resumen-icono"><mat-icon>event_available</mat-icon></div>
+        <div class="resumen-info">
+          <span class="resumen-label">Período vigente</span>
+          <span class="resumen-valor">{{ v.descripcion || v.anio }}</span>
+          <span class="resumen-detalle">{{ v.fecha_inicio | date:'dd/MM/yyyy' }} – {{ v.fecha_fin | date:'dd/MM/yyyy' }}</span>
+          <div class="avance">
+            <div class="avance-barra"><div class="avance-relleno" [style.width.%]="avance(v)"></div></div>
+            <span>{{ avance(v) }}% transcurrido</span>
+          </div>
+        </div>
+      </div>
+      <ng-template #sinVigente>
+        <div class="resumen-card sin-vigente">
+          <div class="resumen-icono"><mat-icon>event_busy</mat-icon></div>
+          <div class="resumen-info">
+            <span class="resumen-label">Sin período vigente</span>
+            <span class="resumen-detalle">Ningún período incluye la fecha de hoy. Crea o ajusta uno para que el sistema
+              (dashboard, matrículas, asistencia) tenga un año escolar activo.</span>
+          </div>
+        </div>
+      </ng-template>
+
+      <div class="resumen-card" *ngIf="proximoPeriodo as p">
+        <div class="resumen-icono proximo"><mat-icon>update</mat-icon></div>
+        <div class="resumen-info">
+          <span class="resumen-label">Próximo período</span>
+          <span class="resumen-valor">{{ p.descripcion || p.anio }}</span>
+          <span class="resumen-detalle">Inicia el {{ p.fecha_inicio | date:'dd/MM/yyyy' }}</span>
+        </div>
+      </div>
+
+      <div class="resumen-card">
+        <div class="resumen-icono total"><mat-icon>date_range</mat-icon></div>
+        <div class="resumen-info">
+          <span class="resumen-label">Períodos registrados</span>
+          <span class="resumen-valor">{{ periodos.length }}</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="table-responsive" *ngIf="cargando || error || periodos.length > 0; else vacio">
+      <table class="periodos-table">
+        <thead>
+          <tr>
+            <th>Año</th>
+            <th>Descripción</th>
+            <th>Inicio</th>
+            <th>Fin</th>
+            <th>Duración</th>
+            <th>Estado</th>
+            <th class="text-center">Acciones</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngIf="cargando || error">
+            <td colspan="7">
+              <app-estado-grilla [cargando]="cargando" [error]="error" texto="Cargando períodos..." (reintentar)="cargar()"></app-estado-grilla>
+            </td>
+          </tr>
+          <ng-container *ngIf="!cargando && !error">
+          <tr *ngFor="let p of pag.pagina(periodos)" [class.fila-vigente]="estado(p) === 'vigente'">
+            <td class="col-anio">{{ p.anio }}</td>
+            <td>{{ p.descripcion || '—' }}</td>
+            <td>{{ p.fecha_inicio | date:'dd/MM/yyyy' }}</td>
+            <td>{{ p.fecha_fin | date:'dd/MM/yyyy' }}</td>
+            <td>{{ semanas(p) }} semanas</td>
+            <td><span class="badge" [ngClass]="'badge-' + estado(p)">{{ etiquetaEstado(p) }}</span></td>
+            <td>
+              <div class="action-buttons">
+                <button class="btn-action" title="Editar" *ngIf="accesoService.puedeEditar('periodos')" (click)="editar(p)">
+                  <mat-icon>edit</mat-icon>
+                </button>
+                <button class="btn-action btn-delete" title="Eliminar" *ngIf="accesoService.puedeEliminar('periodos')" (click)="eliminar(p)">
+                  <mat-icon>delete</mat-icon>
+                </button>
+              </div>
+            </td>
+          </tr>
+          </ng-container>
+        </tbody>
+      </table>
+    </div>
+    <app-paginador [pag]="pag" [total]="cargando || error ? 0 : periodos.length"></app-paginador>
+
+    <ng-template #vacio>
+      <div class="vacio">
+        <mat-icon>event_note</mat-icon>
+        <p>Aún no hay períodos registrados.</p>
+      </div>
+    </ng-template>
+
+</div>

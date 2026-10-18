@@ -404,16 +404,11 @@ tr.fila-actualizada {
 .kpi-numero-rojo  { color: #dc2626; }
 .kpi-numero-azul  { color: #2563eb; }
 
-.loading-catalogo {
-  display: flex;
-  align-items: center;
-  gap: 10px;
+.estado-tablero {
   background: white;
   border: 1px solid #e2e8f0;
-  border-top: none;
-  padding: 10px 16px;
-  font-size: 13px;
-  color: #64748b;
+  border-radius: 12px;
+  margin-bottom: 14px;
 }
 
 /* ===== Barra sobre la tabla: búsqueda local + acciones masivas ===== */
@@ -870,3 +865,57 @@ tr.fila-actualizada {
   color: #94a3b8;
   white-space: nowrap;
 }
+
+
+/* ==========================================================
+   TABLET / CELULAR
+========================================================== */
+@media (max-width: 600px) {
+  .gestion-container {
+    padding: 8px 0;
+  }
+
+  .header-row {
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: 12px;
+  }
+
+  .header-acciones {
+    flex-wrap: wrap;
+  }
+
+  .tabs-nav {
+    flex-wrap: wrap;
+  }
+
+  .tab-nav-btn {
+    padding: 8px 10px;
+    font-size: 13px;
+  }
+}
+@media (max-width: 600px) {
+  .kpi-grid-v2 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .kpi-card-v2 {
+    padding: 12px;
+  }
+}
+/* Docente que no es tutor: no tiene asistencia que registrar */
+.aviso-sin-tutoria {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin-bottom: 14px;
+  padding: 12px 16px;
+  border-radius: 10px;
+  border: 1px solid #bfdbfe;
+  background: #eff6ff;
+  color: #1e40af;
+  font-size: 13px;
+}
+.aviso-sin-tutoria p { margin: 4px 0 0; }
+.aviso-sin-tutoria mat-icon { flex: none; font-size: 20px; width: 20px; height: 20px; }

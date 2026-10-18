@@ -7,10 +7,13 @@ import { CourseService } from '../../services/course';
 import { MatDialog } from '@angular/material/dialog';
 import { VerCursos } from '../modales/ver-cursos/ver-cursos';
 import { EditarCursos } from '../modales/editar-cursos/editar-cursos';
-import { MatPaginatorModule, PageEvent } from '@angular/material/paginator';
 import { EliminarCursos } from '../modales/eliminar-cursos/eliminar-cursos';
 import { CrearCursos } from '../modales/crear-cursos/crear-cursos';
 import { AccesoService } from '../../services/acceso';
+import { Paginacion } from '../../shared/paginacion';
+import { Paginador } from '../../shared/paginador/paginador';
+import { EstadoGrilla } from '../../shared/estado-grilla/estado-grilla';
+import { notificarErrorAccion, notificarErrorCarga } from '../../shared/notificar-error';
 
 export interface Curso {
   id_curso: number;
@@ -37,7 +40,8 @@ export interface Curso {
     CommonModule,
     FormsModule,
     MatIconModule,
-    MatPaginatorModule
+    Paginador,
+    EstadoGrilla
   ],
   templateUrl: './lista-cursos.html',
   styleUrl: './lista-cursos.css',
@@ -55,13 +59,14 @@ export class ListaCursos implements OnInit {
   selectedNivel = 'Todos';
   selectedEstado = 'Todos';
 
-  pageSize = 5;
-  pageIndex = 0;
-  pageSizeOptions = [5,10, 15, 20];
+  // Paginación de la tabla (solo visual; ver shared/paginacion.ts)
+  pag = new Paginacion();
   niveles: string[] = [];
   estados = ['ACTIVO', 'INACTIVO'];
 
   cursos: Curso[] = [];
+  cargando = true;
+  error = '';
 
   ngOnInit(): void {
     this.obtenerCursos();
@@ -69,48 +74,30 @@ export class ListaCursos implements OnInit {
   }
 
   obtenerCursos(): void {
+    this.cargando = true;
+    this.error = '';
 
     this.courseService.getAll().subscribe({
 
       next: (response: any[]) => {
 
         this.cursos = response;
-        this.cdr.detectChanges();
-        console.log('Cursos obtenidos:', this.cursos);
         // Llena automáticamente el combo de niveles
         this.niveles = [
           ...new Set(this.cursos.map(c => c.nivel))
         ];
-        // Si la página actual quedó fuera del rango, volver a la última válida
-        const maxPage = Math.max(
-          Math.ceil(this.cursosFiltrados.length / this.pageSize) - 1,
-          0
-        );
-
-        if (this.pageIndex > maxPage) {
-          this.pageIndex = maxPage;
-        }
+        this.cargando = false;
+        this.cdr.detectChanges();
       },
 
       error: (err) => {
-        console.error('Error al obtener cursos', err);
+        this.cargando = false;
+        this.error = notificarErrorCarga(err, 'No se pudieron cargar los cursos.');
+        this.cdr.detectChanges();
       }
 
     });
 
-  }
-
-  get cursosPaginados(): Curso[] {
-
-    const inicio = this.pageIndex * this.pageSize;
-    const fin = inicio + this.pageSize;
-
-    return this.cursosFiltrados.slice(inicio, fin);
-
-  }
-  cambiarPagina(event: PageEvent): void {
-    this.pageIndex = event.pageIndex;
-    this.pageSize = event.pageSize;
   }
 
   get totalCursos(): number {
@@ -188,15 +175,19 @@ export class ListaCursos implements OnInit {
 
       if(result){
 
-        this.courseService.delete(curso.id_curso).subscribe(() => {
+        this.courseService.delete(curso.id_curso).subscribe({
 
-          this.obtenerCursos();
-          this.cdr.detectChanges();
-          Swal.fire({
-            icon: 'success',
-            title: 'Curso eliminado',
-            text: 'El curso fue eliminado correctamente'
-          });
+          next: () => {
+            this.obtenerCursos();
+            this.cdr.detectChanges();
+            Swal.fire({
+              icon: 'success',
+              title: 'Curso eliminado',
+              text: 'El curso fue eliminado correctamente'
+            });
+          },
+
+          error: (err) => notificarErrorAccion(err, 'No se pudo eliminar el curso')
 
         });
 

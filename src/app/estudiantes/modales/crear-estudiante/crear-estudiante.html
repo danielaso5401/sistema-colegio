@@ -321,12 +321,14 @@
 
     </mat-tab-group>
 
+    <app-estado-formulario [cargando]="cargandoCatalogo" [error]="errorCatalogo" texto="Cargando niveles, grados, secciones y períodos..." (reintentar)="cargarCatalogo()"></app-estado-formulario>
+
     <div class="form-actions-modern">
       <button type="button" class="btn-cancel-modern" (click)="cancelar()" [disabled]="guardando">
         Cancelar
       </button>
 
-      <button type="submit" class="btn-submit-modern" [disabled]="guardando">
+      <button type="submit" class="btn-submit-modern" [disabled]="guardando || !datosListos">
         <mat-spinner *ngIf="guardando" diameter="18"></mat-spinner>
         <mat-icon *ngIf="!guardando">save</mat-icon>
         {{ guardando ? 'Guardando...' : 'Guardar Estudiante' }}

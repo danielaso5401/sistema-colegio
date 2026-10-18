@@ -1,0 +1,218 @@
+:host {
+  display: block;
+  container: libreta / inline-size;
+}
+
+/* ===== Resumen ===== */
+.resumen {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10px;
+  margin-bottom: 16px;
+}
+
+.tarjeta {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 10px 14px;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  background: #f8fafc;
+}
+
+.etiqueta {
+  font-size: 11px;
+  font-weight: 700;
+  color: #94a3b8;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.valor {
+  font-size: 20px;
+  font-weight: 700;
+  color: #0f172a;
+  background: none !important;
+}
+
+/* ===== Tabla ===== */
+.tabla-wrap {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+}
+
+.libreta {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+
+.libreta th {
+  background: #f8fafc;
+  color: #64748b;
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  padding: 10px 8px;
+  text-align: center;
+  white-space: nowrap;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+.libreta td {
+  padding: 9px 8px;
+  text-align: center;
+  border-bottom: 1px solid #f1f5f9;
+  white-space: nowrap;
+}
+
+.libreta .col-curso {
+  text-align: left;
+  padding-left: 12px;
+  min-width: 150px;
+  white-space: normal;
+}
+
+.libreta th.actual,
+.libreta td.actual { background: #eff6ff; }
+
+.fila-curso { cursor: pointer; }
+.fila-curso:hover td { background: #f8fafc; }
+.fila-curso.abierta td { background: #f8fbff; font-weight: 600; }
+
+.chevron {
+  font-size: 18px;
+  width: 18px;
+  height: 18px;
+  vertical-align: middle;
+  color: #94a3b8;
+  margin-right: 2px;
+}
+
+/* Notas coloreadas (misma escala que la grilla de Notas) */
+.nota {
+  display: inline-block;
+  min-width: 38px;
+  padding: 2px 6px;
+  border-radius: 6px;
+  font-weight: 700;
+}
+
+.nota.final { min-width: 44px; }
+
+.nota-ad { color: #1d4ed8; background: #dbeafe; }
+.nota-a { color: #15803d; background: #dcfce7; }
+.nota-b { color: #a16207; background: #fef9c3; }
+.nota-c { color: #b91c1c; background: #fee2e2; }
+.nota-vacia { color: #94a3b8; }
+
+.badge-logro {
+  display: inline-block;
+  min-width: 26px;
+  padding: 2px 8px;
+  border-radius: 6px;
+  font-weight: 700;
+  font-size: 12px;
+}
+
+.badge-condicion {
+  display: inline-block;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-weight: 700;
+  background: #f1f5f9;
+  color: #64748b;
+}
+
+.badge-aprobado { background: #dcfce7; color: #15803d; }
+.badge-desaprobado { background: #fee2e2; color: #b91c1c; }
+
+/* Evaluaciones por bimestre */
+.fila-detalle td {
+  background: #f8fbff;
+  padding: 10px 12px 14px;
+  white-space: normal;
+}
+
+.detalle-bimestres {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(150px, 1fr));
+  gap: 10px;
+}
+
+.bimestre {
+  background: white;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  padding: 10px 12px;
+  text-align: left;
+}
+
+.bimestre.actual { border-color: #93c5fd; box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.1); }
+
+.bimestre-titulo {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 12px;
+  font-weight: 700;
+  color: #1e40af;
+  margin-bottom: 6px;
+}
+
+.pendiente {
+  font-size: 10.5px;
+  font-weight: 600;
+  color: #94a3b8;
+}
+
+.componente {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 12.5px;
+  color: #334155;
+  padding: 3px 0;
+}
+
+.componente small { color: #94a3b8; }
+
+.componente.total {
+  margin-top: 4px;
+  padding-top: 6px;
+  border-top: 1px dashed #e2e8f0;
+  font-weight: 700;
+}
+
+.vacio {
+  text-align: center;
+  color: #94a3b8;
+  padding: 24px 12px;
+}
+
+.vacio mat-icon { font-size: 36px; width: 36px; height: 36px; }
+
+.nota-pie {
+  margin: 12px 0 0;
+  font-size: 12px;
+  color: #94a3b8;
+}
+
+/* Responde al ancho del propio componente (diálogo o pestaña), no al de la ventana. */
+@container libreta (max-width: 700px) {
+  .resumen { grid-template-columns: repeat(2, 1fr); }
+  /* La tabla se desplaza en horizontal: las tarjetas se quedan fijas en el ancho visible
+     (100cqw menos el padding de la celda y el borde) para que se vean los cuatro bimestres en orden. */
+  .detalle-bimestres {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    position: sticky;
+    left: 12px;
+    width: calc(100cqw - 26px);
+  }
+  .bimestre { padding: 8px 10px; }
+}

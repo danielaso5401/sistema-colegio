@@ -4,6 +4,44 @@
   font-family: Inter, system-ui, sans-serif;
 }
 
+/* ===== Pestañas (Registro por curso / Por alumno) ===== */
+.vista-tabs {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  padding: 4px;
+  margin-bottom: 14px;
+  background: white;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+}
+
+.vista-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 14px;
+  border: none;
+  border-radius: 9px;
+  background: transparent;
+  color: #475569;
+  font-weight: 600;
+  font-size: 13.5px;
+  font-family: inherit;
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.vista-tab:hover:not(.activa) { background: #f1f5f9; }
+
+.vista-tab.activa {
+  background: #2563eb;
+  color: white;
+  box-shadow: 0 2px 6px rgba(37, 99, 235, 0.25);
+}
+
+.vista-tab mat-icon { font-size: 19px; width: 19px; height: 19px; }
+
 /* ===== Contexto de Registro ===== */
 .contexto-card {
   background: white;
@@ -219,15 +257,9 @@
   margin: 0 2px;
 }
 
-.loading-catalogo {
-  display: flex;
-  align-items: center;
-  gap: 10px;
+.estado-tablero {
   background: white;
   border: 1px solid #e2e8f0;
-  padding: 10px 16px;
-  font-size: 13px;
-  color: #64748b;
   border-radius: 12px;
   margin-bottom: 14px;
 }
@@ -462,6 +494,31 @@
 .col-alumno {
   min-width: 200px;
 }
+
+/* El nombre abre la libreta del alumno (todas sus notas) */
+.btn-ver-alumno {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0;
+  border: none;
+  background: none;
+  cursor: pointer;
+  text-align: left;
+  font-family: inherit;
+}
+
+.btn-ver-alumno mat-icon {
+  font-size: 17px;
+  width: 17px;
+  height: 17px;
+  color: #cbd5e1;
+  flex-shrink: 0;
+  transition: color 0.15s ease;
+}
+
+.btn-ver-alumno:hover .name-text { color: #2563eb; text-decoration: underline; }
+.btn-ver-alumno:hover mat-icon { color: #2563eb; }
 
 .badge-seccion {
   background-color: #eef2ff;
@@ -711,3 +768,63 @@ td.fila-actualizada {
 .btn-cerrar mat-icon { font-size: 17px; width: 17px; height: 17px; }
 
 input[readonly] { background: #f1f5f9; cursor: not-allowed; }
+
+
+/* ==========================================================
+   TABLET / CELULAR
+========================================================== */
+@media (max-width: 600px) {
+  .gestion-container {
+    padding: 8px 0;
+  }
+
+  .header-row {
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: 12px;
+  }
+
+  .header-acciones {
+    flex-wrap: wrap;
+  }
+
+  .tabs-nav {
+    flex-wrap: wrap;
+  }
+
+  .tab-nav-btn {
+    padding: 8px 10px;
+    font-size: 13px;
+  }
+}
+@media (max-width: 600px) {
+  .contexto-titulo-row {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+}
+@media (max-width: 600px) {
+  .kpi-grid-v2 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .kpi-card-v2 {
+    padding: 12px;
+  }
+}
+/* Tutor de la sección que no dicta el curso: puede consultar, no editar */
+.banner-lectura {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 14px;
+  border-radius: 10px;
+  font-size: 13px;
+  margin-bottom: 12px;
+  background: #f5f3ff;
+  color: #5b21b6;
+  border: 1px solid #ddd6fe;
+}
+.banner-lectura mat-icon { font-size: 18px; width: 18px; height: 18px; flex: none; }
+.input-solo-lectura { background: #f8fafc; cursor: default; }

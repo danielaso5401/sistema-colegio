@@ -55,6 +55,11 @@ export interface EstadoCorreo {
   ultimo_error: EventoCorreo | null;
 }
 
+export interface ResultadoCorreoPrueba {
+  metodo: MetodoCorreo;
+  destinatario: string;
+}
+
 // ===== Mi cuenta =====
 export interface MiCuenta {
   id_user: number;

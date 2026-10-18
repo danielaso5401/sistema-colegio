@@ -5,6 +5,7 @@ import { MatIconModule } from '@angular/material/icon';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 
 import { AcademicoService } from '../../../services/academico';
+import { mensajeErrorHttp } from '../../../shared/notificar-error';
 
 export interface EliminaSeccionData {
   id_seccion: number;
@@ -48,7 +49,7 @@ export class EliminaSeccion {
       },
       error: (err) => {
         this.loading = false;
-        this.errorMensaje = err?.error?.message || 'No se pudo eliminar la sección. Intenta de nuevo.';
+        this.errorMensaje = mensajeErrorHttp(err, 'No se pudo eliminar la sección. Intenta de nuevo.');
         console.error(err);
       }
     });

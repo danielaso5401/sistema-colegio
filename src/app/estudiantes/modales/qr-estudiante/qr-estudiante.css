@@ -63,10 +63,14 @@
   margin-bottom: 22px;
 }
 
+/* Alto automático: si el modal es más angosto que 260px, el QR se achica parejo en vez de
+   aplastarse. */
 .qr-imagen {
   width: 260px;
-  height: 260px;
+  height: auto;
   max-width: 100%;
+  aspect-ratio: 1 / 1;
+  object-fit: contain;
   display: block;
 }
 

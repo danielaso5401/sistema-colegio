@@ -18,6 +18,15 @@
       <span class="pill-vivo-punto"></span>{{ etiquetaConexion }}
     </span>
   </div>
+  <!-- Docente sin sección de tutoría: solo el tutor ve y marca la asistencia -->
+  <div class="aviso-sin-tutoria" *ngIf="docenteSinTutoria">
+    <mat-icon>info</mat-icon>
+    <div>
+      <strong>No eres tutor de ninguna sección.</strong>
+      <p>La asistencia la ve y la registra solo el tutor de cada sección. Si deberías ser tutor, pide al administrador que te asigne en Grados y Secciones.</p>
+    </div>
+  </div>
+
   <!-- CONTEXTO DE REGISTRO: Período y Nivel son independientes; Grado depende de Nivel; Sección depende de Grado -->
   <form [formGroup]="filtrosForm" class="contexto-card">
     <span class="contexto-titulo">Contexto de Registro</span>
@@ -64,7 +73,7 @@
         <div class="campo-select-wrapper">
           <select formControlName="seccion">
             <option [ngValue]="null" disabled>Selecciona</option>
-            <option [ngValue]="TODAS_SECCIONES">Todas las secciones</option>
+            <option [ngValue]="TODAS_SECCIONES" *ngIf="seccionesDisponibles.length > 1">Todas las secciones</option>
             <option *ngFor="let s of seccionesDisponibles" [ngValue]="s.id">{{ s.nombre }}</option>
           </select>
           <mat-icon class="campo-chevron" *ngIf="!filtrosForm.get('seccion')?.disabled">expand_more</mat-icon>
@@ -143,8 +152,8 @@
     </div>
   </form>
 
-  <div class="loading-catalogo" *ngIf="cargandoCatalogo">
-    <mat-spinner diameter="18"></mat-spinner> Cargando catálogo de períodos y grados...
+  <div class="estado-tablero" *ngIf="cargandoCatalogo || errorCatalogo">
+    <app-estado-grilla [cargando]="cargandoCatalogo" [error]="errorCatalogo" texto="Cargando catálogo de períodos y grados..." (reintentar)="cargarCatalogo()"></app-estado-grilla>
   </div>
 
   <!-- ============ REGISTRO DIARIO ============ -->
@@ -216,7 +225,7 @@
     </div>
 
     <div class="table-responsive">
-      <table mat-table [dataSource]="filasFiltradas" class="asistencia-table">
+      <table mat-table [dataSource]="pag.pagina(filasFiltradas)" class="asistencia-table">
 
         <ng-container matColumnDef="foto">
           <th mat-header-cell *matHeaderCellDef></th>
@@ -335,11 +344,15 @@
         No se encontraron alumnos con ese nombre o código.
       </div>
     </div>
+    <app-paginador [pag]="pag" [total]="filasFiltradas.length"></app-paginador>
 
   </ng-container>
 
   <ng-template #sinResultados>
-    <div class="empty-state" *ngIf="!cargandoGrupo">
+    <div class="estado-tablero" *ngIf="cargandoGrupo || errorGrupo">
+      <app-estado-grilla [cargando]="cargandoGrupo" [error]="errorGrupo" texto="Cargando asistencia..." (reintentar)="buscarAsistencia()"></app-estado-grilla>
+    </div>
+    <div class="empty-state" *ngIf="!cargandoGrupo && !errorGrupo">
       <mat-icon>groups</mat-icon>
       <p *ngIf="filtrosForm.invalid">Completa período, nivel, grado, sección y fecha, luego presiona "Buscar".</p>
       <p *ngIf="filtrosForm.valid">No hay alumnos matriculados para ese grado y sección, o aún no has presionado "Buscar".</p>
@@ -358,11 +371,11 @@
       </div>
     </div>
 
-    <div class="loading-catalogo" *ngIf="cargandoHistorial">
-      <mat-spinner diameter="18"></mat-spinner> Cargando historial...
+    <div class="estado-tablero" *ngIf="cargandoHistorial || errorHistorial">
+      <app-estado-grilla [cargando]="cargandoHistorial" [error]="errorHistorial" texto="Cargando historial..." (reintentar)="buscarHistorial()"></app-estado-grilla>
     </div>
 
-    <ng-container *ngIf="!cargandoHistorial">
+    <ng-container *ngIf="!cargandoHistorial && !errorHistorial">
 
       <div class="kpi-grid-v2" *ngIf="resumenHistorial as r">
         <div class="kpi-card-v2">
@@ -410,7 +423,7 @@
             </tr>
           </thead>
           <tbody>
-            <tr *ngFor="let d of historialDias">
+            <tr *ngFor="let d of pagHistorial.pagina(historialDias)">
               <td class="font-medium" style="text-transform: capitalize;">{{ formatearFechaLarga(d.fecha) }}</td>
               <td>{{ d.total }}</td>
               <td class="celda-verde">{{ d.total > 0 ? d.asistieron : '–' }}</td>
@@ -430,6 +443,7 @@
             </tr>
           </tbody>
         </table>
+        <app-paginador [pag]="pagHistorial" [total]="historialDias.length"></app-paginador>
       </div>
 
       <div class="empty-state" *ngIf="historialDias.length === 0">
@@ -452,11 +466,11 @@
       </div>
     </div>
 
-    <div class="loading-catalogo" *ngIf="cargandoHistorial">
-      <mat-spinner diameter="18"></mat-spinner> Cargando estadísticas...
+    <div class="estado-tablero" *ngIf="cargandoHistorial || errorHistorial">
+      <app-estado-grilla [cargando]="cargandoHistorial" [error]="errorHistorial" texto="Cargando estadísticas..." (reintentar)="buscarHistorial()"></app-estado-grilla>
     </div>
 
-    <ng-container *ngIf="!cargandoHistorial">
+    <ng-container *ngIf="!cargandoHistorial && !errorHistorial">
 
       <div class="kpi-grid-v2" *ngIf="resumenHistorial as r">
         <div class="kpi-card-v2">
@@ -520,7 +534,7 @@
             </tr>
           </thead>
           <tbody>
-            <tr *ngFor="let a of rankingAusentismo">
+            <tr *ngFor="let a of pagRanking.pagina(rankingAusentismo)">
               <td>
                 <div class="ranking-alumno">
                   <div class="table-avatar-wrapper table-avatar-wrapper-sm">
@@ -539,6 +553,7 @@
             </tr>
           </tbody>
         </table>
+        <app-paginador [pag]="pagRanking" [total]="rankingAusentismo.length"></app-paginador>
       </div>
 
       <div class="empty-state" *ngIf="historialDias.length === 0">

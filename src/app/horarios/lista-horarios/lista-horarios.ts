@@ -3,9 +3,8 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { MatIconModule } from '@angular/material/icon';
 import { MatDialog } from '@angular/material/dialog';
-import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatTooltipModule } from '@angular/material/tooltip';
-import { forkJoin } from 'rxjs';
+import { catchError, forkJoin, of, switchMap, throwError } from 'rxjs';
 import Swal from 'sweetalert2';
 
 import { AcademicoService } from '../../services/academico';
@@ -16,6 +15,9 @@ import { CatalogoGrado, CatalogoSeccion } from '../../models/academico.model';
 import { Profesor } from '../../models/profesor.model';
 import { Asignacion, Aula, BloqueHorario, DiaSemana, HorarioRaw, Recreo } from '../../models/horario.model';
 import { AccesoService } from '../../services/acceso';
+import { AlcanceDocenteService, AlcanceFiltros } from '../../services/alcance-docente';
+import { EstadoGrilla } from '../../shared/estado-grilla/estado-grilla';
+import { notificarErrorAccion, notificarErrorCarga } from '../../shared/notificar-error';
 
 type ModoVista = 'seccion' | 'profesor' | 'aula';
 
@@ -24,7 +26,7 @@ interface CatalogoItem { id: number; nombre: string; }
 @Component({
   selector: 'app-lista-horarios',
   standalone: true,
-  imports: [CommonModule, FormsModule, MatIconModule, MatProgressSpinnerModule, MatTooltipModule],
+  imports: [CommonModule, FormsModule, MatIconModule, MatTooltipModule, EstadoGrilla],
   templateUrl: './lista-horarios.html',
   styleUrl: './lista-horarios.css'
 })
@@ -36,6 +38,17 @@ export class ListaHorarios implements OnInit {
   private cdr = inject(ChangeDetectorRef);
   private dialog = inject(MatDialog);
   accesoService = inject(AccesoService);
+  private alcanceDocente = inject(AlcanceDocenteService);
+
+  // ===== Docente: "Mi horario" (sus cursos) y "Mi sección de tutoría" (horario completo de la
+  // sección que tutorea). El backend solo le entrega esos horarios (security/alcance.py).
+  private alcance = AlcanceFiltros.sinRestriccion();
+  opcionesTutoria: { id_level: number | null; id_grado: number; id_seccion: number; etiqueta: string }[] = [];
+  tutoriaSeleccionada = 0;
+
+  get esDocente(): boolean {
+    return this.alcance.restringido;
+  }
 
   // ===== Configuración de la grilla =====
   readonly HORA_INICIO = 7;   // 07:00
@@ -63,6 +76,45 @@ export class ListaHorarios implements OnInit {
 
   cambiarModoVista(modo: ModoVista): void {
     this.modoVista = modo;
+    if (this.esDocente && modo === 'seccion') this.aplicarTutoria(this.tutoriaSeleccionada);
+  }
+
+  /** Docente: deja elegida su sección de tutoría (nivel / grado / sección) para el tablero. */
+  aplicarTutoria(indice: number): void {
+    const t = this.opcionesTutoria[indice];
+    if (!t) return;
+    this.tutoriaSeleccionada = indice;
+    this.nivelFiltro = t.id_level;
+    this.gradoFiltro = t.id_grado;
+    this.seccionFiltro = t.id_seccion;
+  }
+
+  // Sin acceso a la lista de profesores (docente, auxiliar): los nombres salen de las asignaciones.
+  private nombresDesdeAsignaciones = false;
+
+  private completarProfesoresDesdeAsignaciones(): void {
+    const porId = new Map<number, Profesor>();
+    this.asignacionesTodas.forEach(a => porId.set(a.id_docente, {
+      id_docente: a.id_docente, nombres: a.docente, apellidos: '', status: 'ACTIVO',
+    } as Profesor));
+    this.profesoresDisponibles = [...porId.values()].sort((x, y) => x.nombres.localeCompare(y.nombres, 'es'));
+  }
+
+  private configurarVistaDocente(): void {
+    const nombreGrado = new Map(this.gradosRaw.map(g => [g.id, g]));
+    const nombreSeccion = new Map(this.seccionesRaw.map(s => [s.id, s.nombre]));
+    this.opcionesTutoria = this.alcance.gruposTutoria.map(t => {
+      const grado = nombreGrado.get(t.id_grado);
+      return {
+        id_level: grado?.id_level ?? null,
+        id_grado: t.id_grado,
+        id_seccion: t.id_seccion,
+        etiqueta: `${grado?.nombre ?? 'Grado'} "${nombreSeccion.get(t.id_seccion) ?? ''}"`,
+      };
+    });
+    // Arranca en "Mi horario": sus propios cursos.
+    this.modoVista = 'profesor';
+    this.profesorFiltro = this.alcance.idDocente;
   }
 
   periodosDisponibles: CatalogoItem[] = [];
@@ -103,8 +155,10 @@ export class ListaHorarios implements OnInit {
   }
 
   // ===== Datos =====
-  cargandoCatalogo = false;
-  cargando = false;
+  cargandoCatalogo = true;
+  errorCatalogo = '';
+  cargando = true;
+  error = '';
 
   private horariosRaw: HorarioRaw[] = [];
   // Todas las asignaciones (activas e inactivas): hace falta tener las inactivas igual para
@@ -128,31 +182,45 @@ export class ListaHorarios implements OnInit {
 
   cargarCatalogo(): void {
     this.cargandoCatalogo = true;
+    this.errorCatalogo = '';
 
-    forkJoin({
-      niveles: this.academicoService.getNiveles(),
-      periodos: this.academicoService.getPeriodos(),
-      grados: this.academicoService.getGrados(),
-      secciones: this.academicoService.getSecciones(),
-      profesores: this.profesoresService.getProfesores()
-    }).subscribe({
-      next: ({ niveles, periodos, grados, secciones, profesores }) => {
+    this.alcanceDocente.cargar().pipe(
+      switchMap(alcance => forkJoin({
+        alcance: of(alcance),
+        niveles: this.academicoService.getNiveles(),
+        periodos: this.academicoService.getPeriodos(),
+        grados: this.academicoService.getGrados(),
+        secciones: this.academicoService.getSecciones(),
+        // Quien no tiene el módulo Profesores (docente, auxiliar...) no necesita los datos personales
+        // de todos: los nombres salen de las asignaciones del horario (ver cargarDatos). null = así.
+        profesores: alcance.restringido
+          ? of(null)
+          : this.profesoresService.getProfesores().pipe(
+              catchError(err => err?.status === 403 ? of(null) : throwError(() => err))
+            )
+      }))
+    ).subscribe({
+      next: ({ alcance, niveles, periodos, grados, secciones, profesores }) => {
+        this.alcance = alcance;
         this.nivelesDisponibles = niveles ?? [];
         this.periodosDisponibles = periodos ?? [];
         this.gradosRaw = grados ?? [];
         this.seccionesRaw = secciones ?? [];
-        this.profesoresDisponibles = profesores ?? [];
+        this.nombresDesdeAsignaciones = profesores === null;
+        if (profesores) this.profesoresDisponibles = profesores;
+        if (this.nombresDesdeAsignaciones) this.completarProfesoresDesdeAsignaciones();
+        if (alcance.restringido) this.configurarVistaDocente();
 
-        if (this.periodoSeleccionado == null && this.periodosDisponibles.length > 0) {
-          this.periodoSeleccionado = this.periodosDisponibles[0].id;
+        if (this.periodoSeleccionado == null) {
+          this.periodoSeleccionado = this.academicoService.periodoActual(this.periodosDisponibles)?.id ?? null;
         }
 
         this.cargandoCatalogo = false;
         this.cdr.detectChanges();
       },
       error: (err) => {
-        console.error('Error al cargar el catálogo académico', err);
         this.cargandoCatalogo = false;
+        this.errorCatalogo = notificarErrorCarga(err, 'No se pudo cargar el catálogo académico.');
         this.cdr.detectChanges();
       }
     });
@@ -160,6 +228,7 @@ export class ListaHorarios implements OnInit {
 
   cargarDatos(): void {
     this.cargando = true;
+    this.error = '';
 
     forkJoin({
       horarios: this.horarioService.listar(),
@@ -179,17 +248,14 @@ export class ListaHorarios implements OnInit {
         this.asignacionPorId = new Map(this.asignacionesTodas.map(a => [a.id_asignacion, a]));
         this.aulaPorId = new Map(this.aulasDisponibles.map(a => [a.id_aula, a]));
 
+        if (this.nombresDesdeAsignaciones) this.completarProfesoresDesdeAsignaciones();
+
         this.cargando = false;
         this.cdr.detectChanges();
       },
       error: (err) => {
-        console.error('Error al cargar los horarios', err);
         this.cargando = false;
-        Swal.fire({
-          icon: 'error',
-          title: 'No se pudo cargar el horario',
-          text: err?.error?.message || 'Verifica la conexión con el servidor e intenta nuevamente.'
-        });
+        this.error = notificarErrorCarga(err, 'No se pudieron cargar los horarios.');
         this.cdr.detectChanges();
       }
     });
@@ -444,11 +510,7 @@ export class ListaHorarios implements OnInit {
           this.cargarDatos();
         },
         error: (err) => {
-          Swal.fire({
-            icon: 'error',
-            title: 'No se pudo eliminar el horario',
-            text: err?.error?.message || 'Intenta nuevamente.'
-          });
+          notificarErrorAccion(err, 'No se pudo eliminar el horario');
         }
       });
     });
@@ -496,11 +558,7 @@ export class ListaHorarios implements OnInit {
           this.cargarDatos();
         },
         error: (err) => {
-          Swal.fire({
-            icon: 'error',
-            title: 'No se pudo crear el recreo',
-            text: err?.error?.errors?.hora_fin?.[0] || err?.error?.message || 'Intenta nuevamente.'
-          });
+          notificarErrorAccion(err, 'No se pudo crear el recreo');
         }
       });
     });
@@ -527,11 +585,7 @@ export class ListaHorarios implements OnInit {
           this.cargarDatos();
         },
         error: (err) => {
-          Swal.fire({
-            icon: 'error',
-            title: 'No se pudo eliminar el recreo',
-            text: err?.error?.message || 'Intenta nuevamente.'
-          });
+          notificarErrorAccion(err, 'No se pudo eliminar el recreo');
         }
       });
     });

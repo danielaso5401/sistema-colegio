@@ -1,8 +1,9 @@
 import { Injectable } from '@angular/core';
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpContext } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { AsignacionProfesor, Profesor } from '../models/profesor.model';
 import { environment } from '../../environments/environment';
+import { SIN_BLOQUEO } from '../shared/bloqueo/bloqueo';
 
 @Injectable({ providedIn: 'root' })
 export class ProfesoresService {
@@ -44,4 +45,19 @@ export class ProfesoresService {
   actualizarProfesor(id: number, payload: any): Observable<any> {
     return this.http.put<any>(`${this.apiUrl}teachers/with-assignments/${id}/`, payload);
   }
+
+  // PATCH /academic/teachers/{id}/reactivar/ -> vuelve a ACTIVO a un docente desactivado y recupera
+  // sus asignaciones del período vigente (las que nadie más tomó). El diálogo de confirmación
+  // muestra su propio loader, por eso no se usa el bloqueo de pantalla completa.
+  reactivarProfesor(id: number): Observable<ResultadoReactivarProfesor> {
+    return this.http.patch<ResultadoReactivarProfesor>(`${this.apiUrl}teachers/${id}/reactivar/`, {}, {
+      context: new HttpContext().set(SIN_BLOQUEO, true),
+    });
+  }
+}
+
+export interface ResultadoReactivarProfesor {
+  success: boolean;
+  message: string;
+  data: { profesor: Profesor; asignaciones_reactivadas: number; asignaciones_omitidas: number };
 }

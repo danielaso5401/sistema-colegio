@@ -1,0 +1,160 @@
+<div class="notas-panel">
+
+  <div class="notas-cabecera">
+    <h3>Boletas de notas</h3>
+    <p>Envía a cada alumno, por correo, sus notas del bimestre: todos los cursos con nota, el promedio y el nivel de logro.</p>
+  </div>
+
+  <!-- ===== Filtros ===== -->
+  <div class="filtros">
+    <div class="campo">
+      <label>Período</label>
+      <select [(ngModel)]="idPeriodo" (ngModelChange)="cargar()" [disabled]="cargandoCatalogo">
+        <option [ngValue]="null" disabled>Selecciona</option>
+        <option *ngFor="let p of periodos" [ngValue]="p.id">{{ p.nombre }}</option>
+      </select>
+    </div>
+    <div class="campo">
+      <label>Nivel</label>
+      <select [(ngModel)]="idNivel" (ngModelChange)="cambioNivel()" [disabled]="cargandoCatalogo">
+        <option [ngValue]="null" disabled>Selecciona</option>
+        <option *ngFor="let n of niveles" [ngValue]="n.id">{{ n.nombre }}</option>
+      </select>
+    </div>
+    <div class="campo">
+      <label>Grado</label>
+      <select [(ngModel)]="idGrado" (ngModelChange)="cambioGrado()" [disabled]="!idNivel">
+        <option [ngValue]="null" disabled>Selecciona</option>
+        <option *ngFor="let g of gradosDelNivel" [ngValue]="g.id">{{ g.nombre }}</option>
+      </select>
+    </div>
+    <div class="campo">
+      <label>Sección</label>
+      <select [(ngModel)]="idSeccion" (ngModelChange)="cargar()" [disabled]="!idGrado">
+        <option [ngValue]="null" disabled>Selecciona</option>
+        <option *ngFor="let s of seccionesDelGrado" [ngValue]="s.id">{{ s.nombre }}</option>
+      </select>
+    </div>
+    <div class="campo">
+      <label>Bimestre</label>
+      <select [(ngModel)]="bimestre" (ngModelChange)="cargar()">
+        <option *ngFor="let b of bimestres" [ngValue]="b.value">{{ b.label }}</option>
+      </select>
+    </div>
+  </div>
+
+  <div class="estado" *ngIf="cargando"><mat-spinner diameter="18"></mat-spinner> Cargando notas...</div>
+
+  <div class="vacio" *ngIf="!cargando && !datos">
+    <mat-icon>grading</mat-icon>
+    <p>Elige el período, nivel, grado, sección y bimestre para ver las boletas.</p>
+  </div>
+
+  <ng-container *ngIf="!cargando && datos">
+    <div class="vacio" *ngIf="datos.alumnos.length === 0">
+      <mat-icon>group_off</mat-icon>
+      <p>No hay alumnos matriculados en esta sección para el período elegido.</p>
+    </div>
+
+    <ng-container *ngIf="datos.alumnos.length > 0">
+      <div class="aviso" *ngIf="datos.cursos.length === 0">
+        <mat-icon>info</mat-icon>
+        Aún no hay notas registradas en el {{ datos.bimestre }} para esta sección.
+      </div>
+
+      <div class="barra">
+        <div class="resumen">
+          <strong>{{ datos.grado }} "{{ datos.seccion }}"</strong> · {{ datos.bimestre }} ·
+          {{ datos.alumnos.length }} alumno(s) · {{ datos.cursos.length }} curso(s) con nota
+        </div>
+        <div class="acciones">
+          <input class="buscar" type="search" placeholder="Buscar alumno..." [(ngModel)]="busqueda">
+          <button type="button" class="btn-primary" *ngIf="accesoService.puedeCrear('mensajes')"
+                  [disabled]="enviando || seleccionados.size === 0" (click)="enviar()">
+            <mat-icon>send</mat-icon> {{ enviando ? 'Enviando...' : 'Enviar boletas (' + seleccionados.size + ')' }}
+          </button>
+        </div>
+      </div>
+
+      <div class="tabla-wrap">
+        <table class="tabla">
+          <thead>
+            <tr>
+              <th class="col-check">
+                <input type="checkbox" [checked]="todosSeleccionados" [disabled]="enviables.length === 0" (change)="alternarTodos()" title="Seleccionar todos">
+              </th>
+              <th>Alumno</th>
+              <th>Correo</th>
+              <th class="centro">Cursos</th>
+              <th class="centro">Promedio</th>
+              <th class="centro">Desaprobados</th>
+              <th>Envío</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody>
+            <ng-container *ngFor="let a of pag.pagina(alumnosFiltrados)">
+              <tr [class.no-enviable]="!enviable(a)" [class.abierta]="expandido === a.id_estudiante">
+                <td class="col-check">
+                  <input type="checkbox" [checked]="seleccionados.has(a.id_estudiante)" [disabled]="!enviable(a)" (change)="alternar(a)">
+                </td>
+                <td>
+                  <div class="alumno">{{ a.estudiante }}</div>
+                  <div class="sub">{{ a.codigo }}</div>
+                </td>
+                <td>
+                  <span *ngIf="a.email; else sinCorreo" class="correo">{{ a.email }}</span>
+                  <ng-template #sinCorreo><span class="chip chip-error">Sin correo</span></ng-template>
+                </td>
+                <td class="centro">{{ a.cursos_con_promedio }}/{{ datos.cursos.length }}</td>
+                <td class="centro">
+                  <ng-container *ngIf="a.promedio_general !== null; else sinProm">
+                    <strong>{{ a.promedio_general | number:'1.0-2' }}</strong>
+                    <span class="logro" [attr.data-logro]="a.logro_general">{{ a.logro_general }}</span>
+                  </ng-container>
+                  <ng-template #sinProm><span class="sub">—</span></ng-template>
+                </td>
+                <td class="centro">
+                  <span class="chip" [class.chip-error]="a.desaprobados > 0" [class.chip-ok]="a.desaprobados === 0 && a.cursos_con_promedio > 0">{{ a.desaprobados }}</span>
+                </td>
+                <td>
+                  <span *ngIf="a.enviado_at; else noEnviado" class="chip chip-ok" [title]="fechaHora(a.enviado_at)">Enviado {{ fechaHora(a.enviado_at) }}</span>
+                  <ng-template #noEnviado><span class="sub">No enviado</span></ng-template>
+                </td>
+                <td>
+                  <button type="button" class="btn-icono" [disabled]="a.cursos.length === 0" (click)="verBoleta(a)"
+                          [title]="expandido === a.id_estudiante ? 'Ocultar boleta' : 'Ver boleta'">
+                    <mat-icon>{{ expandido === a.id_estudiante ? 'expand_less' : 'visibility' }}</mat-icon>
+                  </button>
+                </td>
+              </tr>
+              <tr *ngIf="expandido === a.id_estudiante" class="detalle">
+                <td colspan="8">
+                  <table class="boleta">
+                    <thead>
+                      <tr><th>Curso</th><th>Evaluaciones</th><th class="centro">Promedio</th><th class="centro">Logro</th><th>Condición</th></tr>
+                    </thead>
+                    <tbody>
+                      <tr *ngFor="let c of a.cursos">
+                        <td>{{ c.curso }}</td>
+                        <td class="sub">{{ componentes(c) }}</td>
+                        <td class="centro"><strong>{{ c.promedio !== null ? (c.promedio | number:'1.0-2') : '—' }}</strong></td>
+                        <td class="centro"><span class="logro" [attr.data-logro]="c.logro">{{ c.logro }}</span></td>
+                        <td>
+                          <span class="chip" [class.chip-ok]="c.condicion === 'Aprobado'" [class.chip-error]="c.condicion === 'Desaprobado'">{{ c.condicion }}</span>
+                        </td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </td>
+              </tr>
+            </ng-container>
+          </tbody>
+        </table>
+      </div>
+      <app-paginador [pag]="pag" [total]="alumnosFiltrados.length"></app-paginador>
+
+      <p class="nota">Solo se puede enviar a alumnos con correo registrado y al menos un curso con nota. Cada envío queda en la pestaña Historial.</p>
+    </ng-container>
+  </ng-container>
+</div>

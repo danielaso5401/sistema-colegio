@@ -13,6 +13,11 @@
     reactivarlo más adelante editándolo y cambiando su estado a ACTIVO.
   </p>
 
+  <p class="estado-desactivando" *ngIf="eliminando" role="status" aria-live="polite">
+    <mat-spinner diameter="18"></mat-spinner>
+    Desactivando a &#64;{{ usuario.username }}, espera un momento...
+  </p>
+
   <p class="error-general" *ngIf="errorMensaje">{{ errorMensaje }}</p>
 </div>
 
@@ -21,7 +26,8 @@
     Cancelar
   </button>
   <button class="btn-peligro" [disabled]="eliminando" (click)="confirmarEliminacion()">
-    <mat-icon>block</mat-icon>
+    <mat-spinner *ngIf="eliminando" diameter="16" class="spinner-boton"></mat-spinner>
+    <mat-icon *ngIf="!eliminando">block</mat-icon>
     {{ eliminando ? 'Desactivando...' : 'Sí, desactivar' }}
   </button>
 </div>

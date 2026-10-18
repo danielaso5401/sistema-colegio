@@ -9,6 +9,7 @@ import {
   ConfiguracionEvaluacion,
   EstadoActa,
   FiltrosGrupoNotas,
+  LibretaAlumno,
   NotaBulkPayload,
   NotaGrupoBulkPayload,
   NotaItemPayload,
@@ -51,6 +52,13 @@ export class NotaService {
   obtenerGrupo(filtros: FiltrosGrupoNotas): Observable<ApiResponse<RegistroNotaGrupo[]>> {
     return this.http.get<ApiResponse<RegistroNotaGrupo[]>>(`${this.api}group/`, {
       params: this.paramsDeFiltros(filtros)
+    });
+  }
+
+  // GET /alumno/ -> libreta de una matrícula: todos sus cursos con nota en los cuatro bimestres
+  obtenerLibreta(idMatricula: number): Observable<ApiResponse<LibretaAlumno>> {
+    return this.http.get<ApiResponse<LibretaAlumno>>(`${this.api}alumno/`, {
+      params: { id_matricula: idMatricula }
     });
   }
 

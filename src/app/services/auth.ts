@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpContext } from '@angular/common/http';
 import { Observable, tap } from 'rxjs';
 import { Router } from '@angular/router';
 import { jwtDecode } from 'jwt-decode';
@@ -7,6 +7,8 @@ import { jwtDecode } from 'jwt-decode';
 import { LoginRequest, LoginResponse } from '../models/login.model';
 import { environment } from '../../environments/environment';
 import { AccesoService } from './acceso';
+import { AlcanceDocenteService } from './alcance-docente';
+import { SIN_BLOQUEO } from '../shared/bloqueo/bloqueo';
 
 @Injectable({
   providedIn: 'root',
@@ -18,10 +20,12 @@ export class AuthService {
     private http: HttpClient,
     private router: Router,
     private accesoService: AccesoService,
+    private alcanceDocente: AlcanceDocenteService,
   ) {}
 
   login(data: LoginRequest): Observable<LoginResponse> {
-    return this.http.post<LoginResponse>(`${this.api}/login/`, data).pipe(
+    // El login tiene su propio spinner en el botón: no bloquea toda la pantalla.
+    return this.http.post<LoginResponse>(`${this.api}/login/`, data, { context: new HttpContext().set(SIN_BLOQUEO, true) }).pipe(
       tap((response) => {
         localStorage.setItem('access_token', response.data.access);
 
@@ -32,6 +36,7 @@ export class AuthService {
         // Caché de permisos de un posible usuario anterior en la misma pestaña: no
         // debe heredarse al que acaba de iniciar sesión.
         this.accesoService.invalidar();
+        this.alcanceDocente.invalidar();
       }),
     );
   }
@@ -42,6 +47,7 @@ export class AuthService {
     localStorage.removeItem('user');
 
     this.accesoService.invalidar();
+    this.alcanceDocente.invalidar();
 
     this.router.navigate(['/login']);
   }

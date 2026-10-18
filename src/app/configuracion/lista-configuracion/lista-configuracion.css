@@ -8,15 +8,9 @@
 .title-section h1 { font-size: 20px; font-weight: 700; color: #0f172a; margin: 0 0 2px 0; }
 .title-section p { color: #64748b; margin: 0; font-size: 12px; }
 
-.loading-catalogo {
-  display: flex;
-  align-items: center;
-  gap: 10px;
+.estado-tablero {
   background: white;
   border: 1px solid #e2e8f0;
-  padding: 10px 16px;
-  font-size: 13px;
-  color: #64748b;
   border-radius: 12px;
   margin-bottom: 14px;
 }
@@ -222,3 +216,41 @@ mat-icon { font-size: 18px; width: 18px; height: 18px; }
 
 .evento-ok mat-icon { color: #16a34a; }
 .evento-error mat-icon { color: #dc2626; }
+
+
+/* ==========================================================
+   TABLET / CELULAR
+========================================================== */
+@media (max-width: 600px) {
+  .gestion-container {
+    padding: 8px 0;
+  }
+
+  .header-row {
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: 12px;
+  }
+
+  .header-acciones {
+    flex-wrap: wrap;
+  }
+
+  .tabs-nav {
+    flex-wrap: wrap;
+  }
+
+  .tab-nav-btn {
+    padding: 8px 10px;
+    font-size: 13px;
+  }
+}
+@media (max-width: 600px) {
+  .panel-cabecera {
+    flex-wrap: wrap;
+  }
+}
+.acciones-correo { display: flex; flex-wrap: wrap; gap: 8px; }
+
+.nota-password { display: flex; align-items: center; gap: 8px; margin: 16px 0 0; font-size: 13px; color: #64748b; }
+.nota-password mat-icon { font-size: 18px; width: 18px; height: 18px; color: #2563eb; }

@@ -84,11 +84,12 @@
     </div>
 
     <p class="error-mensaje" *ngIf="errorMensaje">{{ errorMensaje }}</p>
+    <app-estado-formulario [cargando]="cargandoNiveles || cargandoCodigos" [error]="errorDatos" (reintentar)="cargarDatos()"></app-estado-formulario>
   </div>
 
   <div class="modal-footer">
     <button class="btn-secondary" [disabled]="loading" (click)="cancelar()">Cancelar</button>
-    <button class="btn-primary" [disabled]="loading" (click)="guardar()">
+    <button class="btn-primary" [disabled]="loading || !datosListos" (click)="guardar()">
       {{ loading ? 'Creando...' : 'Crear Curso' }}
     </button>
   </div>

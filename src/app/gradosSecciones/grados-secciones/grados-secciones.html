@@ -53,12 +53,9 @@
     </div>
   </div>
 
-  <div class="loading-state" *ngIf="cargando">
-    <mat-spinner diameter="32"></mat-spinner>
-    <p>Cargando grados y secciones...</p>
-  </div>
+  <app-estado-grilla class="estado-grilla" [cargando]="cargando" [error]="error" texto="Cargando grados y secciones..." (reintentar)="cargarDatos()"></app-estado-grilla>
 
-  <div class="empty-state" *ngIf="!cargando && grados.length === 0">
+  <div class="empty-state" *ngIf="!cargando && !error && grados.length === 0">
     <mat-icon>school</mat-icon>
     <p>Aún no has creado ningún grado.</p>
     <button class="btn-primary" *ngIf="accesoService.puedeCrear('gradosSecciones')" (click)="agregarGrado()">
@@ -67,7 +64,7 @@
     </button>
   </div>
 
-  <div class="accordion-container" *ngIf="!cargando && grados.length > 0">
+  <div class="accordion-container" *ngIf="!cargando && !error && grados.length > 0">
     <mat-accordion multi="true">
       <mat-expansion-panel *ngFor="let grado of grados; let primero = first" [expanded]="primero" class="grado-panel">
 

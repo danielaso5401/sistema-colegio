@@ -98,6 +98,8 @@
         <p>Actualizando curso...</p>
     </div>
 
+    <app-estado-formulario class="estado-formulario" [cargando]="cargandoNiveles" [error]="errorNiveles" (reintentar)="cargarNiveles()"></app-estado-formulario>
+
     <div class="modal-footer">
 
         <button
@@ -112,7 +114,7 @@
         <button
         class="btn-primary"
         (click)="guardar()"
-        [disabled]="loading">
+        [disabled]="loading || !datosListos">
 
             Guardar Cambios
 

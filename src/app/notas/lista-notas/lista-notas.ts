@@ -38,6 +38,13 @@ import {
   ConfigurarEvaluaciones,
   ConfigurarEvaluacionesData
 } from '../modales/configurar-evaluaciones/configurar-evaluaciones';
+import { NotasAlumno, NotasAlumnoData } from '../modales/notas-alumno/notas-alumno';
+import { NotasPorAlumno } from '../notas-por-alumno/notas-por-alumno';
+import { Paginacion } from '../../shared/paginacion';
+import { Paginador } from '../../shared/paginador/paginador';
+import { EstadoGrilla } from '../../shared/estado-grilla/estado-grilla';
+import { mensajeErrorHttp, notificarErrorAccion, notificarErrorCarga } from '../../shared/notificar-error';
+import { AlcanceDocenteService, AlcanceFiltros } from '../../services/alcance-docente';
 
 const NOTA_APROBATORIA = 11;
 
@@ -50,12 +57,21 @@ const NOTA_APROBATORIA = 11;
     ReactiveFormsModule,
     MatIconModule,
     MatProgressSpinnerModule,
-    MatTooltipModule
+    MatTooltipModule,
+    Paginador,
+    NotasPorAlumno,
+    EstadoGrilla
   ],
   templateUrl: './lista-notas.html',
   styleUrl: './lista-notas.css'
 })
 export class ListaNotas implements OnInit {
+
+  // Pestaña activa: registro de notas por curso (grilla) o consulta de las notas de un alumno.
+  vista: 'curso' | 'alumno' = 'curso';
+
+  // Paginación de la grilla (solo visual: guardar y los KPIs usan todas las filas).
+  pag = new Paginacion(25);
 
   private fb = inject(FormBuilder);
   private academicoService = inject(AcademicoService);
@@ -64,6 +80,13 @@ export class ListaNotas implements OnInit {
   private destroyRef = inject(DestroyRef);
   private realtime = inject(NotaRealtimeService);
   private dialog = inject(MatDialog);
+  private alcanceDocente = inject(AlcanceDocenteService);
+
+  // Un DOCENTE solo ve en los filtros sus grados / secciones / cursos (y las secciones que tutorea,
+  // para consultar notas en solo lectura). Otros roles: sin restricción.
+  private alcance = AlcanceFiltros.sinRestriccion();
+  private nivelesRaw: CatalogoItem[] = [];
+  private cursosRaw: CatalogoCurso[] = [];
 
   readonly bimestresDisponibles: { value: Bimestre; label: string }[] = [
     { value: 'I', label: 'Bimestre I' },
@@ -112,6 +135,7 @@ export class ListaNotas implements OnInit {
   private gradosRaw: CatalogoGrado[] = [];
   private seccionesRaw: CatalogoSeccion[] = [];
   cargandoCatalogo = false;
+  errorCatalogo = '';
 
   periodosDisponibles: CatalogoItem[] = [];
   nivelesDisponibles: CatalogoItem[] = [];
@@ -132,6 +156,7 @@ export class ListaNotas implements OnInit {
   busquedaLocal = '';
 
   cargandoGrupo = false;
+  errorGrupo = '';
   guardando = false;
 
   ngOnInit(): void {
@@ -140,7 +165,10 @@ export class ListaNotas implements OnInit {
     const gradoCtrl = this.filtrosForm.get('grado')!;
     const seccionCtrl = this.filtrosForm.get('seccion')!;
 
-    this.filtrosForm.get('periodo')!.valueChanges.pipe(distinctUntilChanged()).subscribe(() => this.limpiarResultados());
+    this.filtrosForm.get('periodo')!.valueChanges.pipe(distinctUntilChanged()).subscribe(() => {
+      this.aplicarAlcanceNiveles();
+      this.limpiarResultados();
+    });
     this.filtrosForm.get('curso')!.valueChanges.pipe(distinctUntilChanged()).subscribe(() => this.limpiarResultados());
     this.filtrosForm.get('bimestre')!.valueChanges.pipe(distinctUntilChanged()).subscribe(() => this.limpiarResultados());
 
@@ -153,13 +181,16 @@ export class ListaNotas implements OnInit {
         this.gradosDisponibles = [];
       } else {
         gradoCtrl.enable({ emitEvent: false });
+        const permitidos = this.alcance.grados(this.filtrosForm.value.periodo ?? null, true);
         this.gradosDisponibles = this.gradosRaw
-          .filter(g => g.id_level === nivel)
+          .filter(g => g.id_level === nivel && (!permitidos || permitidos.has(g.id)))
           .map(g => ({ id: g.id, nombre: g.nombre }));
       }
       this.seccionesDisponibles = [];
+      this.actualizarCursos();
 
       this.limpiarResultados();
+      this.autoSeleccionar('grado', this.gradosDisponibles);
     });
 
     gradoCtrl.valueChanges.pipe(distinctUntilChanged()).subscribe((grado) => {
@@ -170,17 +201,71 @@ export class ListaNotas implements OnInit {
         this.seccionesDisponibles = [];
       } else {
         seccionCtrl.enable({ emitEvent: false });
+        const periodo = this.filtrosForm.value.periodo ?? null;
+        const permitidas = this.alcance.secciones(periodo, grado, true);
         this.seccionesDisponibles = this.seccionesRaw
-          .filter(s => s.id_grado === grado)
-          .map(s => ({ id: s.id, nombre: s.nombre }));
+          .filter(s => s.id_grado === grado && (!permitidas || permitidas.has(s.id)))
+          .map(s => ({
+            id: s.id,
+            // Las que solo tutorea se marcan: ahí puede consultar notas, no editarlas.
+            nombre: this.alcance.soloTutoria(periodo, grado, s.id) ? `${s.nombre} (tutoría · solo lectura)` : s.nombre,
+          }));
       }
+      this.actualizarCursos();
 
+      this.limpiarResultados();
+      this.autoSeleccionar('seccion', this.seccionesDisponibles);
+    });
+
+    seccionCtrl.valueChanges.pipe(distinctUntilChanged()).subscribe(() => {
+      this.actualizarCursos();
       this.limpiarResultados();
     });
 
-    seccionCtrl.valueChanges.pipe(distinctUntilChanged()).subscribe(() => this.limpiarResultados());
-
     this.iniciarTiempoReal();
+  }
+
+  // ===== Filtros según lo asignado al docente =====
+
+  /** Niveles con algún grado permitido en el período elegido; si hay uno solo, se elige solo. */
+  private aplicarAlcanceNiveles(): void {
+    const permitidos = this.alcance.grados(this.filtrosForm.value.periodo ?? null, true);
+    this.nivelesDisponibles = !permitidos ? this.nivelesRaw : this.nivelesRaw.filter(n =>
+      this.gradosRaw.some(g => g.id_level === n.id && permitidos.has(g.id)));
+
+    const nivel = this.filtrosForm.value.nivel;
+    if (nivel != null && !this.nivelesDisponibles.some(n => n.id === nivel)) {
+      this.filtrosForm.get('nivel')!.setValue(null);
+    }
+    this.autoSeleccionar('nivel', this.nivelesDisponibles);
+  }
+
+  /** Cursos del grupo elegido: los que dicta ahí, o todos si es tutor (para consultar). */
+  private actualizarCursos(): void {
+    const { periodo, grado, seccion } = this.filtrosForm.getRawValue();
+    if (!this.alcance.restringido) {
+      this.cursosDisponibles = this.cursosRaw;
+    } else if (grado == null || seccion == null) {
+      this.cursosDisponibles = [];
+    } else {
+      const secciones = seccion === this.TODAS_SECCIONES ? this.seccionesDisponibles.map(s => s.id) : [seccion];
+      const permitidos = this.alcance.cursos(periodo ?? null, grado, secciones, true);
+      this.cursosDisponibles = this.cursosRaw.filter(c => !permitidos || permitidos.has(c.id));
+    }
+
+    const curso = this.filtrosForm.value.curso;
+    if (curso != null && !this.cursosDisponibles.some(c => c.id === curso)) {
+      this.filtrosForm.patchValue({ curso: null });
+    }
+    if (this.alcance.restringido) this.autoSeleccionar('curso', this.cursosDisponibles);
+  }
+
+  /** Si el docente tiene una sola opción en un filtro, se selecciona sola. */
+  private autoSeleccionar(campo: 'nivel' | 'grado' | 'seccion' | 'curso', opciones: { id: number }[]): void {
+    const control = this.filtrosForm.get(campo)!;
+    if (this.alcance.restringido && opciones.length === 1 && control.value == null && control.enabled) {
+      control.setValue(opciones[0].id);
+    }
   }
 
   // ===== Tiempo real (WebSocket ws/grades/) =====
@@ -294,6 +379,7 @@ export class ListaNotas implements OnInit {
 
   private limpiarResultados(): void {
     this.filasForm.clear();
+    this.errorGrupo = '';
     this.busquedaLocal = '';
     this.componentesActuales = [];
     this.configurada = false;
@@ -304,33 +390,39 @@ export class ListaNotas implements OnInit {
 
   cargarCatalogo(): void {
     this.cargandoCatalogo = true;
+    this.errorCatalogo = '';
 
     forkJoin({
       niveles: this.academicoService.getNiveles(),
       periodos: this.academicoService.getPeriodos(),
       grados: this.academicoService.getGrados(),
       secciones: this.academicoService.getSecciones(),
-      cursos: this.academicoService.getCursos()
+      cursos: this.academicoService.getCursos(),
+      alcance: this.alcanceDocente.cargar()
     }).subscribe({
-      next: ({ niveles, periodos, grados, secciones, cursos }) => {
+      next: ({ niveles, periodos, grados, secciones, cursos, alcance }) => {
         this.periodosDisponibles = periodos ?? [];
-        this.nivelesDisponibles = niveles ?? [];
-        this.cursosDisponibles = cursos ?? [];
+        this.nivelesRaw = niveles ?? [];
+        this.nivelesDisponibles = this.nivelesRaw;
+        this.cursosRaw = cursos ?? [];
+        this.cursosDisponibles = this.cursosRaw;
+        this.alcance = alcance;
 
         this.gradosRaw = grados ?? [];
         this.seccionesRaw = secciones ?? [];
+
+        const periodoCtrl = this.filtrosForm.get('periodo')!;
+        if (periodoCtrl.value == null) {
+          periodoCtrl.setValue(this.academicoService.periodoActual(this.periodosDisponibles)?.id ?? null);
+        }
+        this.aplicarAlcanceNiveles();
 
         this.cargandoCatalogo = false;
         this.cdr.detectChanges();
       },
       error: (err) => {
-        console.error('Error al cargar el catálogo académico', err);
         this.cargandoCatalogo = false;
-        Swal.fire({
-          icon: 'error',
-          title: 'No se pudo cargar el catálogo académico',
-          text: err?.error?.message || 'Verifica la conexión con el servidor e intenta nuevamente.'
-        });
+        this.errorCatalogo = notificarErrorCarga(err, 'No se pudo cargar el catálogo académico.');
         this.cdr.detectChanges();
       }
     });
@@ -407,8 +499,25 @@ export class ListaNotas implements OnInit {
       apellidos: [registro.apellidos],
       foto: [registro.foto],
       notas,
-      observacion: [observacion]
+      observacion: [observacion],
+      solo_lectura: [registro.solo_lectura ?? false]
     });
+  }
+
+  // ===== Solo lectura (tutor de la sección que no dicta este curso) =====
+
+  /** Todas las filas son solo de consulta: se ocultan guardar, cerrar acta y configurar pesos. */
+  get todoSoloLectura(): boolean {
+    return this.filasForm.length > 0 && this.filasForm.controls.every(f => f.value.solo_lectura);
+  }
+
+  /** Mezcla de secciones editables y de solo consulta ("Todas las secciones"). */
+  get algunoSoloLectura(): boolean {
+    return !this.todoSoloLectura && this.filasForm.controls.some(f => f.value.solo_lectura);
+  }
+
+  filaBloqueada(fila: AbstractControl): boolean {
+    return this.actaCerrada || !!fila.value.solo_lectura;
   }
 
   // Promedio del alumno. Con pesos configurados: sum(nota × peso) / 100, solo si ya están todas
@@ -521,20 +630,15 @@ export class ListaNotas implements OnInit {
         this.cargandoGrupo = false;
 
         if (err.status === 403) {
-          console.warn('El usuario no tiene permiso para consultar las notas de este grupo.');
+          this.errorGrupo = 'No tienes permiso para consultar las notas de este grupo.';
         } else if (err.status === 400) {
           Swal.fire({
             icon: 'warning',
             title: 'No se pudo obtener el grupo de notas',
-            text: err?.error?.message || 'Verifica los datos seleccionados.'
+            text: mensajeErrorHttp(err, 'Verifica los datos seleccionados.')
           });
         } else {
-          console.error('Error al cargar las notas', err);
-          Swal.fire({
-            icon: 'error',
-            title: 'No se pudieron cargar las notas',
-            text: err?.error?.message || 'Verifica la conexión con el servidor e intenta nuevamente.'
-          });
+          this.errorGrupo = notificarErrorCarga(err, 'No se pudieron cargar las notas.');
         }
 
         this.cdr.detectChanges();
@@ -554,6 +658,7 @@ export class ListaNotas implements OnInit {
   }
 
   configurarEvaluaciones(): void {
+    if (this.todoSoloLectura) return;
     const ref = this.dialog.open(ConfigurarEvaluaciones, {
       width: '640px',
       maxWidth: '95vw',
@@ -563,6 +668,22 @@ export class ListaNotas implements OnInit {
 
     ref.afterClosed().subscribe((guardado: boolean) => {
       if (guardado && this.filasForm.length > 0) this.buscarNotas();
+    });
+  }
+
+  // Libreta del alumno: todas sus notas guardadas (todos los cursos, los cuatro bimestres).
+  verNotasAlumno(fila: AbstractControl): void {
+    const data: NotasAlumnoData = {
+      idMatricula: fila.value.id_matricula,
+      nombre: this.nombreCompletoFila(fila),
+      idCurso: this.filtrosForm.value.curso ?? null,
+      bimestre: this.filtrosForm.value.bimestre ?? null
+    };
+
+    this.dialog.open(NotasAlumno, {
+      width: '920px',
+      maxWidth: '96vw',
+      data
     });
   }
 
@@ -582,6 +703,7 @@ export class ListaNotas implements OnInit {
     return this.seccionEsUnica
       && this.configurada
       && !this.actaCerrada
+      && !this.todoSoloLectura
       && this.filasForm.length > 0
       && this.filasForm.controls.every(f => this.promedioFila(f) !== null);
   }
@@ -608,12 +730,7 @@ export class ListaNotas implements OnInit {
         },
         error: (err) => {
           this.cerrandoActa = false;
-          const errores = err?.error?.errors;
-          Swal.fire({
-            icon: 'error',
-            title: 'No se pudo cerrar el acta',
-            text: (errores && Object.values(errores)[0] as string) || err?.error?.message || 'Intenta nuevamente.'
-          });
+          notificarErrorAccion(err, 'No se pudo cerrar el acta');
           this.cdr.detectChanges();
         }
       });
@@ -638,7 +755,7 @@ export class ListaNotas implements OnInit {
   // ===== Guardado =====
 
   guardarNotas(): void {
-    if (this.filasForm.length === 0 || this.actaCerrada) return;
+    if (this.filasForm.length === 0 || this.actaCerrada || this.todoSoloLectura) return;
 
     if (this.filasForm.invalid) {
       this.filasForm.markAllAsTouched();
@@ -657,6 +774,7 @@ export class ListaNotas implements OnInit {
 
     this.filasForm.controls.forEach(f => {
       const v = f.getRawValue();
+      if (v.solo_lectura) return; // secciones que solo tutorea: no se envían (el backend las rechazaría)
 
       this.componentesActuales.forEach(c => {
         const comp = v.notas[c.codigo];
@@ -703,11 +821,7 @@ export class ListaNotas implements OnInit {
       },
       error: (err) => {
         this.guardando = false;
-        Swal.fire({
-          icon: 'error',
-          title: 'No se pudo guardar',
-          text: err?.error?.message || 'Intenta nuevamente.'
-        });
+        notificarErrorAccion(err, 'No se pudo guardar');
       }
     });
   }

@@ -77,7 +77,13 @@
         </tr>
       </thead>
       <tbody>
-        <tr *ngFor="let student of estudiantesFiltrados">
+        <tr *ngIf="cargando || error">
+          <td colspan="9">
+            <app-estado-grilla [cargando]="cargando" [error]="error" texto="Cargando estudiantes..." (reintentar)="obtenerEstudiantes()"></app-estado-grilla>
+          </td>
+        </tr>
+        <ng-container *ngIf="!cargando && !error">
+        <tr *ngFor="let student of pag.pagina(estudiantesFiltrados)">
           <td class="font-medium">{{ student.codigo }}</td>
           
           <td class="text-center">
@@ -139,8 +145,10 @@
           <td colspan="9" class="no-results"> No se encontraron estudiantes con los filtros seleccionados.
           </td>
         </tr>
+        </ng-container>
       </tbody>
     </table>
   </div>
+  <app-paginador [pag]="pag" [total]="cargando || error ? 0 : estudiantesFiltrados.length"></app-paginador>
 
 </div>

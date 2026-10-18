@@ -3,12 +3,15 @@ import { Login } from './auth/login/login';
 import { Navbar } from './layout/navbar/navbar';
 import { authGuard } from './guards/auth-guard';
 import { moduloGuard } from './guards/modulo-guard';
+import { rutaInicio, soloAdminGuard } from './guards/inicio-guard';
 
 // Importación de los componentes de contenido (asegúrate de que las rutas relativas sean correctas)
 import { Dashboard } from './dashboard/dashboard';
+import { Home } from './dashboard/home/home';
 import { ListaEstudiantes } from './estudiantes/lista-estudiantes/lista-estudiantes';
 import { ListaProfesores } from './profesores/lista-profesores/lista-profesores';
 import { GradosSecciones } from './gradosSecciones/grados-secciones/grados-secciones';
+import { ListaPeriodos } from './periodos/lista-periodos/lista-periodos';
 import { ListaCursos } from './cursos/lista-cursos/lista-cursos';
 import { Usuarios } from './usuarios/usuarios';
 import { ListaAsistencia } from './asistencia/lista-asistencia/lista-asistencia';
@@ -28,15 +31,17 @@ export const routes: Routes = [
     canActivate: [authGuard],
     // ACOPLE: Agregamos las rutas hijas que se inyectarán en el <router-outlet>
     children: [
-      // Cuando entren a '/app', redirige automáticamente a la pantalla de inicio (dashboard)
-      { path: '', redirectTo: 'dashboard', pathMatch: 'full' },
+      // '/app' lleva a la pantalla de inicio de cada rol: el ADMIN al dashboard, el resto a su inicio.
+      { path: '', redirectTo: () => rutaInicio(), pathMatch: 'full' },
       
       // Registramos las sub-rutas oficiales para tu barra de navegación
       // `data: { modulo }` es la clave que usa moduloGuard contra los permisos del usuario
       // (ver security.modulos / PermisoService); sin esa data la ruta no se restringe.
-      { path: 'dashboard', component: Dashboard },
+      { path: 'dashboard', component: Dashboard, canActivate: [soloAdminGuard] },
+      { path: 'inicio', component: Home },
       { path: 'estudiantes', component: ListaEstudiantes, canActivate: [moduloGuard], data: { modulo: 'estudiantes' } },
       { path: 'profesores', component: ListaProfesores, canActivate: [moduloGuard], data: { modulo: 'profesores' } },
+      { path: 'periodos', component: ListaPeriodos, canActivate: [moduloGuard], data: { modulo: 'periodos' } },
       { path: 'grados-secciones', component: GradosSecciones, canActivate: [moduloGuard], data: { modulo: 'gradosSecciones' } },
       { path: 'cursos', component: ListaCursos, canActivate: [moduloGuard], data: { modulo: 'cursos' } },
       { path: 'asistencia', component: ListaAsistencia, canActivate: [moduloGuard], data: { modulo: 'asistencia' } },

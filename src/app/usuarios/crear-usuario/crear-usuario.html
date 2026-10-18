@@ -11,8 +11,88 @@
     <div class="modal-body">
       <form [formGroup]="form">
 
+        <!-- ===== 1. Tipo de usuario ===== -->
         <div class="seccion">
-          <h3><span class="numero">1</span> Información Personal</h3>
+          <h3><span class="numero">1</span> ¿Qué tipo de usuario es?</h3>
+          <div class="roles-grid" role="radiogroup" aria-label="Tipo de usuario">
+            <button type="button" class="rol-card" *ngFor="let r of roles" role="radio"
+                    [attr.aria-checked]="form.value.role === r.valor"
+                    [class.activo]="form.value.role === r.valor" (click)="seleccionarRol(r.valor)">
+              <mat-icon>{{ infoRol[r.valor].icono }}</mat-icon>
+              <strong>{{ r.nombre }}</strong>
+              <span>{{ infoRol[r.valor].texto }}</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- ===== 2. Profesor (solo Docente) ===== -->
+        <div class="seccion" *ngIf="esDocente">
+          <h3><span class="numero">2</span> Elige al profesor</h3>
+
+          <!-- Profesor ya elegido -->
+          <div class="profesor-elegido" *ngIf="profesorSeleccionado as p; else buscadorProfesor">
+            <div class="avatar">{{ iniciales(p) }}</div>
+            <div class="profesor-datos">
+              <strong>{{ p.apellidos }}, {{ p.nombres }}</strong>
+              <span>DNI {{ p.dni || '—' }} · {{ p.email || 'sin correo' }}</span>
+              <span class="especialidad" *ngIf="p.especialidad">{{ p.especialidad }}</span>
+            </div>
+            <span class="chip-ok"><mat-icon>check_circle</mat-icon> Datos cargados</span>
+            <button type="button" class="btn-link" (click)="quitarProfesor()">Cambiar</button>
+          </div>
+
+          <p class="aviso-desactivada" *ngIf="profesorSeleccionado && cuentaDesactivadaDeProfesor(profesorSeleccionado) as u">
+            <mat-icon>info</mat-icon>
+            Este profesor tenía la cuenta &#64;{{ u.username }}, que está desactivada. Se creará una cuenta nueva;
+            la anterior no podrá reactivarse mientras esta siga activa.
+          </p>
+
+          <ng-template #buscadorProfesor>
+            <p class="ayuda-seccion">
+              Al elegirlo se llenan solos sus datos, se propone un usuario y se genera una contraseña.
+            </p>
+            <div class="buscador">
+              <mat-icon>search</mat-icon>
+              <input type="search" placeholder="Buscar por nombre, DNI o correo..." [value]="busquedaProfesor"
+                     (input)="busquedaProfesor = $any($event.target).value" />
+            </div>
+
+            <div class="lista-profesores">
+              <button type="button" class="profesor-item" *ngFor="let p of profesoresFiltrados"
+                      [disabled]="!!usuarioDeProfesor(p)" (click)="seleccionarProfesor(p)">
+                <div class="avatar">{{ iniciales(p) }}</div>
+                <div class="profesor-datos">
+                  <strong>{{ p.apellidos }}, {{ p.nombres }}</strong>
+                  <span>DNI {{ p.dni || '—' }} · {{ p.email || 'sin correo' }}</span>
+                </div>
+                <span class="chip-usado" *ngIf="usuarioDeProfesor(p) as u">Ya tiene usuario: &#64;{{ u.username }}</span>
+                <span class="chip-desactivada" *ngIf="!usuarioDeProfesor(p) && cuentaDesactivadaDeProfesor(p) as u"
+                      title="Esa cuenta está desactivada: puedes crearle una nueva">
+                  Cuenta anterior desactivada: &#64;{{ u.username }}
+                </span>
+                <mat-icon class="ir" *ngIf="!usuarioDeProfesor(p)">chevron_right</mat-icon>
+              </button>
+
+              <p class="vacio" *ngIf="!cargandoProfesores && profesoresFiltrados.length === 0">
+                {{ busquedaProfesor ? 'Ningún profesor coincide con «' + busquedaProfesor + '».' : 'No hay profesores activos registrados.' }}
+              </p>
+            </div>
+            <small class="ayuda-campo">
+              Sin profesor vinculado, el docente no verá horarios, alumnos ni notas. Puedes vincularlo después.
+            </small>
+          </ng-template>
+
+          <small class="error" *ngIf="form.get('id_docente')?.errors?.['servidor']">
+            {{ form.get('id_docente')?.errors?.['servidor'] }}
+          </small>
+        </div>
+
+        <!-- ===== Datos personales ===== -->
+        <div class="seccion">
+          <h3><span class="numero">{{ esDocente ? 3 : 2 }}</span> Información Personal</h3>
+          <p class="ayuda-seccion autollenado" *ngIf="profesorSeleccionado">
+            <mat-icon>auto_awesome</mat-icon> Tomado de la ficha del profesor. Puedes ajustarlo si hace falta.
+          </p>
           <div class="fila-doble">
             <div class="campo">
               <label>Nombres</label>
@@ -27,17 +107,21 @@
             <label>Email *</label>
             <input type="email" formControlName="email" placeholder="correo@dominio.com" />
             <small class="error" *ngIf="form.get('email')?.touched && form.get('email')?.invalid">
-              Ingresa un email válido
+              {{ form.get('email')?.errors?.['servidor'] || 'Ingresa un email válido' }}
             </small>
           </div>
         </div>
 
+        <!-- ===== Cuenta de acceso ===== -->
         <div class="seccion">
-          <h3><span class="numero">2</span> Cuenta de Acceso</h3>
+          <h3><span class="numero">{{ esDocente ? 4 : 3 }}</span> Cuenta de Acceso</h3>
           <div class="fila-doble">
             <div class="campo">
               <label>Username *</label>
               <input type="text" formControlName="username" placeholder="ej: erikhuaita" />
+              <small class="error" *ngIf="form.get('username')?.errors?.['servidor']">
+                {{ form.get('username')?.errors?.['servidor'] }}
+              </small>
             </div>
             <div class="campo">
               <label>Contraseña *</label>
@@ -51,45 +135,39 @@
                 </button>
               </div>
               <small class="error" *ngIf="form.get('password')?.touched && form.get('password')?.invalid">
-                Mínimo 8 caracteres
+                {{ form.get('password')?.errors?.['servidor'] || 'Mínimo 8 caracteres' }}
               </small>
             </div>
           </div>
-          <a class="link-generar" (click)="generarPassword()">
-            <mat-icon>autorenew</mat-icon> Generar contraseña
-          </a>
+          <div class="acciones-cuenta">
+            <a class="link-generar" (click)="generarPassword()">
+              <mat-icon>autorenew</mat-icon> Generar contraseña
+            </a>
+            <a class="link-generar" *ngIf="form.value.username && form.value.password" (click)="copiarCredenciales()">
+              <mat-icon>{{ credencialesCopiadas ? 'check' : 'content_copy' }}</mat-icon>
+              {{ credencialesCopiadas ? 'Copiado' : 'Copiar credenciales' }}
+            </a>
+          </div>
         </div>
 
+        <!-- ===== Estado y permisos ===== -->
         <div class="seccion">
-          <h3><span class="numero">3</span> Rol y Permisos</h3>
-          <div class="fila-doble">
-            <div class="campo">
-              <label>Rol</label>
-              <select formControlName="role">
-                <option value="USER">USER</option>
-                <option value="ADMIN">ADMIN</option>
-              </select>
-            </div>
-            <div class="campo">
-              <label>Estado</label>
-              <select formControlName="status">
-                <option value="ACTIVO">ACTIVO</option>
-                <option value="INACTIVO">INACTIVO</option>
-              </select>
-            </div>
+          <h3><span class="numero">{{ esDocente ? 5 : 4 }}</span> Estado y Permisos</h3>
+          <div class="campo">
+            <label>Estado</label>
+            <select formControlName="status">
+              <option value="ACTIVO">ACTIVO</option>
+              <option value="INACTIVO">INACTIVO</option>
+            </select>
           </div>
           <div class="campo campo-ancho">
             <label>Módulos y permisos</label>
-            <app-permisos-grid [role]="form.value.role"></app-permisos-grid>
+            <app-permisos-grid [role]="form.value.role" (estadoCarga)="estadoPermisos = $event"></app-permisos-grid>
           </div>
         </div>
 
-        <!-- <div class="seccion payload">
-          <p><mat-icon>link</mat-icon> Payload que se enviará</p>
-          <pre>{{ payload | json }}</pre>
-        </div> -->
-
         <p class="error-general" *ngIf="errorMensaje">{{ errorMensaje }}</p>
+        <app-estado-formulario [cargando]="cargandoDatos" [error]="errorDatos" (reintentar)="reintentarCarga()"></app-estado-formulario>
       </form>
     </div>
 
@@ -97,7 +175,7 @@
       <span class="campos-obligatorios">* Campos obligatorios</span>
       <div class="botones">
         <button class="btn-secundario" (click)="cerrarModal()">Cancelar</button>
-        <button class="btn-primario" [disabled]="enviando" (click)="guardar()">
+        <button class="btn-primario" [disabled]="enviando || !datosListos" (click)="guardar()">
           <mat-icon>check</mat-icon> {{ enviando ? 'Creando...' : 'Crear Usuario' }}
         </button>
       </div>

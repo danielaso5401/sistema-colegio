@@ -1,7 +1,35 @@
-import { Component, AfterViewInit } from '@angular/core';
+import { Component, ChangeDetectorRef, OnDestroy, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Chart } from 'chart.js/auto';
 import { MatIcon } from "@angular/material/icon";
+
+import { DashboardService } from '../services/dashboard';
+import { notificarErrorCarga } from '../shared/notificar-error';
+import {
+  AlertaDashboard,
+  ClaveMetrica,
+  DashboardData,
+  GraficoDashboard,
+  MetricaDashboard,
+  RankingDashboard
+} from '../models/dashboard.model';
+
+interface MetricaVista {
+  title: string;
+  value: string;
+  detalle: string;
+  tendencia: number | null;
+  icon: string;
+  iconBg: string;
+}
+
+// Presentación de cada métrica que devuelve el backend (el backend solo manda los números).
+const PRESENTACION: Record<ClaveMetrica, { title: string; icon: string; iconBg: string }> = {
+  estudiantes: { title: 'Estudiantes Activos', icon: 'people', iconBg: '#2563eb' },
+  docentes: { title: 'Docentes Activos', icon: 'person_pin', iconBg: '#10b981' },
+  promedio: { title: 'Promedio General', icon: 'menu_book', iconBg: '#a855f7' },
+  ingresos: { title: 'Ingresos del Mes', icon: 'monetization_on', iconBg: '#f59e0b' },
+};
 
 @Component({
   selector: 'app-dashboard',
@@ -10,125 +38,109 @@ import { MatIcon } from "@angular/material/icon";
   templateUrl: './dashboard.html',
   styleUrl: './dashboard.css',
 })
-export class Dashboard implements AfterViewInit {
-  metrics = [
-    {
-      title: 'Total Estudiantes',
-      value: '1,234',
-      percentage: '+12.5%',
-      isPositive: true,
-      icon: 'people', // Puedes usar clases de FontAwesome, Bootstrap Icons o SVG
-      iconBg: '#2563eb' // Azul
-    },
-    {
-      title: 'Docentes Activos',
-      value: '85',
-      percentage: '+2.3%',
-      isPositive: true,
-      icon: 'person_pin',
-      iconBg: '#10b981' // Verde
-    },
-    {
-      title: 'Promedio General',
-      value: '16.8',
-      percentage: '+0.5',
-      isPositive: true,
-      icon: 'book-open',
-      iconBg: '#a855f7' // Morado
-    },
-    {
-      title: 'Ingresos Mensuales',
-      value: 'S/ 125,450',
-      percentage: '-3.2%',
-      isPositive: false, // Para pintar la tendencia de rojo
-      icon: 'monetization_on',
-      iconBg: '#10b981' // Verde
-    }
-  ];
-  
-  charts = [
-    {
-      id: 'barChart',
-      type: 'bar',
-      title: 'Clases por curso',
-      labels: ['Matemática', 'Comunicación', 'Historia', 'Ciencia'],
-      data: [10, 8, 6, 7]
-    },
-    {
-      id: 'pieChart',
-      type: 'pie',
-      title: 'Asistencia',
-      labels: ['Presentes', 'Faltas', 'Tardanzas'],
-      data: [70, 20, 10]
-    },
-    {
-      id: 'barChart2',
-      type: 'bar',
-      title: 'Clases por día',
-      labels: ['Lun', 'Mar', 'Mié', 'Jue', 'Vie'],
-      data: [5, 6, 7, 4, 8]
-    },
-    {
-      id: 'lineChart',
-      type: 'line',
-      title: 'Asistencia semanal',
-      labels: ['Lun', 'Mar', 'Mié', 'Jue', 'Vie'],
-      data: [90, 85, 88, 92, 87]
-    },
-    {
-      id: 'doughnutChart',
-      type: 'doughnut',
-      title: 'Distribución de alumnos',
-      labels: ['Primaria', 'Secundaria'],
-      data: [180, 140]
-    },
-    {
-      id: 'barChart3',
-      type: 'bar',
-      title: 'Profesores por área',
-      labels: ['Ciencias', 'Letras', 'Arte', 'Deporte'],
-      data: [5, 6, 3, 2]
-    },
-    {
-      id: 'pieChart2',
-      type: 'pie',
-      title: 'Rendimiento',
-      labels: ['Alto', 'Medio', 'Bajo'],
-      data: [40, 35, 25]
-    }
-  ];
-  ranking = [
-    { position: 1, name: 'María García', grade: '5to A', score: 19.5 },
-    { position: 2, name: 'Carlos López', grade: '5to B', score: 19.2 },
-    { position: 3, name: 'Ana Rodríguez', grade: '4to A', score: 18.9 },
-    { position: 4, name: 'Pedro Martínez', grade: '5to A', score: 18.7 }
-  ];
+export class Dashboard implements OnInit, OnDestroy {
 
-  alerts = [
-    { text: '23 estudiantes con mora en pagos', time: 'Hace 2 horas', type: 'warning' },
-    { text: 'Nueva matrícula para periodo 2026-II', time: 'Hace 5 horas', type: 'info' },
-    { text: 'Reporte de notas del bimestre completado', time: 'Ayer', type: 'success' }
-  ];
-  ngAfterViewInit() {
-    this.charts.forEach(chart => {
-      new Chart(chart.id, {
-        type: chart.type as any,
+  private dashboardService = inject(DashboardService);
+  private cdr = inject(ChangeDetectorRef);
+
+  cargando = true;
+  error = '';
+  periodo: string | null = null;
+
+  metrics: MetricaVista[] = [];
+  charts: GraficoDashboard[] = [];
+  ranking: RankingDashboard[] = [];
+  alerts: AlertaDashboard[] = [];
+
+  private instancias: Chart[] = [];
+
+  ngOnInit(): void {
+    this.cargar();
+  }
+
+  ngOnDestroy(): void {
+    this.destruirGraficos();
+  }
+
+  cargar(): void {
+    this.cargando = true;
+    this.error = '';
+    this.cdr.detectChanges();
+
+    this.dashboardService.obtenerResumen().subscribe({
+      next: (res) => {
+        this.aplicar(res.data);
+        this.cargando = false;
+        // Los <canvas> se crean con el *ngFor: hay que pintarlos antes de instanciar Chart.js.
+        this.cdr.detectChanges();
+        this.dibujarGraficos();
+      },
+      error: (err) => {
+        this.cargando = false;
+        this.error = notificarErrorCarga(err, 'No se pudo cargar el dashboard.');
+        this.cdr.detectChanges();
+      }
+    });
+  }
+
+  tieneDatos(chart: GraficoDashboard): boolean {
+    return chart.datos.some(d => !!d);
+  }
+
+  private aplicar(data: DashboardData): void {
+    this.periodo = data.periodo;
+    this.metrics = data.metricas.map(m => this.aVista(m));
+    this.charts = data.graficos;
+    this.ranking = data.ranking;
+    this.alerts = data.alertas;
+  }
+
+  private aVista(m: MetricaDashboard): MetricaVista {
+    const p = PRESENTACION[m.clave];
+    return {
+      ...p,
+      value: this.formatear(m),
+      detalle: m.detalle,
+      tendencia: m.tendencia ?? null,
+    };
+  }
+
+  private formatear(m: MetricaDashboard): string {
+    if (m.valor === null) return '—';
+    if (m.clave === 'ingresos') {
+      return 'S/ ' + m.valor.toLocaleString('es-PE', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+    if (m.clave === 'promedio') return m.valor.toFixed(1);
+    return m.valor.toLocaleString('es-PE');
+  }
+
+  private dibujarGraficos(): void {
+    this.destruirGraficos();
+    this.charts.filter(c => this.tieneDatos(c)).forEach(chart => {
+      this.instancias.push(new Chart(chart.id, {
+        type: chart.tipo,
         data: {
-          labels: chart.labels,
+          labels: chart.etiquetas,
           datasets: [{
-            label: chart.title,
-            data: chart.data
+            label: chart.titulo,
+            data: chart.datos,
+            spanGaps: true
           }]
         },
         options: {
           responsive: true,
           plugins: {
             legend: {
-              display: chart.type !== 'bar' // ocultar en barras para compactar
+              display: chart.tipo !== 'bar' && chart.tipo !== 'line' // ocultar en barras/líneas para compactar
             }
           }
         }
-      });
+      }));
     });
+  }
+
+  private destruirGraficos(): void {
+    this.instancias.forEach(c => c.destroy());
+    this.instancias = [];
   }
 }

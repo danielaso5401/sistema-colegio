@@ -7,15 +7,15 @@
     </div>
   </div>
 
-  <div class="loading-catalogo" *ngIf="cargando">
-    <mat-spinner diameter="18"></mat-spinner> Cargando...
+  <div class="estado-tablero" *ngIf="cargando || error">
+    <app-estado-grilla [cargando]="cargando" [error]="error" texto="Cargando mensajes..." (reintentar)="cargarDatos()"></app-estado-grilla>
   </div>
 
-  <ng-container *ngIf="!cargando">
+  <ng-container *ngIf="!cargando && !error">
 
     <!-- Pestañas -->
     <div class="tabs-nav">
-      <button type="button" class="tab-nav-btn" [class.active]="pestanaActiva === 'recordatorios'" (click)="cambiarPestana('recordatorios')">
+      <button type="button" class="tab-nav-btn" *ngIf="esAdmin" [class.active]="pestanaActiva === 'recordatorios'" (click)="cambiarPestana('recordatorios')">
         <mat-icon>payments</mat-icon> Recordatorios de Pago
         <span class="tab-badge" *ngIf="(pendientes.length + vencidos.length) > 0">{{ pendientes.length + vencidos.length }}</span>
       </button>
@@ -25,16 +25,22 @@
       <button type="button" class="tab-nav-btn" [class.active]="pestanaActiva === 'asistencia'" (click)="cambiarPestana('asistencia')">
         <mat-icon>fact_check</mat-icon> Asistencia Mensual
       </button>
+      <button type="button" class="tab-nav-btn" [class.active]="pestanaActiva === 'notas'" (click)="cambiarPestana('notas')">
+        <mat-icon>grading</mat-icon> Notas
+      </button>
       <button type="button" class="tab-nav-btn" [class.active]="pestanaActiva === 'programacion'" (click)="cambiarPestana('programacion')">
         <mat-icon>schedule_send</mat-icon> Programación
       </button>
       <button type="button" class="tab-nav-btn" [class.active]="pestanaActiva === 'historial'" (click)="cambiarPestana('historial')">
         <mat-icon>history</mat-icon> Historial
       </button>
+      <button type="button" class="tab-nav-btn" *ngIf="esAdmin" [class.active]="pestanaActiva === 'gmail'" (click)="cambiarPestana('gmail')" title="Solo administradores">
+        <mat-icon>admin_panel_settings</mat-icon> Estado de Gmail
+      </button>
     </div>
 
     <!-- ===== Recordatorios de pago ===== -->
-    <div *ngIf="pestanaActiva === 'recordatorios'">
+    <div *ngIf="pestanaActiva === 'recordatorios' && esAdmin">
 
       <div class="toolbar-acciones" *ngIf="(pendientes.length + vencidos.length) > 0">
         <span class="texto-seleccion">{{ seleccionados.size }} seleccionado(s)</span>
@@ -64,7 +70,7 @@
             </tr>
           </thead>
           <tbody>
-            <tr *ngFor="let p of vencidos">
+            <tr *ngFor="let p of pagVencidos.pagina(vencidos)">
               <td><input type="checkbox" [checked]="seleccionados.has(p.id_pago)" (change)="toggleSeleccion(p.id_pago)"></td>
               <td class="celda-nombre">{{ p.estudiante }}</td>
               <td>{{ p.codigo }}</td>
@@ -81,6 +87,7 @@
           </tbody>
         </table>
       </div>
+      <app-paginador [pag]="pagVencidos" [total]="vencidos.length"></app-paginador>
 
       <div class="seccion-tabla" *ngIf="pendientes.length > 0">
         <h3 class="seccion-titulo"><mat-icon>schedule</mat-icon> Próximos a vencer ({{ pendientes.length }})</h3>
@@ -98,7 +105,7 @@
             </tr>
           </thead>
           <tbody>
-            <tr *ngFor="let p of pendientes">
+            <tr *ngFor="let p of pagPendientes.pagina(pendientes)">
               <td><input type="checkbox" [checked]="seleccionados.has(p.id_pago)" (change)="toggleSeleccion(p.id_pago)"></td>
               <td class="celda-nombre">{{ p.estudiante }}</td>
               <td>{{ p.codigo }}</td>
@@ -115,6 +122,7 @@
           </tbody>
         </table>
       </div>
+      <app-paginador [pag]="pagPendientes" [total]="pendientes.length"></app-paginador>
     </div>
 
     <!-- ===== Carné ===== -->
@@ -135,7 +143,7 @@
           </tr>
         </thead>
         <tbody>
-          <tr *ngFor="let a of alumnosFiltrados">
+          <tr *ngFor="let a of pagAlumnos.pagina(alumnosFiltrados)">
             <td class="celda-nombre">{{ a.estudiante }}</td>
             <td>{{ a.codigo }}</td>
             <td>{{ a.grado }} "{{ a.seccion }}"</td>
@@ -148,6 +156,7 @@
           </tr>
         </tbody>
       </table>
+      <app-paginador [pag]="pagAlumnos" [total]="alumnosFiltrados.length"></app-paginador>
     </div>
 
     <!-- ===== Asistencia mensual ===== -->
@@ -188,7 +197,7 @@
           </tr>
         </thead>
         <tbody>
-          <tr *ngFor="let a of alumnosFiltrados" [class.fila-seleccionada]="asistenciaAlumno?.id_estudiante === a.id_estudiante" (click)="seleccionarAlumnoAsistencia(a)">
+          <tr *ngFor="let a of pagAlumnos.pagina(alumnosFiltrados)" [class.fila-seleccionada]="asistenciaAlumno?.id_estudiante === a.id_estudiante" (click)="seleccionarAlumnoAsistencia(a)">
             <td><input type="radio" name="alumno-asistencia" [checked]="asistenciaAlumno?.id_estudiante === a.id_estudiante" (click)="seleccionarAlumnoAsistencia(a)"></td>
             <td class="celda-nombre">{{ a.estudiante }}</td>
             <td>{{ a.codigo }}</td>
@@ -197,6 +206,7 @@
           </tr>
         </tbody>
       </table>
+      <app-paginador [pag]="pagAlumnos" [total]="alumnosFiltrados.length"></app-paginador>
 
       <div class="barra-flotante" *ngIf="asistenciaAlumno">
         <span><strong>{{ asistenciaAlumno.estudiante }}</strong> — {{ meses[asistenciaMes - 1].label }} {{ asistenciaAnio }}</span>
@@ -206,79 +216,11 @@
       </div>
     </div>
 
-    <!-- ===== Programación automática de asistencia ===== -->
-    <div *ngIf="pestanaActiva === 'programacion'" class="programacion-card">
+    <!-- ===== Boletas de notas ===== -->
+    <app-envio-notas *ngIf="pestanaActiva === 'notas'"></app-envio-notas>
 
-      <div class="programacion-cabecera">
-        <div>
-          <h3>Envío automático de asistencia</h3>
-          <p>Cada estudiante recibe por correo su reporte de asistencia según la frecuencia y hora que elijas.</p>
-        </div>
-        <label class="switch-activo">
-          <input type="checkbox" [(ngModel)]="programacion.activo">
-          <span>{{ programacion.activo ? 'Activado' : 'Desactivado' }}</span>
-        </label>
-      </div>
-
-      <div class="programacion-campos">
-        <div class="campo-box">
-          <label>Frecuencia</label>
-          <div class="campo-select-wrapper">
-            <select [(ngModel)]="programacion.frecuencia">
-              <option value="DIARIO">Diaria</option>
-              <option value="SEMANAL">Semanal</option>
-              <option value="MENSUAL">Mensual</option>
-            </select>
-            <mat-icon class="campo-chevron">expand_more</mat-icon>
-          </div>
-        </div>
-
-        <div class="campo-box" *ngIf="programacion.frecuencia === 'SEMANAL'">
-          <label>Día de la semana</label>
-          <div class="campo-select-wrapper">
-            <select [(ngModel)]="programacion.dia_semana">
-              <option *ngFor="let d of diasSemana" [ngValue]="d.value">{{ d.label }}</option>
-            </select>
-            <mat-icon class="campo-chevron">expand_more</mat-icon>
-          </div>
-        </div>
-
-        <div class="campo-box" *ngIf="programacion.frecuencia === 'MENSUAL'">
-          <label>Día del mes (1–28)</label>
-          <div class="campo-select-wrapper">
-            <input type="number" min="1" max="28" [(ngModel)]="programacion.dia_mes">
-          </div>
-        </div>
-
-        <div class="campo-box">
-          <label>Hora de envío</label>
-          <div class="campo-select-wrapper">
-            <input type="time" [(ngModel)]="programacion.hora">
-          </div>
-        </div>
-      </div>
-
-      <div class="programacion-resumen">
-        <mat-icon>event</mat-icon>
-        <span>{{ textoFrecuencia }} <em>(hora de Lima)</em></span>
-      </div>
-
-      <div class="programacion-estado">
-        <span><strong>Próximo envío:</strong> {{ programacion.activo ? formatearFechaHora(programacionProximoEnvio) : 'Programación desactivada' }}</span>
-        <span><strong>Último envío:</strong> {{ formatearFechaHora(programacionUltimoEnvio) }}</span>
-      </div>
-
-      <div class="programacion-acciones">
-        <button type="button" class="btn-primary" [disabled]="programacionGuardando || !programacionValida" (click)="guardarProgramacion()">
-          <mat-icon>save</mat-icon> {{ programacionGuardando ? 'Guardando...' : 'Guardar programación' }}
-        </button>
-      </div>
-
-      <p class="programacion-nota">
-        Los reportes cubren los datos hasta el día anterior: diario = ese día; semanal = los 7 días previos; mensual = el mes anterior.
-        Al guardar, el primer envío sale en la próxima ocurrencia (no se envía nada retroactivo).
-      </p>
-    </div>
+    <!-- ===== Programación de envíos automáticos ===== -->
+    <app-programaciones-envio *ngIf="pestanaActiva === 'programacion'"></app-programaciones-envio>
 
     <!-- ===== Historial ===== -->
     <div *ngIf="pestanaActiva === 'historial'">
@@ -295,6 +237,7 @@
                 <option value="ASISTENCIA_DIARIA">Asistencia diaria</option>
                 <option value="ASISTENCIA_SEMANAL">Asistencia semanal</option>
                 <option value="ASISTENCIA_MENSUAL">Asistencia mensual</option>
+                <option value="BOLETA_NOTAS">Boleta de notas</option>
               </select>
               <mat-icon class="campo-chevron">expand_more</mat-icon>
             </div>
@@ -310,16 +253,14 @@
         </div>
       </div>
 
-      <div class="loading-catalogo" *ngIf="cargandoLogs">
-        <mat-spinner diameter="18"></mat-spinner> Cargando historial...
-      </div>
+      <app-estado-grilla [cargando]="cargandoLogs" [error]="errorLogs" texto="Cargando historial..." (reintentar)="cargarLogs()"></app-estado-grilla>
 
-      <div class="empty-state" *ngIf="!cargandoLogs && logs.length === 0">
+      <div class="empty-state" *ngIf="!cargandoLogs && !errorLogs && logs.length === 0">
         <mat-icon>mail</mat-icon>
         <p>Aún no se ha enviado ningún correo.</p>
       </div>
 
-      <table class="tabla-mensajes" *ngIf="!cargandoLogs && logs.length > 0">
+      <table class="tabla-mensajes" *ngIf="!cargandoLogs && !errorLogs && logs.length > 0">
         <thead>
           <tr>
             <th>Fecha</th>
@@ -331,7 +272,7 @@
           </tr>
         </thead>
         <tbody>
-          <tr *ngFor="let l of logs">
+          <tr *ngFor="let l of pagLogs.pagina(logs)">
             <td>{{ l.created_at | date:'dd/MM/yyyy HH:mm' }}</td>
             <td>{{ tipoMensajeLabels[l.tipo] }}</td>
             <td>
@@ -347,7 +288,11 @@
           </tr>
         </tbody>
       </table>
+      <app-paginador [pag]="pagLogs" [total]="cargandoLogs || errorLogs ? 0 : logs.length"></app-paginador>
     </div>
+
+    <!-- ===== Estado de la API de Gmail (solo administrador) ===== -->
+    <app-estado-gmail *ngIf="pestanaActiva === 'gmail' && esAdmin"></app-estado-gmail>
 
   </ng-container>
 

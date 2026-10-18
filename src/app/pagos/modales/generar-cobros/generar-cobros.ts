@@ -10,11 +10,13 @@ import { AcademicoService } from '../../../services/academico';
 import { PagoService } from '../../../services/pago';
 import { CatalogoGrado, CatalogoSeccion } from '../../../models/academico.model';
 import { CatalogoItem, TipoPago } from '../../../models/pago.model';
+import { mensajeErrorHttp, notificarErrorCarga } from '../../../shared/notificar-error';
+import { EstadoFormulario } from '../../../shared/estado-formulario/estado-formulario';
 
 @Component({
   selector: 'app-generar-cobros',
   standalone: true,
-  imports: [CommonModule, FormsModule, ReactiveFormsModule, MatProgressSpinnerModule, MatTooltipModule],
+  imports: [CommonModule, FormsModule, ReactiveFormsModule, MatProgressSpinnerModule, MatTooltipModule, EstadoFormulario],
   templateUrl: './generar-cobros.html',
   styleUrl: './generar-cobros.css'
 })
@@ -35,6 +37,12 @@ export class GenerarCobros {
   readonly mesActualISO: string = new Date().toLocaleDateString('sv-SE').slice(0, 7);
 
   cargandoCatalogo = true;
+  // Sin el catálogo (período / nivel / grado / sección) no se permite generar cobros.
+  errorCatalogo = '';
+
+  get datosListos(): boolean {
+    return !this.cargandoCatalogo && !this.errorCatalogo;
+  }
   generando = false;
   errorMensaje = '';
 
@@ -91,6 +99,13 @@ export class GenerarCobros {
       }
     });
 
+    this.cargarCatalogo();
+  }
+
+  cargarCatalogo(): void {
+    this.cargandoCatalogo = true;
+    this.errorCatalogo = '';
+    this.cdr.detectChanges();
     forkJoin({
       niveles: this.academicoService.getNiveles(),
       periodos: this.academicoService.getPeriodos(),
@@ -102,13 +117,15 @@ export class GenerarCobros {
         this.periodosDisponibles = periodos;
         this.gradosRaw = grados;
         this.seccionesRaw = secciones;
+        if (this.form.controls.periodo.value == null) {
+          this.form.controls.periodo.setValue(this.academicoService.periodoActual(periodos)?.id ?? null);
+        }
         this.cargandoCatalogo = false;
         this.cdr.detectChanges();
       },
       error: (err) => {
-        console.error('Error al cargar el catálogo académico', err);
         this.cargandoCatalogo = false;
-        this.errorMensaje = 'No se pudo cargar el catálogo académico. Cierra e intenta de nuevo.';
+        this.errorCatalogo = notificarErrorCarga(err, 'No se pudo cargar el catálogo académico.');
         this.cdr.detectChanges();
       }
     });
@@ -127,6 +144,7 @@ export class GenerarCobros {
   }
 
   generar(): void {
+    if (!this.datosListos) return;
     if (this.form.invalid || (this.requiereMes && !this.form.value.mes)) {
       this.form.markAllAsTouched();
       this.errorMensaje = 'Completa todos los campos obligatorios.';
@@ -165,7 +183,7 @@ export class GenerarCobros {
       },
       error: (err) => {
         this.generando = false;
-        this.errorMensaje = err?.error?.message || 'No se pudo generar los cobros. Intenta de nuevo.';
+        this.errorMensaje = mensajeErrorHttp(err, 'No se pudo generar los cobros. Intenta de nuevo.');
         console.error(err);
       }
     });

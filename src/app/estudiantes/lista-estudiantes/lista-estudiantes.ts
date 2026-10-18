@@ -13,6 +13,10 @@ import { StudentService } from '../../services/student';
 import { AcademicoService } from '../../services/academico';
 import { AccesoService } from '../../services/acceso';
 
+import { Paginacion } from '../../shared/paginacion';
+import { Paginador } from '../../shared/paginador/paginador';
+import { EstadoGrilla } from '../../shared/estado-grilla/estado-grilla';
+import { notificarErrorCarga } from '../../shared/notificar-error';
 interface Estudiante {
   id: number;
   codigo: string;
@@ -29,11 +33,14 @@ interface Estudiante {
 @Component({
   selector: 'app-lista-estudiantes',
   standalone: true,
-  imports: [CommonModule, FormsModule, MatIconModule, MatDialogModule],
+  imports: [CommonModule, FormsModule, MatIconModule, MatDialogModule, Paginador, EstadoGrilla],
   templateUrl: './lista-estudiantes.html',
   styleUrl: './lista-estudiantes.css'
 })
 export class ListaEstudiantes implements OnInit {
+
+  // Paginación de la tabla (solo visual; ver shared/paginacion.ts)
+  pag = new Paginacion();
   
   constructor(
     private dialog: MatDialog,
@@ -55,6 +62,9 @@ export class ListaEstudiantes implements OnInit {
 
   // Datos de los alumnos reflejados en tu tabla
   estudiantes: Estudiante[] = [];
+  cargando = true;
+  error = '';
+
   ngOnInit(): void {
     this.obtenerEstudiantes();
     // Mientras carga, los botones quedan visibles por defecto (ver AccesoService); al
@@ -167,6 +177,8 @@ export class ListaEstudiantes implements OnInit {
   });
   }
   obtenerEstudiantes(): void {
+    this.cargando = true;
+    this.error = '';
 
     forkJoin({
       estudiantesRaw: this.studentService.getAllView(),
@@ -198,12 +210,15 @@ export class ListaEstudiantes implements OnInit {
           contacto: item.telefono,
           foto: item.photo_url
         }));
+        this.cargando = false;
         this.cdr.detectChanges();
 
       },
 
       error: (err) => {
-        console.error('Error al cargar estudiantes y catálogo académico', err);
+        this.cargando = false;
+        this.error = notificarErrorCarga(err, 'No se pudieron cargar los estudiantes.');
+        this.cdr.detectChanges();
       }
 
     });

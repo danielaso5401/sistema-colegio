@@ -1,8 +1,9 @@
 import { Injectable, inject } from '@angular/core';
-import { HttpClient, HttpParams } from '@angular/common/http';
+import { HttpClient, HttpContext, HttpParams } from '@angular/common/http';
 import { Observable } from 'rxjs';
 
 import { environment } from '../../environments/environment';
+import { SIN_BLOQUEO } from '../shared/bloqueo/bloqueo';
 import {
   ApiResponse,
   AsistenciaBulkPayload,
@@ -68,7 +69,9 @@ export class AsistenciaService {
   // params que GET /group/; el GET queda intacto y sin efectos secundarios.
   generarGrupo(filtros: FiltrosAsistencia): Observable<ApiResponse<GrupoGenerado>> {
     return this.http.post<ApiResponse<GrupoGenerado>>(`${this.api}group/generate/`, null, {
-      params: this.paramsDeFiltros(filtros)
+      params: this.paramsDeFiltros(filtros),
+      // Es la carga de la grilla (tiene su propio indicador): no bloquea la pantalla.
+      context: new HttpContext().set(SIN_BLOQUEO, true)
     });
   }
 }

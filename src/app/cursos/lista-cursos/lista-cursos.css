@@ -314,3 +314,20 @@ td button:nth-child(3):hover {
   }
 
 }
+
+/* Celular: tarjetas de resumen en 2 columnas */
+@media (max-width: 600px) {
+  .cards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+
+  .card {
+    padding: 16px;
+  }
+
+  .card h2 {
+    font-size: 28px;
+  }
+}

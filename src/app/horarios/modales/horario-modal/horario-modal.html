@@ -18,7 +18,9 @@
     <button class="btn-close" (click)="cancelar()">✕</button>
   </div>
 
-  <div class="form-scroll" *ngIf="!cargando">
+  <app-estado-formulario class="estado-catalogo" *ngIf="errorCatalogo" [error]="errorCatalogo" (reintentar)="cargarCatalogo()"></app-estado-formulario>
+
+  <div class="form-scroll" *ngIf="datosListos">
     <div class="form-grid">
 
       <div class="form-group full-width">
@@ -83,7 +85,7 @@
     </button>
     <div class="spacer"></div>
     <button class="btn-secondary" [disabled]="guardando || eliminando" (click)="cancelar()">Cancelar</button>
-    <button class="btn-primary" [disabled]="guardando || eliminando" (click)="guardar()">
+    <button class="btn-primary" [disabled]="guardando || eliminando || !datosListos" (click)="guardar()">
       {{ guardando ? 'Guardando...' : (esEdicion ? 'Guardar Cambios' : 'Crear Horario') }}
     </button>
   </div>

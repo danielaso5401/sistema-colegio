@@ -1,0 +1,133 @@
+.inicio {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  max-width: 1100px;
+  margin: 0 auto;
+  font-family: Inter, system-ui, sans-serif;
+}
+
+/* ===== Bienvenida ===== */
+.bienvenida {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 16px;
+  padding: 28px 32px;
+  border-radius: 16px;
+  background: linear-gradient(135deg, #3a73ed, #259feb);
+  color: #ffffff;
+  box-shadow: 0 10px 25px rgba(37, 99, 235, 0.25);
+}
+.fecha { margin: 0 0 6px; font-size: 13px; opacity: 0.85; text-transform: capitalize; }
+.bienvenida h1 { margin: 0; font-size: 28px; font-weight: 700; }
+.subtitulo { margin: 8px 0 0; font-size: 14px; opacity: 0.9; }
+.chip-rol {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.18);
+  font-size: 13px;
+  font-weight: 600;
+}
+.chip-rol mat-icon { font-size: 18px; width: 18px; height: 18px; }
+
+h2 { margin: 0 0 12px; font-size: 16px; font-weight: 700; color: #0f172a; }
+
+/* ===== Docente ===== */
+.docente-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.docente-card {
+  display: flex;
+  gap: 14px;
+  padding: 18px;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  background: #ffffff;
+}
+.docente-icono {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.docente-icono.tutoria { background: #ede9fe; color: #6d28d9; }
+.docente-icono.cursos { background: #dbeafe; color: #1d4ed8; }
+.etiqueta { display: block; font-size: 12px; color: #64748b; margin-bottom: 2px; }
+.docente-card strong { font-size: 16px; color: #0f172a; }
+.docente-card p { margin: 4px 0 0; font-size: 13px; color: #64748b; }
+.docente-card ul { margin: 6px 0 0; padding-left: 18px; font-size: 13px; color: #334155; }
+.docente-card li span { color: #94a3b8; }
+.vacio { color: #94a3b8 !important; font-weight: 500; font-size: 14px; }
+
+/* ===== Accesos rápidos ===== */
+.accesos-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 12px; }
+.acceso {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 16px;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  background: #ffffff;
+  color: inherit;
+  text-decoration: none;
+  transition: border-color 0.15s, box-shadow 0.15s, transform 0.15s;
+}
+.acceso:hover { border-color: #93c5fd; box-shadow: 0 6px 16px rgba(15, 23, 42, 0.08); transform: translateY(-1px); }
+.acceso-icono {
+  flex: none;
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #eff6ff;
+  color: #2563eb;
+}
+.acceso div:not(.acceso-icono) { display: flex; flex-direction: column; flex: 1; min-width: 0; }
+.acceso strong { font-size: 14px; color: #0f172a; }
+.acceso span { font-size: 12px; color: #64748b; }
+.acceso .ir { color: #cbd5e1; }
+
+@media (max-width: 720px) {
+  .bienvenida { flex-direction: column; padding: 22px; }
+  .bienvenida h1 { font-size: 22px; }
+  .docente-grid { grid-template-columns: 1fr; }
+}
+
+/* ===== Carga de los accesos rápidos ===== */
+.acceso-cargando { cursor: default; }
+.acceso-cargando:hover { border-color: #e2e8f0; box-shadow: none; transform: none; }
+.lineas { display: flex; flex-direction: column; gap: 8px; flex: 1; }
+.esqueleto {
+  display: block;
+  border-radius: 6px;
+  background: linear-gradient(90deg, #eef2f7 0%, #f8fafc 50%, #eef2f7 100%);
+  background-size: 200% 100%;
+  animation: brillo 1.2s ease-in-out infinite;
+}
+.acceso-icono.esqueleto { background-color: #eef2f7; }
+.linea-titulo { height: 12px; width: 55%; }
+.linea-texto { height: 10px; width: 85%; }
+@keyframes brillo {
+  from { background-position: 200% 0; }
+  to { background-position: -200% 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .esqueleto { animation: none; }
+}
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}

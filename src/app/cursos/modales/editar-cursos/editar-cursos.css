@@ -157,3 +157,11 @@ textarea{
     font-weight:600;
     color:#334155;
 }
+
+/* Celular: formulario en una columna */
+@media (max-width: 600px) {
+  .form-grid {
+    grid-template-columns: 1fr;
+    padding: 20px;
+  }
+}

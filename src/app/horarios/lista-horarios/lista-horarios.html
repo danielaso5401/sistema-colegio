@@ -17,14 +17,24 @@
     </div>
   </div>
 
-  <div class="loading-catalogo" *ngIf="cargandoCatalogo || cargando">
-    <mat-spinner diameter="18"></mat-spinner> Cargando horarios...
+  <div class="estado-tablero" *ngIf="cargandoCatalogo || errorCatalogo">
+    <app-estado-grilla [cargando]="cargandoCatalogo" [error]="errorCatalogo" texto="Cargando catálogo académico..." (reintentar)="cargarCatalogo()"></app-estado-grilla>
   </div>
 
-  <ng-container *ngIf="!cargandoCatalogo">
+  <ng-container *ngIf="!cargandoCatalogo && !errorCatalogo">
 
-    <!-- Modo de vista -->
-    <div class="tabs-nav">
+    <!-- Modo de vista (docente: solo su horario y el de su sección de tutoría) -->
+    <div class="tabs-nav" *ngIf="esDocente">
+      <button type="button" class="tab-nav-btn" [class.active]="modoVista === 'profesor'" (click)="cambiarModoVista('profesor')">
+        <mat-icon>person</mat-icon> Mi horario
+      </button>
+      <button type="button" class="tab-nav-btn" *ngIf="opcionesTutoria.length > 0"
+              [class.active]="modoVista === 'seccion'" (click)="cambiarModoVista('seccion')">
+        <mat-icon>groups</mat-icon> Mi sección de tutoría
+      </button>
+    </div>
+
+    <div class="tabs-nav" *ngIf="!esDocente">
       <button type="button" class="tab-nav-btn" [class.active]="modoVista === 'seccion'" (click)="cambiarModoVista('seccion')">
         <mat-icon>groups</mat-icon> Por Sección
       </button>
@@ -51,7 +61,26 @@
           </div>
         </div>
 
-        <ng-container *ngIf="modoVista === 'seccion'">
+        <!-- Docente: la sección que tutorea (si tutorea más de una, se elige cuál) -->
+        <div class="campo-box campo-box-ancho" *ngIf="esDocente && modoVista === 'seccion'">
+          <label>Sección de tutoría</label>
+          <div class="campo-select-wrapper" *ngIf="opcionesTutoria.length > 1; else unaTutoria">
+            <select [ngModel]="tutoriaSeleccionada" (ngModelChange)="aplicarTutoria($event)">
+              <option *ngFor="let t of opcionesTutoria; let i = index" [ngValue]="i">{{ t.etiqueta }}</option>
+            </select>
+            <mat-icon class="campo-chevron">expand_more</mat-icon>
+          </div>
+          <ng-template #unaTutoria>
+            <p class="dato-fijo"><mat-icon>groups</mat-icon> {{ opcionesTutoria[0]?.etiqueta }} · horario completo de la sección</p>
+          </ng-template>
+        </div>
+
+        <div class="campo-box campo-box-ancho" *ngIf="esDocente && modoVista === 'profesor'">
+          <label>Horario</label>
+          <p class="dato-fijo"><mat-icon>person</mat-icon> Tus cursos asignados</p>
+        </div>
+
+        <ng-container *ngIf="modoVista === 'seccion' && !esDocente">
           <div class="campo-box">
             <label>Nivel</label>
             <div class="campo-select-wrapper">
@@ -88,7 +117,7 @@
           </div>
         </ng-container>
 
-        <div class="campo-box campo-box-ancho" *ngIf="modoVista === 'profesor'">
+        <div class="campo-box campo-box-ancho" *ngIf="modoVista === 'profesor' && !esDocente">
           <label>Profesor</label>
           <div class="campo-select-wrapper">
             <select [(ngModel)]="profesorFiltro">
@@ -121,8 +150,13 @@
       </div>
     </div>
 
+    <!-- Carga / error de los horarios -->
+    <div class="estado-tablero" *ngIf="cargando || error">
+      <app-estado-grilla [cargando]="cargando" [error]="error" texto="Cargando horarios..." (reintentar)="cargarDatos()"></app-estado-grilla>
+    </div>
+
     <!-- Estado vacío -->
-    <div class="empty-state" *ngIf="!hayContextoSeleccionado">
+    <div class="empty-state" *ngIf="!cargando && !error && !hayContextoSeleccionado">
       <mat-icon>schedule</mat-icon>
       <p *ngIf="modoVista === 'seccion'">Selecciona período, nivel, grado y sección para ver su horario semanal.</p>
       <p *ngIf="modoVista === 'profesor'">Selecciona un período y un profesor para ver su horario semanal.</p>
@@ -130,13 +164,13 @@
     </div>
 
     <!-- Indicador de interacción -->
-    <div class="hint-interaccion" *ngIf="hayContextoSeleccionado && bloquesVisibles.length > 0">
+    <div class="hint-interaccion" *ngIf="!cargando && !error && hayContextoSeleccionado && bloquesVisibles.length > 0">
       <mat-icon>touch_app</mat-icon>
       <span><strong>clic derecho</strong> para ver más opciones</span>
     </div>
 
     <!-- Grilla semanal -->
-    <div class="horario-tablero" *ngIf="hayContextoSeleccionado">
+    <div class="horario-tablero" *ngIf="!cargando && !error && hayContextoSeleccionado">
 
       <div class="tablero-header">
         <div class="header-hora-col"></div>

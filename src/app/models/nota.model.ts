@@ -59,6 +59,8 @@ export interface RegistroNotaGrupo {
   configurada: boolean;
   completo: boolean;
   acta_cerrada: boolean;
+  /** true si quien consulta es tutor de la sección pero no dicta este curso: puede ver, no editar. */
+  solo_lectura?: boolean;
 }
 
 // Fila de configuración guardada (GET /academic/evaluation-configs/)
@@ -162,4 +164,37 @@ export interface EventoNotaCambiada {
   type: 'grade.changed';
   action: 'created' | 'updated';
   registros: RegistroNotaRealtime[];
+}
+
+// ===== Libreta de un alumno (GET /academic/student-grades/alumno/?id_matricula=) =====
+
+export interface BimestreLibreta {
+  bimestre: Bimestre;
+  componentes: { codigo: string; nombre: string; peso: number | null; nota: number | null }[];
+  promedio: number | null;
+  logro: string;
+  completo: boolean;
+}
+
+export interface CursoLibreta {
+  id_curso: number;
+  curso: string;
+  bimestres: BimestreLibreta[];
+  promedio_final: number | null;
+  logro_final: string;
+  condicion_final: 'APROBADO' | 'DESAPROBADO' | 'SIN_NOTA';
+}
+
+export interface LibretaAlumno {
+  id_matricula: number;
+  id_estudiante: number;
+  codigo: string | null;
+  estudiante: string;
+  grado: string;
+  seccion: string;
+  nota_aprobatoria: number;
+  cursos: CursoLibreta[];
+  promedio_general: number | null;
+  logro_general: string;
+  desaprobados: number;
 }

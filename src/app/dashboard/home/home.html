@@ -1,21 +1,72 @@
-<h1>Bienvenido al Sistema del Colegio</h1>
+<div class="inicio">
 
-<div class="cards">
+  <section class="bienvenida">
+    <div>
+      <p class="fecha">{{ hoy | date:"EEEE d 'de' MMMM, y":undefined:'es-PE' }}</p>
+      <h1>{{ saludo }}{{ nombre ? ', ' + nombre : '' }}</h1>
+      <p class="subtitulo">Bienvenido al Sistema Escolar. Elige a dónde quieres ir.</p>
+    </div>
+    <span class="chip-rol" *ngIf="rol"><mat-icon>badge</mat-icon> {{ rol }}</span>
+  </section>
 
-  <div class="card">
-    🎓 Estudiantes
-  </div>
+  <!-- Docente: lo que le toca -->
+  <section class="panel-docente" *ngIf="esDocente">
+    <h2>Tu día a día</h2>
+    <div class="docente-grid">
+      <div class="docente-card">
+        <div class="docente-icono tutoria"><mat-icon>groups</mat-icon></div>
+        <div>
+          <span class="etiqueta">Sección de tutoría</span>
+          <strong *ngIf="tutorias.length; else sinTutoria">{{ tutorias.join(' · ') }}</strong>
+          <ng-template #sinTutoria><strong class="vacio">No eres tutor de ninguna sección</strong></ng-template>
+          <p *ngIf="tutorias.length">Registras su asistencia y consultas todas sus notas.</p>
+        </div>
+      </div>
 
-  <div class="card">
-    👨‍🏫 Profesores
-  </div>
+      <div class="docente-card">
+        <div class="docente-icono cursos"><mat-icon>menu_book</mat-icon></div>
+        <div>
+          <span class="etiqueta">Cursos que dictas</span>
+          <ng-container *ngIf="cursos.length; else sinCursos">
+            <strong>{{ cursos.length }} curso{{ cursos.length === 1 ? '' : 's' }}</strong>
+            <ul>
+              <li *ngFor="let c of cursos">{{ c.curso }} <span>— {{ c.grupo }}</span></li>
+            </ul>
+          </ng-container>
+          <ng-template #sinCursos><strong class="vacio">Aún no tienes cursos asignados</strong></ng-template>
+        </div>
+      </div>
+    </div>
+  </section>
 
-  <div class="card">
-    📚 Cursos
-  </div>
+  <section class="accesos">
+    <h2>Accesos rápidos</h2>
 
-  <div class="card">
-    📝 Notas
-  </div>
+    <!-- Mientras se cargan los permisos: tarjetas de carga con la misma forma que las reales -->
+    <div class="accesos-grid" *ngIf="cargandoAccesos" role="status" aria-live="polite" aria-busy="true">
+      <span class="sr-only">Cargando tus accesos rápidos...</span>
+      <div class="acceso acceso-cargando" *ngFor="let _ of placeholders" aria-hidden="true">
+        <div class="acceso-icono esqueleto"></div>
+        <div class="lineas">
+          <span class="esqueleto linea-titulo"></span>
+          <span class="esqueleto linea-texto"></span>
+        </div>
+      </div>
+    </div>
+
+    <div class="accesos-grid" *ngIf="!cargandoAccesos">
+      <a class="acceso" *ngFor="let a of accesos" [routerLink]="a.route">
+        <div class="acceso-icono"><mat-icon>{{ a.icon }}</mat-icon></div>
+        <div>
+          <strong>{{ a.label }}</strong>
+          <span>{{ a.descripcion }}</span>
+        </div>
+        <mat-icon class="ir">chevron_right</mat-icon>
+      </a>
+      <p class="vacio" *ngIf="accesos.length === 0">
+        Aún no tienes módulos habilitados. Pide al administrador que te asigne permisos.
+      </p>
+    </div>
+  </section>
 
 </div>

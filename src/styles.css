@@ -17,3 +17,46 @@
   border-radius: 18px !important;
   overflow: hidden;
 }
+
+/* ==========================================================
+   RESPONSIVE GLOBAL (tablet / celular)
+   Solo lo que vive fuera de los componentes (overlays de Material, SweetAlert) o aplica a
+   toda la app. Lo específico de cada pantalla está en el @media de su propio .css.
+========================================================== */
+
+/* Sin `img`: las imágenes con ancho y alto fijos (QR, avatares) se deformaban al angostarse
+   la pantalla, porque esta regla les recortaba el ancho pero no el alto. */
+video,
+canvas {
+  max-width: 100%;
+}
+
+/* Diálogos de Material: nunca más anchos ni más altos que la pantalla. Material limita el
+   ancho a 80vw por defecto, que en celular deja los formularios demasiado angostos. */
+.cdk-overlay-pane.mat-mdc-dialog-panel {
+  max-width: calc(100vw - 24px) !important;
+}
+
+.mat-mdc-dialog-panel .mat-mdc-dialog-surface {
+  max-height: calc(100dvh - 24px);
+  overflow-y: auto;
+}
+
+/* SweetAlert2 */
+.swal2-popup {
+  max-width: calc(100vw - 24px);
+}
+
+@media (max-width: 600px) {
+  .cdk-overlay-pane.mat-mdc-dialog-panel {
+    max-width: calc(100vw - 16px) !important;
+  }
+
+  .swal2-popup {
+    padding: 1rem 0.75rem;
+  }
+
+  .swal2-title {
+    font-size: 1.35em;
+  }
+}

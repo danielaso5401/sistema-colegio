@@ -7,6 +7,8 @@ import { forkJoin } from 'rxjs';
 import Swal from 'sweetalert2';
 
 import { ConfiguracionService } from '../../services/configuracion';
+import { EstadoGrilla } from '../../shared/estado-grilla/estado-grilla';
+import { notificarErrorAccion, notificarErrorCarga } from '../../shared/notificar-error';
 import {
   EstadoCorreo,
   MiCuenta,
@@ -19,7 +21,7 @@ type Pestana = 'institucion' | 'academico' | 'correo' | 'cuenta';
 @Component({
   selector: 'app-lista-configuracion',
   standalone: true,
-  imports: [CommonModule, FormsModule, MatIconModule, MatProgressSpinnerModule],
+  imports: [CommonModule, FormsModule, MatIconModule, MatProgressSpinnerModule, EstadoGrilla],
   templateUrl: './lista-configuracion.html',
   styleUrl: './lista-configuracion.css'
 })
@@ -30,12 +32,19 @@ export class ListaConfiguracion implements OnInit {
 
   pestanaActiva: Pestana = 'institucion';
   cargando = true;
+  error = '';
 
   cambiarPestana(p: Pestana): void {
     this.pestanaActiva = p;
   }
 
   ngOnInit(): void {
+    this.cargar();
+  }
+
+  cargar(): void {
+    this.cargando = true;
+    this.error = '';
     forkJoin({
       org: this.configuracionService.obtenerOrganizacion(),
       parametros: this.configuracionService.obtenerParametros(),
@@ -54,7 +63,8 @@ export class ListaConfiguracion implements OnInit {
       },
       error: (err) => {
         this.cargando = false;
-        Swal.fire({ icon: 'error', title: 'No se pudo cargar la configuración', text: err?.error?.message || '' });
+        // Sin los datos no se muestran los formularios: guardarlos vacíos pisaría la configuración.
+        this.error = notificarErrorCarga(err, 'No se pudo cargar la configuración.');
         this.cdr.detectChanges();
       }
     });
@@ -89,7 +99,7 @@ export class ListaConfiguracion implements OnInit {
       },
       error: (err) => {
         this.guardandoInstitucion = false;
-        Swal.fire({ icon: 'error', title: 'No se pudo guardar', text: err?.error?.message || 'Intenta nuevamente.' });
+        notificarErrorAccion(err, 'No se pudo guardar');
         this.cdr.detectChanges();
       }
     });
@@ -143,12 +153,7 @@ export class ListaConfiguracion implements OnInit {
       },
       error: (err) => {
         this.guardandoAcademico = false;
-        const errores = err?.error?.errors;
-        Swal.fire({
-          icon: 'error',
-          title: 'No se pudo guardar',
-          text: (errores && Object.values(errores)[0] as string) || err?.error?.message || 'Intenta nuevamente.'
-        });
+        notificarErrorAccion(err, 'No se pudo guardar');
         this.cdr.detectChanges();
       }
     });
@@ -168,8 +173,27 @@ export class ListaConfiguracion implements OnInit {
       },
       error: (err) => {
         this.cargandoCorreo = false;
-        Swal.fire({ icon: 'error', title: 'No se pudo consultar el estado', text: err?.error?.message || '' });
+        notificarErrorAccion(err, 'No se pudo consultar el estado');
         this.cdr.detectChanges();
+      }
+    });
+  }
+
+  enviandoPrueba = false;
+
+  enviarCorreoPrueba(): void {
+    this.enviandoPrueba = true;
+    this.configuracionService.enviarCorreoPrueba().subscribe({
+      next: (resp) => {
+        this.enviandoPrueba = false;
+        this.cdr.detectChanges();
+        Swal.fire({ icon: 'success', title: 'Correo de prueba enviado', text: resp.message });
+        this.refrescarEstadoCorreo();
+      },
+      error: (err) => {
+        this.enviandoPrueba = false;
+        this.cdr.detectChanges();
+        notificarErrorAccion(err, 'No se pudo enviar el correo de prueba');
       }
     });
   }
@@ -195,42 +219,7 @@ export class ListaConfiguracion implements OnInit {
       },
       error: (err) => {
         this.guardandoCuenta = false;
-        Swal.fire({ icon: 'error', title: 'No se pudo guardar', text: err?.error?.message || 'Intenta nuevamente.' });
-        this.cdr.detectChanges();
-      }
-    });
-  }
-
-  passwordForm = { actual: '', nueva: '', confirmar: '' };
-  cambiandoPassword = false;
-
-  cambiarPassword(): void {
-    const { actual, nueva, confirmar } = this.passwordForm;
-
-    if (!actual || !nueva || !confirmar) {
-      Swal.fire({ icon: 'warning', title: 'Completa los tres campos' });
-      return;
-    }
-    if (nueva.length < 8) {
-      Swal.fire({ icon: 'warning', title: 'La nueva contraseña debe tener al menos 8 caracteres' });
-      return;
-    }
-    if (nueva !== confirmar) {
-      Swal.fire({ icon: 'warning', title: 'La confirmación no coincide con la nueva contraseña' });
-      return;
-    }
-
-    this.cambiandoPassword = true;
-    this.configuracionService.cambiarPassword({ password_actual: actual, password_nueva: nueva }).subscribe({
-      next: () => {
-        this.cambiandoPassword = false;
-        this.passwordForm = { actual: '', nueva: '', confirmar: '' };
-        Swal.fire({ icon: 'success', title: 'Contraseña actualizada', timer: 1800, showConfirmButton: false });
-        this.cdr.detectChanges();
-      },
-      error: (err) => {
-        this.cambiandoPassword = false;
-        Swal.fire({ icon: 'error', title: 'No se pudo cambiar la contraseña', text: err?.error?.message || 'Intenta nuevamente.' });
+        notificarErrorAccion(err, 'No se pudo guardar');
         this.cdr.detectChanges();
       }
     });

@@ -24,6 +24,10 @@ import { MatTooltipModule } from '@angular/material/tooltip';
 import { MatTimepickerModule } from '@angular/material/timepicker';
 
 import Swal from 'sweetalert2';
+import { Paginacion } from '../../shared/paginacion';
+import { Paginador } from '../../shared/paginador/paginador';
+import { EstadoGrilla } from '../../shared/estado-grilla/estado-grilla';
+import { mensajeErrorHttp, notificarErrorAccion, notificarErrorCarga } from '../../shared/notificar-error';
 
 import { AcademicoService } from '../../services/academico';
 import { AsistenciaService } from '../../services/asistencia';
@@ -41,6 +45,7 @@ import {
   RegistroAsistenciaRealtime,
   ResumenAsistencia
 } from '../../models/asistencia.model';
+import { AlcanceDocenteService, AlcanceFiltros } from '../../services/alcance-docente';
 
 // Valida que la hora de salida no sea anterior a la de entrada (ambas son Date del mat-timepicker)
 function horaSalidaValidator(grupo: FormGroup): ValidationErrors | null {
@@ -73,12 +78,19 @@ function rangoFechasValidator(control: AbstractControl): ValidationErrors | null
     MatTableModule,
     MatProgressSpinnerModule,
     MatTooltipModule,
-    MatTimepickerModule
+    MatTimepickerModule,
+    Paginador,
+    EstadoGrilla
   ],
   templateUrl: './lista-asistencia.html',
   styleUrl: './lista-asistencia.css'
 })
 export class ListaAsistencia implements OnInit {
+
+  // Paginación (solo visual: guardar asistencia y los KPIs usan todas las filas).
+  pag = new Paginacion(25);
+  pagHistorial = new Paginacion();
+  pagRanking = new Paginacion();
 
   private fb = inject(FormBuilder);
   private academicoService = inject(AcademicoService);
@@ -86,6 +98,12 @@ export class ListaAsistencia implements OnInit {
   private cdr = inject(ChangeDetectorRef);
   private destroyRef = inject(DestroyRef);
   private realtime = inject(AsistenciaRealtimeService);
+  private alcanceDocente = inject(AlcanceDocenteService);
+
+  // Un DOCENTE solo ve en los filtros las secciones de las que es TUTOR: solo el tutor ve y marca
+  // la asistencia (el backend aplica la misma regla). Otros roles: sin restricción.
+  private alcance = AlcanceFiltros.sinRestriccion();
+  private nivelesRaw: CatalogoItem[] = [];
 
   // Tiempo real (WebSocket): estado de la conexión y filas recién actualizadas por otro cliente
   estadoConexion: EstadoConexion = 'desconectado';
@@ -131,6 +149,7 @@ export class ListaAsistencia implements OnInit {
   private gradosRaw: CatalogoGrado[] = [];
   private seccionesRaw: CatalogoSeccion[] = [];
   cargandoCatalogo = false;
+  errorCatalogo = '';
 
   // Se recalculan explícitamente (no como getters) para no generar arrays nuevos en cada
   // detección de cambios: dentro de un mat-select eso dispara un bucle de resize/CD que cuelga el navegador.
@@ -157,6 +176,7 @@ export class ListaAsistencia implements OnInit {
   busquedaLocal = '';
 
   cargandoGrupo = false;
+  errorGrupo = '';
   guardando = false;
   guardandoFilaId: number | null = null;
 
@@ -164,6 +184,7 @@ export class ListaAsistencia implements OnInit {
 
   // ===== Historial / Estadísticas =====
   cargandoHistorial = false;
+  errorHistorial = '';
   historialBuscado = false;
   registrosHistorial: RegistroAsistencia[] = [];
   historialDias: DiaHistorial[] = [];
@@ -177,7 +198,10 @@ export class ListaAsistencia implements OnInit {
     const seccionCtrl = this.filtrosForm.get('seccion')!;
 
     // Período y Nivel son catálogos independientes: cambiarlos solo reinicia los resultados cargados.
-    this.filtrosForm.get('periodo')!.valueChanges.pipe(distinctUntilChanged()).subscribe(() => this.limpiarResultados());
+    this.filtrosForm.get('periodo')!.valueChanges.pipe(distinctUntilChanged()).subscribe(() => {
+      this.aplicarAlcanceNiveles();
+      this.limpiarResultados();
+    });
 
     this.filtrosForm.get('nivel')!.valueChanges.pipe(distinctUntilChanged()).subscribe((nivel) => {
       this.filtrosForm.patchValue({ grado: null, seccion: null }, { emitEvent: false });
@@ -188,13 +212,15 @@ export class ListaAsistencia implements OnInit {
         this.gradosDisponibles = [];
       } else {
         gradoCtrl.enable({ emitEvent: false });
+        const permitidos = this.alcance.gradosTutoria(this.filtrosForm.value.periodo ?? null);
         this.gradosDisponibles = this.gradosRaw
-          .filter(g => g.id_level === nivel)
+          .filter(g => g.id_level === nivel && (!permitidos || permitidos.has(g.id)))
           .map(g => ({ id: g.id, nombre: g.nombre }));
       }
       this.seccionesDisponibles = [];
 
       this.limpiarResultados();
+      this.autoSeleccionar('grado', this.gradosDisponibles);
     });
 
     gradoCtrl.valueChanges.pipe(distinctUntilChanged()).subscribe((grado) => {
@@ -205,12 +231,14 @@ export class ListaAsistencia implements OnInit {
         this.seccionesDisponibles = [];
       } else {
         seccionCtrl.enable({ emitEvent: false });
+        const permitidas = this.alcance.seccionesTutoria(this.filtrosForm.value.periodo ?? null, grado);
         this.seccionesDisponibles = this.seccionesRaw
-          .filter(s => s.id_grado === grado)
+          .filter(s => s.id_grado === grado && (!permitidas || permitidas.has(s.id)))
           .map(s => ({ id: s.id, nombre: s.nombre }));
       }
 
       this.limpiarResultados();
+      this.autoSeleccionar('seccion', this.seccionesDisponibles);
     });
 
     seccionCtrl.valueChanges.pipe(distinctUntilChanged()).subscribe(() => this.limpiarResultados());
@@ -374,6 +402,7 @@ export class ListaAsistencia implements OnInit {
 
   private limpiarResultados(): void {
     this.filasForm.clear();
+    this.errorGrupo = '';
     this.resumen = null;
     this.busquedaLocal = '';
     this.limpiarHistorial();
@@ -381,6 +410,7 @@ export class ListaAsistencia implements OnInit {
 
   private limpiarHistorial(): void {
     this.registrosHistorial = [];
+    this.errorHistorial = '';
     this.historialDias = [];
     this.resumenHistorial = null;
     this.rankingAusentismo = [];
@@ -391,36 +421,69 @@ export class ListaAsistencia implements OnInit {
 
   cargarCatalogo(): void {
     this.cargandoCatalogo = true;
+    this.errorCatalogo = '';
 
     forkJoin({
       niveles: this.academicoService.getNiveles(),
       periodos: this.academicoService.getPeriodos(),
       grados: this.academicoService.getGrados(),
-      secciones: this.academicoService.getSecciones()
+      secciones: this.academicoService.getSecciones(),
+      alcance: this.alcanceDocente.cargar()
     }).subscribe({
-      next: ({ niveles, periodos, grados, secciones }) => {
+      next: ({ niveles, periodos, grados, secciones, alcance }) => {
         this.periodosDisponibles = periodos ?? [];
-        this.nivelesDisponibles = niveles ?? [];
+        this.nivelesRaw = niveles ?? [];
+        this.nivelesDisponibles = this.nivelesRaw;
+        this.alcance = alcance;
 
         // Se guardan completos (con su FK) para filtrarlos en el navegador cuando cambie Nivel/Grado,
         // sin volver a pedirlos al backend en cada paso de la cascada.
         this.gradosRaw = grados ?? [];
         this.seccionesRaw = secciones ?? [];
 
+        const periodoCtrl = this.filtrosForm.get('periodo')!;
+        if (periodoCtrl.value == null) {
+          periodoCtrl.setValue(this.academicoService.periodoActual(this.periodosDisponibles)?.id ?? null);
+        }
+        this.aplicarAlcanceNiveles();
+
         this.cargandoCatalogo = false;
         this.cdr.detectChanges();
       },
       error: (err) => {
-        console.error('Error al cargar el catálogo de períodos/niveles/grados/secciones', err);
         this.cargandoCatalogo = false;
-        Swal.fire({
-          icon: 'error',
-          title: 'No se pudo cargar el catálogo académico',
-          text: err?.error?.message || 'Verifica la conexión con el servidor e intenta nuevamente.'
-        });
+        this.errorCatalogo = notificarErrorCarga(err, 'No se pudo cargar el catálogo académico.');
         this.cdr.detectChanges();
       }
     });
+  }
+
+  // ===== Filtros según lo asignado al docente =====
+
+  /** Docente sin ninguna sección de tutoría: no tiene asistencia que ver ni marcar. */
+  get docenteSinTutoria(): boolean {
+    return this.alcance.restringido && this.alcance.gruposTutoria.length === 0;
+  }
+
+  /** Niveles con alguna sección que tutorea en el período elegido; si hay uno solo, se elige solo. */
+  private aplicarAlcanceNiveles(): void {
+    const permitidos = this.alcance.gradosTutoria(this.filtrosForm.value.periodo ?? null);
+    this.nivelesDisponibles = !permitidos ? this.nivelesRaw : this.nivelesRaw.filter(n =>
+      this.gradosRaw.some(g => g.id_level === n.id && permitidos.has(g.id)));
+
+    const nivel = this.filtrosForm.value.nivel;
+    if (nivel != null && !this.nivelesDisponibles.some(n => n.id === nivel)) {
+      this.filtrosForm.get('nivel')!.setValue(null);
+    }
+    this.autoSeleccionar('nivel', this.nivelesDisponibles);
+  }
+
+  /** Si el docente tiene una sola opción en un filtro, se selecciona sola. */
+  private autoSeleccionar(campo: 'nivel' | 'grado' | 'seccion', opciones: { id: number }[]): void {
+    const control = this.filtrosForm.get(campo)!;
+    if (this.alcance.restringido && opciones.length === 1 && control.value == null && control.enabled) {
+      control.setValue(opciones[0].id);
+    }
   }
 
   // Arma los filtros para una sección puntual (útil al recorrer "Todas las secciones" una por una).
@@ -580,21 +643,16 @@ export class ListaAsistencia implements OnInit {
         this.cargandoGrupo = false;
 
         if (err.status === 403) {
-          // Sin permiso para generar/consultar el grupo: se deja la lista vacía, sin alarmar al usuario.
-          console.warn('El usuario no tiene permiso para generar la asistencia de este grupo.');
+          // Sin permiso para generar/consultar el grupo: se avisa en la grilla, sin notificación.
+          this.errorGrupo = 'No tienes permiso para consultar la asistencia de este grupo.';
         } else if (err.status === 400) {
           Swal.fire({
             icon: 'warning',
             title: 'No se pudo generar la asistencia del grupo',
-            text: err?.error?.message || 'La fecha seleccionada está fuera del período académico o es inválida.'
+            text: mensajeErrorHttp(err, 'La fecha seleccionada está fuera del período académico o es inválida.')
           });
         } else {
-          console.error('Error al generar/cargar la asistencia', err);
-          Swal.fire({
-            icon: 'error',
-            title: 'No se pudo cargar la asistencia',
-            text: err?.error?.message || 'Verifica la conexión con el servidor e intenta nuevamente.'
-          });
+          this.errorGrupo = notificarErrorCarga(err, 'No se pudo cargar la asistencia.');
         }
 
         this.cdr.detectChanges();
@@ -665,6 +723,7 @@ export class ListaAsistencia implements OnInit {
       : [seccion];
 
     this.cargandoHistorial = true;
+    this.errorHistorial = '';
     this.historialBuscado = true;
 
     if (secciones.length === 0) {
@@ -693,12 +752,7 @@ export class ListaAsistencia implements OnInit {
       },
       error: (err) => {
         this.cargandoHistorial = false;
-        console.error('Error al cargar el historial de asistencia', err);
-        Swal.fire({
-          icon: 'error',
-          title: 'No se pudo cargar el historial',
-          text: err?.error?.message || 'Verifica la conexión con el servidor e intenta nuevamente.'
-        });
+        this.errorHistorial = notificarErrorCarga(err, 'No se pudo cargar el historial de asistencia.');
         this.cdr.detectChanges();
       }
     });
@@ -849,11 +903,7 @@ export class ListaAsistencia implements OnInit {
       },
       error: (err) => {
         this.guardando = false;
-        Swal.fire({
-          icon: 'error',
-          title: 'No se pudo guardar',
-          text: err?.error?.message || 'Intenta nuevamente.'
-        });
+        notificarErrorAccion(err, 'No se pudo guardar');
       }
     });
   }
@@ -893,11 +943,7 @@ export class ListaAsistencia implements OnInit {
       },
       error: (err) => {
         this.guardandoFilaId = null;
-        Swal.fire({
-          icon: 'error',
-          title: 'No se pudo actualizar el registro',
-          text: err?.error?.message || 'Intenta nuevamente.'
-        });
+        notificarErrorAccion(err, 'No se pudo actualizar el registro');
         this.cdr.detectChanges();
       }
     });

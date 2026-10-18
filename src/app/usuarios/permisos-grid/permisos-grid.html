@@ -5,15 +5,21 @@
     <span>Los usuarios con rol <strong>ADMIN</strong> siempre tienen acceso completo a todos los módulos. Esta configuración no aplica.</span>
   </div>
 
-  <ng-container *ngIf="role === 'USER'">
+  <ng-container *ngIf="role !== 'ADMIN'">
 
     <div class="loading-permisos" *ngIf="cargando">
       <mat-spinner diameter="16"></mat-spinner> Cargando módulos...
     </div>
 
-    <ng-container *ngIf="!cargando">
+    <ng-container *ngIf="!cargando && !errorCarga">
 
-      <div class="modo-acceso">
+      <div class="aviso-rol" *ngIf="!accesoCompletoPermitido">
+        <mat-icon>badge</mat-icon>
+        <span>El rol <strong>{{ nombreRol }}</strong> trae permisos predeterminados; puedes ajustarlos módulo por módulo.</span>
+        <button type="button" class="link-rapido" (click)="aplicarPredeterminados()">Restaurar predeterminados</button>
+      </div>
+
+      <div class="modo-acceso" *ngIf="accesoCompletoPermitido">
         <button type="button" class="modo-opcion" [class.activo]="sinRestricciones" (click)="sinRestricciones = true">
           <mat-icon>public</mat-icon>
           <div>

@@ -47,6 +47,7 @@
     </div>
 
     <p class="error-mensaje" *ngIf="errorMensaje">{{ errorMensaje }}</p>
+    <app-estado-formulario [error]="errorCarga" (reintentar)="cargarConfiguracion()"></app-estado-formulario>
   </div>
 
   <div class="modal-footer" *ngIf="!cargando">

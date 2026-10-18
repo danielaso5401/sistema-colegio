@@ -13,6 +13,7 @@
   background: #f8fafc;
   border-radius: 12px;
   width: 600px;
+  max-width: calc(100vw - 24px);
   max-height: 90vh;
   display: flex;
   flex-direction: column;
@@ -213,3 +214,161 @@
 .btn-primario mat-icon { font-size: 16px; width: 16px; height: 16px; }
 .btn-primario:hover:not(:disabled) { background-color: #1d4ed8; }
 .btn-primario:disabled { opacity: 0.6; cursor: not-allowed; }
+
+/* Celular: los pares de campos pasan a una columna */
+@media (max-width: 600px) {
+  .fila-doble {
+    flex-direction: column;
+    gap: 12px;
+  }
+}
+
+.ayuda-campo { display: block; margin-top: 4px; font-size: 12px; color: #64748b; }
+
+/* ===== Tipo de usuario (tarjetas) ===== */
+.roles-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.rol-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  padding: 12px 14px;
+  border: 1.5px solid #e2e8f0;
+  border-radius: 10px;
+  background: white;
+  text-align: left;
+  font: inherit;
+  cursor: pointer;
+  transition: border-color 0.15s, box-shadow 0.15s, background 0.15s;
+}
+.rol-card:hover { border-color: #93c5fd; }
+.rol-card mat-icon { color: #64748b; }
+.rol-card strong { font-size: 14px; color: #0f172a; }
+.rol-card span { font-size: 12px; color: #64748b; }
+.rol-card.activo { border-color: #2563eb; background: #eff6ff; box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12); }
+.rol-card.activo mat-icon { color: #2563eb; }
+
+/* ===== Elegir profesor ===== */
+.ayuda-seccion { margin: -8px 0 12px; font-size: 13px; color: #64748b; }
+.ayuda-seccion.autollenado { display: flex; align-items: center; gap: 6px; color: #2563eb; }
+.ayuda-seccion.autollenado mat-icon { font-size: 18px; width: 18px; height: 18px; }
+
+.buscador {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 12px;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  background: white;
+}
+.buscador mat-icon { color: #94a3b8; }
+.buscador input { flex: 1; border: none; outline: none; padding: 10px 0; font: inherit; font-size: 14px; background: transparent; }
+
+.lista-profesores {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  max-height: 240px;
+  overflow-y: auto;
+  margin: 10px 0 6px;
+}
+
+.profesor-item,
+.profesor-elegido {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  background: white;
+  text-align: left;
+  font: inherit;
+}
+.profesor-item { cursor: pointer; transition: border-color 0.15s, background 0.15s; }
+.profesor-item:hover:not(:disabled) { border-color: #2563eb; background: #f8fbff; }
+.profesor-item:disabled { cursor: not-allowed; opacity: 0.6; }
+.profesor-elegido { border-color: #86efac; background: #f0fdf4; }
+
+.avatar {
+  flex: none;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(135deg, #3a73ed, #259feb);
+  color: white;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.profesor-datos { display: flex; flex-direction: column; flex: 1; min-width: 0; }
+.profesor-datos strong { font-size: 14px; color: #0f172a; }
+.profesor-datos span { font-size: 12px; color: #64748b; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.profesor-datos .especialidad { color: #2563eb; }
+
+.chip-ok, .chip-usado {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 8px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 600;
+}
+.chip-ok { background: #dcfce7; color: #15803d; }
+.chip-ok mat-icon { font-size: 14px; width: 14px; height: 14px; }
+.chip-usado { background: #f1f5f9; color: #475569; }
+.profesor-item .ir { color: #94a3b8; }
+
+.btn-link {
+  flex: none;
+  border: none;
+  background: none;
+  color: #2563eb;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.vacio { margin: 8px 0; font-size: 13px; color: #94a3b8; text-align: center; }
+
+.acciones-cuenta { display: flex; flex-wrap: wrap; gap: 16px; }
+
+@media (max-width: 520px) {
+  .roles-grid { grid-template-columns: 1fr; }
+  .profesor-elegido { flex-wrap: wrap; }
+}
+
+.chip-desactivada {
+  flex: none;
+  padding: 3px 8px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 600;
+  background: #fef3c7;
+  color: #b45309;
+}
+
+.aviso-desactivada {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  margin: 8px 0 0;
+  padding: 8px 12px;
+  border-radius: 8px;
+  background: #fffbeb;
+  color: #92400e;
+  font-size: 12px;
+}
+.aviso-desactivada mat-icon { flex: none; font-size: 16px; width: 16px; height: 16px; }

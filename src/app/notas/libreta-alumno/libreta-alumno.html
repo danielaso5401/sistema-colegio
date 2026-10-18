@@ -1,0 +1,92 @@
+<app-estado-grilla [cargando]="cargando" [error]="errorMensaje" texto="Cargando notas del alumno..." (reintentar)="cargar()"></app-estado-grilla>
+
+<ng-container *ngIf="!cargando && !errorMensaje">
+
+  <ng-container *ngIf="libreta">
+    <div class="resumen">
+      <div class="tarjeta">
+        <span class="etiqueta">Promedio general</span>
+        <span class="valor" [ngClass]="claseNota(libreta.promedio_general)">{{ libreta.promedio_general ?? '—' }}</span>
+      </div>
+      <div class="tarjeta">
+        <span class="etiqueta">Logro</span>
+        <span class="valor" [ngClass]="claseNota(libreta.promedio_general)">{{ libreta.logro_general }}</span>
+      </div>
+      <div class="tarjeta">
+        <span class="etiqueta">Cursos</span>
+        <span class="valor">{{ libreta.cursos.length }}</span>
+      </div>
+      <div class="tarjeta">
+        <span class="etiqueta">Desaprobados</span>
+        <span class="valor" [class.nota-c]="libreta.desaprobados > 0">{{ libreta.desaprobados }}</span>
+      </div>
+    </div>
+
+    <div class="vacio" *ngIf="libreta.cursos.length === 0">
+      <mat-icon>grading</mat-icon>
+      <p>Este alumno aún no tiene notas registradas.</p>
+    </div>
+
+    <div class="tabla-wrap" *ngIf="libreta.cursos.length > 0">
+      <table class="libreta">
+        <thead>
+          <tr>
+            <th class="col-curso">Curso</th>
+            <th *ngFor="let b of bimestres" [class.actual]="b === bimestre">Bim. {{ b }}</th>
+            <th>Final</th>
+            <th>Logro</th>
+            <th>Condición</th>
+          </tr>
+        </thead>
+        <tbody>
+          <ng-container *ngFor="let c of libreta.cursos">
+            <tr class="fila-curso" [class.abierta]="abiertos.has(c.id_curso)" (click)="alternar(c)"
+                [title]="abiertos.has(c.id_curso) ? 'Ocultar evaluaciones' : 'Ver evaluaciones'">
+              <td class="col-curso">
+                <mat-icon class="chevron">{{ abiertos.has(c.id_curso) ? 'expand_less' : 'expand_more' }}</mat-icon>
+                {{ c.curso }}
+              </td>
+              <td *ngFor="let b of c.bimestres" [class.actual]="b.bimestre === bimestre">
+                <span class="nota" [ngClass]="claseNota(b.promedio)">{{ b.promedio ?? '—' }}</span>
+              </td>
+              <td><span class="nota final" [ngClass]="claseNota(c.promedio_final)">{{ c.promedio_final ?? '—' }}</span></td>
+              <td><span class="badge-logro" [ngClass]="claseNota(c.promedio_final)">{{ c.logro_final }}</span></td>
+              <td>
+                <span class="badge-condicion" [ngClass]="'badge-' + c.condicion_final.toLowerCase()">
+                  {{ c.condicion_final === 'APROBADO' ? 'Aprobado' : (c.condicion_final === 'DESAPROBADO' ? 'Desaprobado' : 'Sin nota') }}
+                </span>
+              </td>
+            </tr>
+
+            <tr class="fila-detalle" *ngIf="abiertos.has(c.id_curso)">
+              <td colspan="8">
+                <div class="detalle-bimestres">
+                  <div class="bimestre" *ngFor="let b of c.bimestres" [class.actual]="b.bimestre === bimestre">
+                    <div class="bimestre-titulo">
+                      Bimestre {{ b.bimestre }}
+                      <span class="pendiente" *ngIf="!b.completo && b.promedio === null">sin notas</span>
+                      <span class="pendiente" *ngIf="!b.completo && b.promedio !== null">incompleto</span>
+                    </div>
+                    <div class="componente" *ngFor="let comp of b.componentes">
+                      <span>{{ comp.nombre }}<small *ngIf="comp.peso !== null"> ({{ comp.peso }}%)</small></span>
+                      <span class="nota" [ngClass]="claseNota(comp.nota)">{{ comp.nota ?? '—' }}</span>
+                    </div>
+                    <div class="componente total">
+                      <span>Promedio</span>
+                      <span class="nota" [ngClass]="claseNota(b.promedio)">{{ b.promedio ?? '—' }}</span>
+                    </div>
+                  </div>
+                </div>
+              </td>
+            </tr>
+          </ng-container>
+        </tbody>
+      </table>
+    </div>
+
+    <p class="nota-pie">
+      Nota aprobatoria: {{ libreta.nota_aprobatoria }}. El promedio final de cada curso es el promedio de los bimestres que ya
+      tienen promedio; el general, el de los promedios finales. Pulsa un curso para ver sus evaluaciones.
+    </p>
+  </ng-container>
+</ng-container>

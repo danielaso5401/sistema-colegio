@@ -3,6 +3,7 @@ import { CommonModule } from '@angular/common';
 import { MatIconModule } from '@angular/material/icon';
 import { Profesor } from '../../../models/profesor.model';
 import { ProfesoresService } from '../../../services/profesores';
+import { notificarErrorCarga } from '../../../shared/notificar-error';
 
 @Component({
   selector: 'app-ver-profesor',
@@ -43,7 +44,7 @@ export class VerProfesor implements OnChanges {
       console.log('Asignaciones del profesor:', this.asignacionesDelProfesor);
       this.cdr.detectChanges();
     },
-    error: (err) => console.error('Error al cargar asignaciones del profesor', err),
+    error: (err) => notificarErrorCarga(err, 'No se pudieron cargar las asignaciones del profesor.'),
   });
 }
   cerrarModal(): void {

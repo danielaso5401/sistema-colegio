@@ -17,13 +17,23 @@ export interface PermisoModulo {
   puede_eliminar: boolean;
 }
 
+export interface RolCatalogo {
+  rol: string;
+  nombre: string;
+  acceso_completo_permitido: boolean;   // false: DOCENTE/AUXILIAR siempre con permisos por módulo
+  permisos_predeterminados: PermisoModulo[];
+}
+
 export interface PermisosUsuario {
   sin_restricciones: boolean;
   permisos: PermisoModulo[];
 }
 
 export interface MisPermisos {
+  role: string | null;
+  id_docente: number | null;       // profesor vinculado (solo DOCENTE)
   sin_restricciones: boolean;
+  modulos_bloqueados: string[];    // vetados aunque esté sin restricciones (pagos para no-ADMIN)
   modulos_permitidos: string[];
   permisos: PermisoModulo[];
 }

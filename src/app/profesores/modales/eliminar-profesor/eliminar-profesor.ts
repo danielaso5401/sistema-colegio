@@ -4,6 +4,7 @@ import { CommonModule } from '@angular/common';
 import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
 import { MatIconModule } from '@angular/material/icon';
 import { ProfesoresService } from '../../../services/profesores';
+import { notificarErrorAccion } from '../../../shared/notificar-error';
 @Component({
   selector: 'app-eliminar-profesor',
   standalone: true,
@@ -32,8 +33,8 @@ export class EliminarProfesor {
         this.dialogRef.close(true);
       },
       error: (err) => {
-        console.error('Error al eliminar el profesor', err);
-        this.dialogRef.close(false);
+        // El diálogo queda abierto para reintentar o cancelar.
+        notificarErrorAccion(err, 'No se pudo eliminar el profesor');
       }
     });
   }

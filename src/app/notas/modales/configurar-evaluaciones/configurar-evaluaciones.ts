@@ -8,6 +8,8 @@ import Swal from 'sweetalert2';
 
 import { NotaService } from '../../../services/nota';
 import { Bimestre, ConfiguracionEvaluacion } from '../../../models/nota.model';
+import { mensajeErrorHttp, notificarErrorCarga } from '../../../shared/notificar-error';
+import { EstadoFormulario } from '../../../shared/estado-formulario/estado-formulario';
 
 export interface ConfigurarEvaluacionesData {
   idCurso: number;
@@ -27,7 +29,7 @@ const CODIGO_VALIDO = /^[A-Z0-9_]{1,20}$/;
 @Component({
   selector: 'app-configurar-evaluaciones',
   standalone: true,
-  imports: [CommonModule, FormsModule, MatIconModule, MatProgressSpinnerModule],
+  imports: [CommonModule, FormsModule, MatIconModule, MatProgressSpinnerModule, EstadoFormulario],
   templateUrl: './configurar-evaluaciones.html',
   styleUrl: './configurar-evaluaciones.css'
 })
@@ -37,6 +39,8 @@ export class ConfigurarEvaluaciones implements OnInit {
   private cdr = inject(ChangeDetectorRef);
 
   cargando = true;
+  // Si no se pudo leer la configuración actual no se permite guardar (se pisarían los pesos reales).
+  errorCarga = '';
   guardando = false;
   errorMensaje = '';
 
@@ -48,6 +52,13 @@ export class ConfigurarEvaluaciones implements OnInit {
   ) {}
 
   ngOnInit(): void {
+    this.cargarConfiguracion();
+  }
+
+  cargarConfiguracion(): void {
+    this.cargando = true;
+    this.errorCarga = '';
+    this.cdr.detectChanges();
     this.notaService.obtenerConfiguracion(this.data.idCurso, this.data.bimestre).subscribe({
       next: (resp) => {
         const existentes = resp.data ?? [];
@@ -63,7 +74,7 @@ export class ConfigurarEvaluaciones implements OnInit {
       },
       error: (err) => {
         this.cargando = false;
-        this.errorMensaje = err?.error?.message || 'No se pudo cargar la configuración.';
+        this.errorCarga = notificarErrorCarga(err, 'No se pudo cargar la configuración de evaluaciones.');
         this.cdr.detectChanges();
       }
     });
@@ -78,7 +89,7 @@ export class ConfigurarEvaluaciones implements OnInit {
   }
 
   get puedeGuardar(): boolean {
-    return !this.guardando && this.filas.length > 0 && this.totalValido && this.filas.every(f => this.codigoValido(f.codigo) && (Number(f.peso) || 0) > 0);
+    return !this.guardando && !this.errorCarga && this.filas.length > 0 && this.totalValido && this.filas.every(f => this.codigoValido(f.codigo) && (Number(f.peso) || 0) > 0);
   }
 
   codigoValido(codigo: string): boolean {

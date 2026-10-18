@@ -1,0 +1,322 @@
+.gmail-panel {
+  background: white;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  padding: 18px;
+}
+
+.estado-carga {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: #64748b;
+  font-size: 13.5px;
+}
+
+.estado-carga.error {
+  color: #b91c1c;
+  justify-content: space-between;
+}
+
+/* ===== Tarjeta de estado ===== */
+.tarjeta-estado {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+  padding: 16px 18px;
+  border-radius: 12px;
+  border: 1px solid;
+}
+
+.tarjeta-estado.ok { background: #f0fdf4; border-color: #bbf7d0; }
+.tarjeta-estado.error { background: #fef2f2; border-color: #fecaca; }
+.tarjeta-estado.aviso { background: #fffbeb; border-color: #fde68a; }
+
+.icono-estado {
+  font-size: 36px;
+  width: 36px;
+  height: 36px;
+  flex-shrink: 0;
+}
+
+.ok .icono-estado { color: #16a34a; }
+.error .icono-estado { color: #dc2626; }
+.aviso .icono-estado { color: #d97706; }
+
+.estado-texto {
+  flex: 1;
+  min-width: 0;
+}
+
+.estado-etiqueta {
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: #64748b;
+}
+
+.estado-texto h3 {
+  margin: 2px 0 4px;
+  font-size: 20px;
+  color: #0f172a;
+}
+
+.estado-texto p {
+  margin: 0;
+  font-size: 13.5px;
+  color: #475569;
+}
+
+.estado-texto .metodo {
+  margin-top: 6px;
+}
+
+.estado-acciones {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.btn-primary,
+.btn-secundario {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  border-radius: 8px;
+  padding: 8px 14px;
+  font-weight: 600;
+  font-size: 13px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.btn-primary { background: #2563eb; color: white; border: none; }
+.btn-primary:hover:not(:disabled) { background: #1d4ed8; }
+.btn-secundario { background: white; color: #334155; border: 1px solid #cbd5e1; }
+.btn-primary:disabled, .btn-secundario:disabled { opacity: 0.6; cursor: not-allowed; }
+
+.btn-primary mat-icon,
+.btn-secundario mat-icon {
+  font-size: 18px;
+  width: 18px;
+  height: 18px;
+}
+
+.resultado-prueba {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 12px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: #fef2f2;
+  color: #b91c1c;
+  font-size: 13px;
+}
+
+.resultado-prueba.ok {
+  background: #f0fdf4;
+  color: #15803d;
+}
+
+.nota-prueba {
+  margin: 8px 0 0;
+  font-size: 12px;
+  color: #94a3b8;
+}
+
+.alerta {
+  display: flex;
+  gap: 10px;
+  margin-top: 12px;
+  padding: 12px 14px;
+  border-radius: 10px;
+  background: #fffbeb;
+  border: 1px solid #fde68a;
+  color: #92400e;
+  font-size: 13px;
+}
+
+.alerta mat-icon {
+  flex-shrink: 0;
+}
+
+.alerta-detalle {
+  display: block;
+  margin-top: 4px;
+  color: #78350f;
+  word-break: break-word;
+}
+
+code {
+  background: #fef3c7;
+  padding: 1px 5px;
+  border-radius: 4px;
+  font-size: 12px;
+}
+
+/* ===== Datos ===== */
+.subtitulo {
+  margin: 22px 0 10px;
+  font-size: 14px;
+  color: #0f172a;
+}
+
+.grid-datos {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
+  gap: 10px;
+}
+
+.dato {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 10px 12px;
+  border: 1px solid #f1f5f9;
+  border-radius: 8px;
+  background: #f8fafc;
+}
+
+.dato-label {
+  font-size: 11.5px;
+  color: #64748b;
+}
+
+.dato-valor {
+  font-size: 13.5px;
+  font-weight: 600;
+  color: #0f172a;
+}
+
+.dato-valor small {
+  font-weight: 500;
+  color: #64748b;
+}
+
+.dato-valor.si { color: #15803d; }
+.dato-valor.no { color: #b91c1c; }
+
+.error-lectura {
+  color: #b91c1c;
+  font-size: 12.5px;
+}
+
+.kpis {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 150px), 1fr));
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.kpi {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 10px 12px;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+}
+
+.kpi-label {
+  font-size: 11.5px;
+  color: #64748b;
+}
+
+.kpi-valor {
+  font-size: 22px;
+  font-weight: 700;
+  color: #0f172a;
+}
+
+.kpi-valor.pequeno {
+  font-size: 14px;
+}
+
+.verde { color: #15803d; }
+.rojo { color: #b91c1c; }
+
+.tabla-scroll {
+  overflow-x: auto;
+}
+
+.tabla-gmail {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+
+.tabla-gmail th {
+  text-align: left;
+  background: #f8fafc;
+  color: #64748b;
+  font-size: 11.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  padding: 8px 10px;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+.tabla-gmail td {
+  padding: 8px 10px;
+  border-bottom: 1px solid #f1f5f9;
+}
+
+.vacio {
+  color: #94a3b8;
+  font-size: 13px;
+}
+
+.lista-errores {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.error-item {
+  border: 1px solid #fecaca;
+  background: #fffafa;
+  border-radius: 8px;
+  padding: 10px 12px;
+  font-size: 12.5px;
+}
+
+.error-cabecera {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 6px;
+  color: #475569;
+}
+
+.error-cabecera strong {
+  color: #0f172a;
+}
+
+.error-detalle {
+  display: block;
+  margin-top: 4px;
+  color: #b91c1c;
+  word-break: break-word;
+}
+
+@media (max-width: 600px) {
+  .gmail-panel {
+    padding: 12px;
+  }
+
+  .tarjeta-estado {
+    flex-wrap: wrap;
+  }
+
+  .estado-acciones {
+    flex-direction: row;
+    width: 100%;
+  }
+
+  .estado-acciones button {
+    flex: 1;
+  }
+}

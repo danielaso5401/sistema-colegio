@@ -1,11 +1,14 @@
-import { ChangeDetectorRef, Component, Input, OnInit, inject } from '@angular/core';
+import { ChangeDetectorRef, Component, EventEmitter, Input, OnChanges, OnInit, Output, SimpleChanges, inject } from '@angular/core';
+import { forkJoin } from 'rxjs';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { MatIconModule } from '@angular/material/icon';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 
 import { PermisoService } from '../../services/permiso';
-import { PermisoModulo } from '../../models/permiso.model';
+import { PermisoModulo, RolCatalogo } from '../../models/permiso.model';
+import { nombreRol } from '../../models/usuario.model';
+import { notificarErrorCarga } from '../../shared/notificar-error';
 
 interface FilaPermisoUI extends PermisoModulo {
   nombre: string;
@@ -17,6 +20,7 @@ interface FilaPermisoUI extends PermisoModulo {
 const ICONOS_MODULO: Record<string, string> = {
   estudiantes: 'school',
   profesores: 'groups',
+  periodos: 'event',
   gradosSecciones: 'layers',
   cursos: 'menu_book',
   horarios: 'schedule',
@@ -29,7 +33,10 @@ const ICONOS_MODULO: Record<string, string> = {
   usuarios: 'people',
 };
 
-type Accion = 'puede_crear' | 'puede_editar' | 'puede_eliminar';
+// Módulos económicos reservados al ADMIN: no aparecen en la grilla (el backend los veta).
+const MODULOS_SOLO_ADMIN = ['pagos'];
+
+type Accion ='puede_crear' | 'puede_editar' | 'puede_eliminar';
 const ACCIONES: Accion[] = ['puede_crear', 'puede_editar', 'puede_eliminar'];
 
 @Component({
@@ -39,37 +46,79 @@ const ACCIONES: Accion[] = ['puede_crear', 'puede_editar', 'puede_eliminar'];
   templateUrl: './permisos-grid.html',
   styleUrl: './permisos-grid.css'
 })
-export class PermisosGrid implements OnInit {
+export class PermisosGrid implements OnInit, OnChanges {
 
   private permisoService = inject(PermisoService);
   private cdr = inject(ChangeDetectorRef);
 
-  // 'ADMIN' siempre tiene acceso completo: la grilla se deshabilita y se avisa.
-  @Input() role: 'USER' | 'ADMIN' = 'USER';
+  // 'ADMIN' siempre tiene acceso completo: la grilla se oculta y se avisa. DOCENTE y AUXILIAR
+  // traen permisos predeterminados y no pueden quedar con "Acceso completo".
+  @Input() role = 'USER';
 
   @Input() set permisosGuardados(valor: PermisoModulo[] | null | undefined) {
     this.guardados = valor ?? [];
     this.aplicarGuardados();
   }
 
+  /** Avisa al formulario cuándo terminó de cargar (o falló) para habilitar / bloquear el guardado. */
+  @Output() estadoCarga = new EventEmitter<{ cargando: boolean; error: string }>();
+
   private guardados: PermisoModulo[] = [];
+  private roles: RolCatalogo[] = [];
   cargando = true;
+  errorCarga = '';
   sinRestricciones = true;
   filas: FilaPermisoUI[] = [];
 
+  get rolActual(): RolCatalogo | undefined {
+    return this.roles.find(r => r.rol === this.role);
+  }
+
+  get accesoCompletoPermitido(): boolean {
+    return this.rolActual?.acceso_completo_permitido ?? true;
+  }
+
+  get nombreRol(): string {
+    return nombreRol(this.role);
+  }
+
+  ngOnChanges(cambios: SimpleChanges): void {
+    // El administrador eligió otro rol en el formulario: se cargan los permisos de ese rol.
+    // (El primer valor no cuenta: al editar un usuario se respetan sus permisos guardados.)
+    if (cambios['role'] && !cambios['role'].firstChange && this.filas.length) {
+      this.aplicarPredeterminados();
+      this.cdr.detectChanges();
+    }
+  }
+
   ngOnInit(): void {
-    this.permisoService.obtenerModulos().subscribe({
-      next: (resp) => {
-        this.filas = (resp.data ?? []).map(m => ({
+    this.cargar();
+  }
+
+  cargar(): void {
+    this.cargando = true;
+    this.errorCarga = '';
+    forkJoin({ modulos: this.permisoService.obtenerModulos(), roles: this.permisoService.obtenerRoles() }).subscribe({
+      next: ({ modulos, roles }) => {
+        this.roles = roles;
+        // Los módulos económicos no se asignan: son solo del ADMIN (el backend lo exige).
+        this.filas = (modulos.data ?? []).filter(m => !MODULOS_SOLO_ADMIN.includes(m.modulo)).map(m => ({
           modulo: m.modulo, nombre: m.nombre, icono: ICONOS_MODULO[m.modulo] ?? 'apps',
           puede_ver: false, puede_crear: false, puede_editar: false, puede_eliminar: false
         }));
         this.aplicarGuardados();
+        // Usuario nuevo (o sin permisos) con un rol que trae predeterminados: se precargan.
+        if (this.guardados.length === 0 && !this.accesoCompletoPermitido) {
+          this.aplicarPredeterminados();
+        }
         this.cargando = false;
+        this.estadoCarga.emit({ cargando: false, error: '' });
         this.cdr.detectChanges();
       },
-      error: () => {
+      error: (err) => {
+        this.errorCarga = notificarErrorCarga(err, 'No se pudo cargar la grilla de permisos.');
         this.cargando = false;
+        this.estadoCarga.emit({ cargando: false, error: this.errorCarga });
         this.cdr.detectChanges();
       }
     });
@@ -107,8 +156,27 @@ export class PermisosGrid implements OnInit {
     fila.puede_crear = fila.puede_editar = fila.puede_eliminar = false;
   }
 
+  /** Deja la grilla con los permisos predeterminados del rol actual (o vacía si no tiene). */
+  aplicarPredeterminados(): void {
+    const predeterminados = this.rolActual?.permisos_predeterminados ?? [];
+    this.sinRestricciones = this.accesoCompletoPermitido && predeterminados.length === 0;
+    this.filas.forEach(f => {
+      const p = predeterminados.find(x => x.modulo === f.modulo);
+      f.puede_ver = p?.puede_ver ?? false;
+      f.puede_crear = p?.puede_crear ?? false;
+      f.puede_editar = p?.puede_editar ?? false;
+      f.puede_eliminar = p?.puede_eliminar ?? false;
+    });
+  }
+
   private aplicarGuardados(): void {
     if (this.filas.length === 0) return;
+
+    // Docente/Auxiliar sin permisos guardados: se muestran los de su rol, no "acceso completo".
+    if (this.guardados.length === 0 && this.roles.length && !this.accesoCompletoPermitido) {
+      this.aplicarPredeterminados();
+      return;
+    }
 
     this.sinRestricciones = this.guardados.length === 0;
 
@@ -144,7 +212,8 @@ export class PermisosGrid implements OnInit {
 
   // Lo llama el formulario padre (crear/editar usuario) al guardar.
   obtenerValor(): PermisoModulo[] {
-    if (this.sinRestricciones) return [];
+    if (this.role === 'ADMIN') return [];
+    if (this.sinRestricciones && this.accesoCompletoPermitido) return [];
 
     return this.filas
       .filter(f => f.puede_ver)

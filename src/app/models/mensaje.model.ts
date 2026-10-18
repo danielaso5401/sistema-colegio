@@ -30,7 +30,8 @@ export type TipoMensaje =
   | 'CARNET'
   | 'ASISTENCIA_MENSUAL'
   | 'ASISTENCIA_DIARIA'
-  | 'ASISTENCIA_SEMANAL';
+  | 'ASISTENCIA_SEMANAL'
+  | 'BOLETA_NOTAS';
 export type OrigenMensaje = 'MANUAL' | 'AUTOMATICO';
 export type EstadoMensaje = 'ENVIADO' | 'ERROR';
 
@@ -69,16 +70,115 @@ export interface AlumnoVista {
   id_seccion: number;
 }
 
-export type FrecuenciaAsistencia = 'DIARIO' | 'SEMANAL' | 'MENSUAL';
+// ===== Boletas de notas (GET /messaging/notas/, POST /messaging/notas/enviar/) =====
 
-// Respuesta de GET/PUT /messaging/programacion/asistencia/
-export interface ProgramacionAsistencia {
-  configurada: boolean;
+export type Bimestre = 'I' | 'II' | 'III' | 'IV';
+
+export interface FiltroBoletas {
+  id_periodo: number;
+  id_grado: number;
+  id_seccion: number;
+  bimestre: Bimestre;
+}
+
+export interface CursoBoleta {
+  curso: string;
+  componentes: { nombre: string; nota: number | null }[];
+  promedio: number | null;
+  logro: string;
+  condicion: 'Aprobado' | 'Desaprobado' | 'Sin nota';
+}
+
+export interface AlumnoBoleta {
+  id_estudiante: number;
+  codigo: string | null;
+  estudiante: string;
+  email: string | null;
+  cursos: CursoBoleta[];
+  promedio_general: number | null;
+  logro_general: string;
+  cursos_con_promedio: number;
+  desaprobados: number;
+  enviado_at: string | null;
+}
+
+export interface BoletasSeccion {
+  grado: string;
+  seccion: string;
+  periodo: string;
+  bimestre: string;
+  cursos: string[];
+  alumnos: AlumnoBoleta[];
+}
+
+export interface ResultadoEnvioBoleta {
+  id_estudiante: number;
+  ok: boolean;
+  error: string | null;
+}
+
+// ===== Programaciones de envío automático (GET/POST /messaging/programaciones/) =====
+
+export type TipoProgramacion = 'ASISTENCIA' | 'PAGOS_VENCIDOS' | 'PAGOS_POR_VENCER';
+export type FrecuenciaProgramacion = 'UNA_VEZ' | 'DIARIO' | 'SEMANAL' | 'MENSUAL';
+
+export interface ProgramacionPayload {
+  tipo: TipoProgramacion;
+  frecuencia: FrecuenciaProgramacion;
   activo: boolean;
-  frecuencia: FrecuenciaAsistencia;
-  dia_semana: number | null; // 0 = lunes ... 6 = domingo (solo semanal)
-  dia_mes: number | null;    // 1-28 (solo mensual)
-  hora: string;              // "HH:mm"
+  fecha_envio: string | null;      // YYYY-MM-DD (solo una vez)
+  dia_semana: number | null;       // 0 = lunes ... 6 = domingo (solo semanal)
+  dia_mes: number | null;          // 1-28 (solo mensual)
+  hora: string;                    // HH:mm
+  vigente_desde: string | null;    // vigencia opcional de las repetitivas
+  vigente_hasta: string | null;
+  dias_anticipacion: number | null; // solo pagos por vencer
+}
+
+export interface ProgramacionEnvio extends ProgramacionPayload {
+  id_programacion: number;
+  tipo_label: string;
   ultimo_envio_at: string | null;
+  ultimo_resultado: string | null;
   proximo_envio: string | null;
+}
+
+export interface CatalogoProgramaciones {
+  programaciones: ProgramacionEnvio[];
+  tipos: { valor: TipoProgramacion; nombre: string }[];
+  frecuencias: { valor: FrecuenciaProgramacion; nombre: string }[];
+}
+// ===== Estado de la API de Gmail (pestaña solo para administradores) =====
+
+export type EstadoGmailApi = 'CONECTADO' | 'TOKEN_INVALIDO' | 'NO_CONFIGURADO';
+
+export interface RegistroEnvioGmail {
+  fecha: string;
+  tipo: string;
+  destinatario: string;
+  asunto: string;
+  detalle?: string | null;
+}
+
+export interface EstadoGmail {
+  estado: EstadoGmailApi;
+  metodo_activo: 'GMAIL_API' | 'SMTP' | 'NINGUNO';
+  smtp_respaldo_configurado: boolean;
+  configuracion: {
+    cliente_configurado: boolean;
+    token_configurado: boolean;
+    scopes: string[];
+    token_expira: string | null;
+    token_expirado: boolean | null;
+    tiene_refresh_token: boolean;
+    error_lectura: string | null;
+  };
+  ultimos_30_dias: {
+    enviados: number;
+    errores: number;
+    por_tipo: { tipo: string; enviados: number; errores: number }[];
+  };
+  ultimo_envio_exitoso: RegistroEnvioGmail | null;
+  ultimo_error: RegistroEnvioGmail | null;
+  errores_recientes: RegistroEnvioGmail[];
 }

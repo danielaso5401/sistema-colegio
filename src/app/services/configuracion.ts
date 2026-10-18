@@ -12,7 +12,8 @@ import {
   Organizacion,
   OrganizacionPayload,
   ParametrosAcademicos,
-  ParametrosAcademicosPayload
+  ParametrosAcademicosPayload,
+  ResultadoCorreoPrueba
 } from '../models/configuracion.model';
 
 @Injectable({
@@ -47,6 +48,11 @@ export class ConfiguracionService {
   // ===== Estado del correo =====
   obtenerEstadoCorreo(): Observable<ApiResponse<EstadoCorreo>> {
     return this.http.get<ApiResponse<EstadoCorreo>>(`${this.apiMessaging}/configuracion/correo/`);
+  }
+
+  /** Envía un correo de prueba al administrador con el método activo (API de Gmail o SMTP). */
+  enviarCorreoPrueba(): Observable<ApiResponse<ResultadoCorreoPrueba>> {
+    return this.http.post<ApiResponse<ResultadoCorreoPrueba>>(`${this.apiMessaging}/configuracion/correo/prueba/`, {});
   }
 
   // ===== Mi cuenta =====

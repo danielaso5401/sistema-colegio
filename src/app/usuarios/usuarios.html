@@ -56,8 +56,7 @@
 
     <select [(ngModel)]="filtroRol" (ngModelChange)="aplicarFiltros()" class="filter-select">
       <option value="">Todos los roles</option>
-      <option value="ADMIN">ADMIN</option>
-      <option value="USER">USER</option>
+      <option *ngFor="let r of roles" [value]="r.valor">{{ r.nombre }}</option>
     </select>
 
     <select [(ngModel)]="filtroEstado" (ngModelChange)="aplicarFiltros()" class="filter-select">
@@ -80,7 +79,13 @@
         </tr>
       </thead>
       <tbody>
-        <tr *ngFor="let usuario of usuariosFiltrados">
+        <tr *ngIf="cargando || error">
+          <td colspan="5">
+            <app-estado-grilla [cargando]="cargando" [error]="error" texto="Cargando usuarios..." (reintentar)="cargarUsuarios()"></app-estado-grilla>
+          </td>
+        </tr>
+        <ng-container *ngIf="!cargando && !error">
+        <tr *ngFor="let usuario of pag.pagina(usuariosFiltrados)" [class.fila-resaltada]="filaResaltada === usuario.id_user">
           <td>
             <div class="student-profile-row">
               <div class="table-avatar-wrapper">
@@ -99,7 +104,7 @@
 
           <td>
             <span class="badge" [ngClass]="usuario.role === 'ADMIN' ? 'badge-admin' : 'badge-user'">
-              {{ usuario.role }}
+              {{ nombreRol(usuario.role) }}
             </span>
           </td>
 
@@ -134,14 +139,17 @@
             No se encontraron usuarios con los filtros seleccionados.
           </td>
         </tr>
+        </ng-container>
       </tbody>
     </table>
   </div>
+  <app-paginador [pag]="pag" [total]="cargando || error ? 0 : usuariosFiltrados.length"></app-paginador>
 
 </div>
 
 <app-crear-usuario
   *ngIf="mostrarModalCrear"
+  [usuariosExistentes]="usuarios"
   (cerrar)="cerrarModalCrear()"
   (usuarioCreado)="onUsuarioCreado()">
 </app-crear-usuario>

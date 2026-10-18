@@ -7,17 +7,17 @@
     </div>
   </div>
 
-  <div class="loading-catalogo" *ngIf="cargandoCatalogo">
-    <mat-spinner diameter="18"></mat-spinner> Cargando catálogo...
+  <div class="estado-tablero" *ngIf="cargandoCatalogo || errorCatalogo">
+    <app-estado-grilla [cargando]="cargandoCatalogo" [error]="errorCatalogo" texto="Cargando catálogo..." (reintentar)="cargarCatalogo()"></app-estado-grilla>
   </div>
 
-  <ng-container *ngIf="!cargandoCatalogo">
+  <ng-container *ngIf="!cargandoCatalogo && !errorCatalogo">
 
     <div class="tabs-nav">
       <button type="button" class="tab-nav-btn" [class.active]="pestanaActiva === 'asistencia'" (click)="cambiarPestana('asistencia')">
         <mat-icon>fact_check</mat-icon> Asistencia
       </button>
-      <button type="button" class="tab-nav-btn" [class.active]="pestanaActiva === 'pagos'" (click)="cambiarPestana('pagos')">
+      <button type="button" class="tab-nav-btn" *ngIf="esAdmin" [class.active]="pestanaActiva === 'pagos'" (click)="cambiarPestana('pagos')">
         <mat-icon>payments</mat-icon> Pagos
       </button>
       <button type="button" class="tab-nav-btn" [class.active]="pestanaActiva === 'notas'" (click)="cambiarPestana('notas')">
@@ -126,12 +126,14 @@
         </div>
       </div>
 
-      <div class="empty-state" *ngIf="buscadoAsistencia && !cargandoAsistencia && filasAsistencia.length === 0">
+      <app-estado-grilla [cargando]="cargandoAsistencia" [error]="errorAsistencia" texto="Generando reporte de asistencia..." (reintentar)="generarAsistencia()"></app-estado-grilla>
+
+      <div class="empty-state" *ngIf="buscadoAsistencia && !cargandoAsistencia && !errorAsistencia && filasAsistencia.length === 0">
         <mat-icon>inbox</mat-icon>
         <p>No hay registros de asistencia para los filtros seleccionados.</p>
       </div>
 
-      <div class="table-responsive" *ngIf="filasAsistencia.length > 0 && !cargandoAsistencia">
+      <div class="table-responsive" *ngIf="filasAsistencia.length > 0 && !cargandoAsistencia && !errorAsistencia">
         <table class="tabla-reporte">
           <thead>
             <tr>
@@ -140,7 +142,7 @@
             </tr>
           </thead>
           <tbody>
-            <tr *ngFor="let f of filasAsistencia">
+            <tr *ngFor="let f of pagAsistencia.pagina(filasAsistencia)">
               <td>{{ f.codigo }}</td>
               <td class="celda-nombre">{{ f.estudiante }}</td>
               <td>{{ f.grado }}</td>
@@ -154,10 +156,11 @@
           </tbody>
         </table>
       </div>
+      <app-paginador [pag]="pagAsistencia" [total]="cargandoAsistencia || errorAsistencia ? 0 : filasAsistencia.length"></app-paginador>
     </div>
 
     <!-- ===== Pagos ===== -->
-    <div *ngIf="pestanaActiva === 'pagos'">
+    <div *ngIf="pestanaActiva === 'pagos' && esAdmin">
       <div class="filtros-card">
         <div class="filtros-campos">
           <div class="campo-box">
@@ -272,12 +275,14 @@
         </div>
       </div>
 
-      <div class="empty-state" *ngIf="buscadoPagos && !cargandoPagos && filasPagos.length === 0">
+      <app-estado-grilla [cargando]="cargandoPagos" [error]="errorPagos" texto="Generando reporte de pagos..." (reintentar)="generarPagos()"></app-estado-grilla>
+
+      <div class="empty-state" *ngIf="buscadoPagos && !cargandoPagos && !errorPagos && filasPagos.length === 0">
         <mat-icon>inbox</mat-icon>
         <p>No hay pagos para los filtros seleccionados.</p>
       </div>
 
-      <div class="table-responsive" *ngIf="filasPagos.length > 0 && !cargandoPagos">
+      <div class="table-responsive" *ngIf="filasPagos.length > 0 && !cargandoPagos && !errorPagos">
         <table class="tabla-reporte">
           <thead>
             <tr>
@@ -286,7 +291,7 @@
             </tr>
           </thead>
           <tbody>
-            <tr *ngFor="let f of filasPagos">
+            <tr *ngFor="let f of pagPagos.pagina(filasPagos)">
               <td>{{ f.codigo }}</td>
               <td class="celda-nombre">{{ f.estudiante }}</td>
               <td>{{ f.grado }}</td>
@@ -299,6 +304,7 @@
           </tbody>
         </table>
       </div>
+      <app-paginador [pag]="pagPagos" [total]="cargandoPagos || errorPagos ? 0 : filasPagos.length"></app-paginador>
     </div>
 
     <!-- ===== Notas ===== -->
@@ -341,7 +347,7 @@
           <div class="campo-box">
             <label>Sección</label>
             <div class="campo-select-wrapper">
-              <select [(ngModel)]="fNotas.id_seccion" [disabled]="!fNotas.id_grado">
+              <select [(ngModel)]="fNotas.id_seccion" (ngModelChange)="onSeccionNotasChange()" [disabled]="!fNotas.id_grado">
                 <option [ngValue]="TODAS">Todas las secciones</option>
                 <option *ngFor="let s of seccionesNotas" [ngValue]="s.id">{{ s.nombre }}</option>
               </select>
@@ -384,12 +390,14 @@
         </div>
       </div>
 
-      <div class="empty-state" *ngIf="buscadoNotas && !cargandoNotas && filasNotas.length === 0">
+      <app-estado-grilla [cargando]="cargandoNotas" [error]="errorNotas" texto="Generando reporte de notas..." (reintentar)="generarNotas()"></app-estado-grilla>
+
+      <div class="empty-state" *ngIf="buscadoNotas && !cargandoNotas && !errorNotas && filasNotas.length === 0">
         <mat-icon>inbox</mat-icon>
         <p>No hay alumnos matriculados para ese grado y sección.</p>
       </div>
 
-      <div class="table-responsive" *ngIf="filasNotas.length > 0 && !cargandoNotas">
+      <div class="table-responsive" *ngIf="filasNotas.length > 0 && !cargandoNotas && !errorNotas">
         <table class="tabla-reporte">
           <thead>
             <tr>
@@ -398,7 +406,7 @@
             </tr>
           </thead>
           <tbody>
-            <tr *ngFor="let f of filasNotas">
+            <tr *ngFor="let f of pagNotas.pagina(filasNotas)">
               <td>{{ f.codigo }}</td>
               <td class="celda-nombre">{{ f.estudiante }}</td>
               <td>{{ f.grado }}</td>
@@ -413,6 +421,7 @@
           </tbody>
         </table>
       </div>
+      <app-paginador [pag]="pagNotas" [total]="cargandoNotas || errorNotas ? 0 : filasNotas.length"></app-paginador>
     </div>
 
   </ng-container>
