@@ -106,6 +106,66 @@ mat-sidenav-content {
   margin: 8px 0 12px;
 }
 
+/* El contenido del menú en columna, para fijar el usuario y "Cerrar sesión" abajo. */
+.sidenav ::ng-deep .mat-drawer-inner-container {
+  display: flex;
+  flex-direction: column;
+}
+
+.menu-pie {
+  margin-top: auto;
+  padding-top: 8px;
+}
+
+/* Usuario en sesión */
+.usuario-sesion {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px;
+  margin-bottom: 8px;
+  border-radius: 10px;
+  background: #1f2937;
+}
+
+.usuario-avatar {
+  flex: none;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(135deg, #3a73ed, #259feb);
+  color: #ffffff;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.usuario-datos {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.usuario-nombre,
+.usuario-username {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.usuario-nombre {
+  color: #ffffff;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.usuario-username {
+  color: #9ca3af;
+  font-size: 12px;
+}
+
 .sidenav button.menu-logout:hover {
   background: linear-gradient(135deg, #ef4444, #ff0a0a);
   color: #ffffff;
@@ -156,8 +216,8 @@ mat-toolbar {
 }
 
 .logo-container {
-  margin-top: auto;
-  /* 🔥 empuja hacia abajo */
+  /* Sin margin-top: auto: ahora el menú es una columna flex y lo empujaría hacia abajo;
+     lo que va al fondo es .menu-pie (usuario + cerrar sesión). */
   display: flex;
   justify-content: center;
   /* centrado horizontal */

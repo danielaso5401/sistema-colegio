@@ -4,11 +4,12 @@
         <mat-icon>delete_forever</mat-icon>
     </div>
 
-    <h2>Eliminar Profesor</h2>
+    <h2>Desactivar Profesor</h2>
 
     <p>
-        ¿Está seguro que desea eliminar el profesor
+        ¿Desactivar a
         <strong>{{ profesor.nombres }} {{ profesor.apellidos }}</strong>?
+        Sus asignaciones quedarán inactivas. No se borra: podrás reactivarlo después desde esta lista.
     </p>
 
     <div class="course-info">
@@ -39,7 +40,7 @@
             class="btn-delete"
             (click)="confirmar()">
 
-            Eliminar
+            Desactivar
 
         </button>
 

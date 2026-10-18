@@ -9,7 +9,7 @@
             class="menu-item"
             *ngFor="let item of menuItemsVisibles; let i = index"
             [style.--i]="i"
-            [routerLink]="item.route"
+            [routerLink]="item.id === 'inicio' ? rutaInicio : item.route"
             routerLinkActive="active"
             [routerLinkActiveOptions]="{ exact: item.id === 'inicio' }"
             (click)="cerrarSiMovil()">
@@ -17,12 +17,29 @@
       <span>{{ item.label }}</span>
     </button>
 
-    <div class="menu-separador menu-item" [style.--i]="menuItemsVisibles.length"></div>
+    <!-- Parte inferior: usuario en sesión y cerrar sesión -->
+    <div class="menu-pie">
+      <div class="menu-separador menu-item" [style.--i]="menuItemsVisibles.length"></div>
 
-    <button mat-button class="menu-logout menu-item" [style.--i]="menuItemsVisibles.length + 1" (click)="logout()">
-      <mat-icon>logout</mat-icon>
-      <span>Cerrar sesión</span>
-    </button>
+      <div class="usuario-sesion menu-item" [style.--i]="menuItemsVisibles.length + 1"
+           [attr.title]="(nombreUsuario || username) + ' (@' + username + ')'">
+        <div class="usuario-avatar" aria-hidden="true">{{ iniciales }}</div>
+        <div class="usuario-datos">
+          <span class="usuario-nombre">{{ nombreUsuario || username }}</span>
+          <span class="usuario-username">&#64;{{ username }}<ng-container *ngIf="rolUsuario"> · {{ rolUsuario }}</ng-container></span>
+        </div>
+      </div>
+
+      <button mat-button class="menu-item" [style.--i]="menuItemsVisibles.length + 2" (click)="cambiarPassword()">
+        <mat-icon>lock_reset</mat-icon>
+        <span>Cambiar contraseña</span>
+      </button>
+
+      <button mat-button class="menu-logout menu-item" [style.--i]="menuItemsVisibles.length + 3" (click)="logout()">
+        <mat-icon>logout</mat-icon>
+        <span>Cerrar sesión</span>
+      </button>
+    </div>
   </mat-sidenav>
 
   <mat-sidenav-content>

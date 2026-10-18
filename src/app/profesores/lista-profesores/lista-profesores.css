@@ -248,3 +248,13 @@
     min-width: 0;
   }
 }
+/* Reactivar un profesor desactivado */
+.btn-reactivar { color: #16a34a; }
+.btn-reactivar:hover { background: #dcfce7; }
+
+/* Fila recién desactivada / reactivada */
+.fila-resaltada td { animation: fila-resaltada 2.5s ease-out; }
+@keyframes fila-resaltada {
+  0%, 40% { background-color: #fef3c7; }
+  100% { background-color: transparent; }
+}

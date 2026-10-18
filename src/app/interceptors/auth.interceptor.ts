@@ -11,8 +11,14 @@ interface JwtPayload {
   exp: number;
 }
 
+/** El login no lleva token ni debe tratar su 401 como sesión expirada (son credenciales inválidas). */
+export const esPeticionLogin = (url: string): boolean => /\/login\/?(\?|$)/.test(url);
+
 export const authInterceptor: HttpInterceptorFn = (req, next) => {
   const router = inject(Router);
+
+  // Un token viejo guardado no debe adjuntarse al login (el backend lo rechazaría con 401).
+  if (esPeticionLogin(req.url)) return next(req);
 
   const token = localStorage.getItem('access_token');
 

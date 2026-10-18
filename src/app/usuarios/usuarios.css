@@ -344,3 +344,11 @@
     min-width: 0;
   }
 }
+/* Fila recién modificada (p. ej. al desactivar un usuario) */
+.fila-resaltada td {
+  animation: fila-resaltada 2.5s ease-out;
+}
+@keyframes fila-resaltada {
+  0%, 40% { background-color: #fef3c7; }
+  100% { background-color: transparent; }
+}

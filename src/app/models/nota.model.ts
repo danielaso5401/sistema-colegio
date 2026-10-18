@@ -59,6 +59,8 @@ export interface RegistroNotaGrupo {
   configurada: boolean;
   completo: boolean;
   acta_cerrada: boolean;
+  /** true si quien consulta es tutor de la sección pero no dicta este curso: puede ver, no editar. */
+  solo_lectura?: boolean;
 }
 
 // Fila de configuración guardada (GET /academic/evaluation-configs/)
