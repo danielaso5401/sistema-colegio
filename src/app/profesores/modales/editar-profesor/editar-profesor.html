@@ -11,7 +11,7 @@
 
   <div class="modal-header">
     <div>
-      <h2>Editar Profesor</h2>
+      <h2 id="titulo-dialogo">Editar Profesor</h2>
       <p>Actualiza los datos del docente y sus asignaciones.</p>
     </div>
     <button class="btn-close" (click)="cancelar()">✕</button>
@@ -22,38 +22,38 @@
   <div class="form-scroll" *ngIf="datosListos">
     <div class="form-grid">
       <div class="form-group">
-        <label>Nombres *</label>
-        <input [(ngModel)]="teacher.nombres" placeholder="Ej: Juan" />
+        <label for="f-editar-profesor-1">Nombres *</label>
+        <input id="f-editar-profesor-1" [(ngModel)]="teacher.nombres" placeholder="Ej: Juan" />
       </div>
 
       <div class="form-group">
-        <label>Apellidos *</label>
-        <input [(ngModel)]="teacher.apellidos" placeholder="Ej: Pérez" />
+        <label for="f-editar-profesor-2">Apellidos *</label>
+        <input id="f-editar-profesor-2" [(ngModel)]="teacher.apellidos" placeholder="Ej: Pérez" />
       </div>
 
       <div class="form-group">
-        <label>DNI *</label>
-        <input [(ngModel)]="teacher.dni" placeholder="Ej: 56479824" />
+        <label for="f-editar-profesor-3">DNI *</label>
+        <input id="f-editar-profesor-3" [(ngModel)]="teacher.dni" placeholder="Ej: 56479824" />
       </div>
 
       <div class="form-group">
-        <label>Fecha de Nacimiento</label>
-        <input type="date" [(ngModel)]="teacher.fecha_nacimiento" />
+        <label for="f-editar-profesor-4">Fecha de Nacimiento</label>
+        <input id="f-editar-profesor-4" type="date" [(ngModel)]="teacher.fecha_nacimiento" />
       </div>
 
       <div class="form-group">
-        <label>Teléfono</label>
-        <input [(ngModel)]="teacher.telefono" placeholder="Ej: 927654321" />
+        <label for="f-editar-profesor-5">Teléfono</label>
+        <input id="f-editar-profesor-5" [(ngModel)]="teacher.telefono" placeholder="Ej: 927654321" />
       </div>
 
       <div class="form-group">
-        <label>Email *</label>
-        <input type="email" [(ngModel)]="teacher.email" placeholder="correo@colegio.edu.pe" />
+        <label for="f-editar-profesor-6">Email *</label>
+        <input id="f-editar-profesor-6" type="email" [(ngModel)]="teacher.email" placeholder="correo@colegio.edu.pe" />
       </div>
 
       <div class="form-group full-width">
-        <label>Especialidad</label>
-        <input [(ngModel)]="teacher.especialidad" placeholder="Ej: Matemática" />
+        <label for="f-editar-profesor-7">Especialidad</label>
+        <input id="f-editar-profesor-7" [(ngModel)]="teacher.especialidad" placeholder="Ej: Matemática" />
       </div>
     </div>
 
@@ -67,47 +67,47 @@
     <div class="asignacion-row" *ngFor="let asig of assignments; let i = index">
       <div class="asignacion-campos">
         <div class="form-group">
-          <label>Curso</label>
-          <select [(ngModel)]="asig.curso">
+          <label [for]="'f-editar-profesor-8-' + i">Curso</label>
+          <select [id]="'f-editar-profesor-8-' + i" [(ngModel)]="asig.curso">
             <option [ngValue]="0" disabled>Selecciona un curso</option>
             <option *ngFor="let curso of cursos" [ngValue]="curso.id">{{ curso.nombre }}</option>
           </select>
         </div>
 
         <div class="form-group">
-          <label>Nivel</label>
-          <select [(ngModel)]="nivelesPorFila[i]" (ngModelChange)="onNivelCambiado(i)">
+          <label [for]="'f-editar-profesor-9-' + i">Nivel</label>
+          <select [id]="'f-editar-profesor-9-' + i" [(ngModel)]="nivelesPorFila[i]" (ngModelChange)="onNivelCambiado(i)">
             <option [ngValue]="null" disabled>Selecciona un nivel</option>
             <option *ngFor="let nivel of niveles" [ngValue]="nivel.id">{{ nivel.nombre }}</option>
           </select>
         </div>
 
         <div class="form-group">
-          <label>Grado</label>
-          <select [(ngModel)]="asig.grado" (ngModelChange)="onGradoCambiado(i)" [disabled]="!nivelesPorFila[i]">
+          <label [for]="'f-editar-profesor-10-' + i">Grado</label>
+          <select [id]="'f-editar-profesor-10-' + i" [(ngModel)]="asig.grado" (ngModelChange)="onGradoCambiado(i)" [disabled]="!nivelesPorFila[i]">
             <option [ngValue]="0" disabled>Selecciona un grado</option>
             <option *ngFor="let grado of gradosPara(i)" [ngValue]="grado.id">{{ grado.nombre }}</option>
           </select>
         </div>
 
         <div class="form-group">
-          <label>Sección</label>
-          <select [(ngModel)]="asig.seccion" [disabled]="!asig.grado">
+          <label [for]="'f-editar-profesor-11-' + i">Sección</label>
+          <select [id]="'f-editar-profesor-11-' + i" [(ngModel)]="asig.seccion" [disabled]="!asig.grado">
             <option [ngValue]="0" disabled>Selecciona una sección</option>
             <option *ngFor="let seccion of seccionesPara(i)" [ngValue]="seccion.id">{{ seccion.nombre }}</option>
           </select>
         </div>
 
         <div class="form-group">
-          <label>Período</label>
-          <select [(ngModel)]="asig.periodo">
+          <label [for]="'f-editar-profesor-12-' + i">Período</label>
+          <select [id]="'f-editar-profesor-12-' + i" [(ngModel)]="asig.periodo">
             <option [ngValue]="0" disabled>Selecciona un período</option>
             <option *ngFor="let periodo of periodos" [ngValue]="periodo.id">{{ periodo.nombre }}</option>
           </select>
         </div>
       </div>
 
-      <button
+      <button aria-label="Eliminar asignación"
         class="btn-eliminar-fila"
         (click)="eliminarAsignacion(i)"
         [disabled]="assignments.length === 1"
@@ -117,7 +117,7 @@
       </button>
     </div>
 
-    <p class="error-mensaje" *ngIf="errorMensaje">{{ errorMensaje }}</p>
+    <p class="error-mensaje" role="alert" *ngIf="errorMensaje">{{ errorMensaje }}</p>
   </div>
 
   <div class="modal-footer" *ngIf="!cargandoDatos">

@@ -51,9 +51,9 @@
       <div class="filtros-campos">
 
         <div class="campo-box">
-          <label>Período</label>
+          <label for="f-lista-horarios-1">Período</label>
           <div class="campo-select-wrapper">
-            <select [(ngModel)]="periodoSeleccionado">
+            <select id="f-lista-horarios-1" [(ngModel)]="periodoSeleccionado">
               <option [ngValue]="null" disabled>Selecciona</option>
               <option *ngFor="let p of periodosDisponibles" [ngValue]="p.id">{{ p.nombre }}</option>
             </select>
@@ -63,9 +63,9 @@
 
         <!-- Docente: la sección que tutorea (si tutorea más de una, se elige cuál) -->
         <div class="campo-box campo-box-ancho" *ngIf="esDocente && modoVista === 'seccion'">
-          <label>Sección de tutoría</label>
+          <label for="f-lista-horarios-2">Sección de tutoría</label>
           <div class="campo-select-wrapper" *ngIf="opcionesTutoria.length > 1; else unaTutoria">
-            <select [ngModel]="tutoriaSeleccionada" (ngModelChange)="aplicarTutoria($event)">
+            <select id="f-lista-horarios-2" [ngModel]="tutoriaSeleccionada" (ngModelChange)="aplicarTutoria($event)">
               <option *ngFor="let t of opcionesTutoria; let i = index" [ngValue]="i">{{ t.etiqueta }}</option>
             </select>
             <mat-icon class="campo-chevron">expand_more</mat-icon>
@@ -82,9 +82,9 @@
 
         <ng-container *ngIf="modoVista === 'seccion' && !esDocente">
           <div class="campo-box">
-            <label>Nivel</label>
+            <label for="f-lista-horarios-3">Nivel</label>
             <div class="campo-select-wrapper">
-              <select [(ngModel)]="nivelFiltro" (ngModelChange)="onNivelFiltroChange()">
+              <select id="f-lista-horarios-3" [(ngModel)]="nivelFiltro" (ngModelChange)="onNivelFiltroChange()">
                 <option [ngValue]="null" disabled>Selecciona</option>
                 <option *ngFor="let n of nivelesDisponibles" [ngValue]="n.id">{{ n.nombre }}</option>
               </select>
@@ -93,9 +93,9 @@
           </div>
 
           <div class="campo-box" [class.campo-bloqueado]="!nivelFiltro">
-            <label>Grado</label>
+            <label for="f-lista-horarios-4">Grado</label>
             <div class="campo-select-wrapper">
-              <select [(ngModel)]="gradoFiltro" (ngModelChange)="onGradoFiltroChange()" [disabled]="!nivelFiltro">
+              <select id="f-lista-horarios-4" [(ngModel)]="gradoFiltro" (ngModelChange)="onGradoFiltroChange()" [disabled]="!nivelFiltro">
                 <option [ngValue]="null" disabled>Selecciona</option>
                 <option *ngFor="let g of gradosFiltrados" [ngValue]="g.id">{{ g.nombre }}</option>
               </select>
@@ -105,9 +105,9 @@
           </div>
 
           <div class="campo-box" [class.campo-bloqueado]="!gradoFiltro">
-            <label>Sección</label>
+            <label for="f-lista-horarios-5">Sección</label>
             <div class="campo-select-wrapper">
-              <select [(ngModel)]="seccionFiltro" [disabled]="!gradoFiltro">
+              <select id="f-lista-horarios-5" [(ngModel)]="seccionFiltro" [disabled]="!gradoFiltro">
                 <option [ngValue]="null" disabled>Selecciona</option>
                 <option *ngFor="let s of seccionesFiltradas" [ngValue]="s.id">{{ s.nombre }}</option>
               </select>
@@ -118,9 +118,9 @@
         </ng-container>
 
         <div class="campo-box campo-box-ancho" *ngIf="modoVista === 'profesor' && !esDocente">
-          <label>Profesor</label>
+          <label for="f-lista-horarios-6">Profesor</label>
           <div class="campo-select-wrapper">
-            <select [(ngModel)]="profesorFiltro">
+            <select id="f-lista-horarios-6" [(ngModel)]="profesorFiltro">
               <option [ngValue]="null" disabled>Selecciona</option>
               <option *ngFor="let p of profesoresConAsignacion" [ngValue]="p.id_docente">{{ p.nombres }} {{ p.apellidos }}</option>
             </select>
@@ -129,9 +129,9 @@
         </div>
 
         <div class="campo-box campo-box-ancho" *ngIf="modoVista === 'aula'">
-          <label>Aula</label>
+          <label for="f-lista-horarios-7">Aula</label>
           <div class="campo-select-wrapper">
-            <select [(ngModel)]="aulaFiltro">
+            <select id="f-lista-horarios-7" [(ngModel)]="aulaFiltro">
               <option [ngValue]="null" disabled>Selecciona</option>
               <option *ngFor="let a of aulasDisponibles" [ngValue]="a.id_aula">{{ a.nombre }}</option>
             </select>
@@ -183,7 +183,8 @@
              [class.fila-hora-en-punto]="esHoraEnPunto(i)"
              [style.top.px]="i * ALTURA_FILA" [style.height.px]="ALTURA_FILA">
           <div class="celda-hora-label">{{ esHoraEnPunto(i) ? etiquetaHora(i) : '' }}</div>
-          <div class="celda-dia" *ngFor="let d of dias" (click)="celdaClick(d.value, i)"
+          <!-- Atajo de mouse: con teclado se usa el botón "Nuevo Horario" (misma función) -->
+          <div class="celda-dia" *ngFor="let d of dias" (click)="celdaClick(d.value, i)" aria-hidden="true"
                matTooltip="Agregar clase" [matTooltipDisabled]="true">
           </div>
         </div>
@@ -203,6 +204,10 @@
              [style.background]="b.color"
              (click)="abrirEditar(b, $event)"
              (contextmenu)="abrirMenuContextual(b, $event)"
+             [attr.role]="accesoService.puedeEditar('horarios') ? 'button' : null"
+             [attr.tabindex]="accesoService.puedeEditar('horarios') ? 0 : null"
+             (keydown.enter)="abrirEditar(b, $event)" (keydown.space)="$event.preventDefault(); abrirEditar(b, $event)"
+             [attr.aria-label]="b.curso + ', ' + b.docente + ', ' + b.grado + ' ' + b.seccion + ', aula ' + b.aula + ', ' + formatearHora(b.hora_inicio) + ' a ' + formatearHora(b.hora_fin) + (accesoService.puedeEditar('horarios') ? '. Editar' : '')"
              [matTooltip]="'Clic para editar · clic derecho para más opciones — ' + b.curso + ' — ' + b.docente + ' — ' + b.grado + ' \'' + b.seccion + '\' — Aula ' + b.aula">
           <span class="bloque-curso">{{ b.curso }}</span>
           <span class="bloque-meta" *ngIf="modoVista !== 'profesor'">{{ b.docente }}</span>
@@ -215,6 +220,10 @@
              [style.top.px]="filaDeHora(r.hora_inicio) * ALTURA_FILA"
              [style.height.px]="(filaDeHora(r.hora_fin) - filaDeHora(r.hora_inicio)) * ALTURA_FILA"
              (click)="eliminarReceso(r, $event)"
+             [attr.role]="accesoService.puedeEliminar('horarios') ? 'button' : null"
+             [attr.tabindex]="accesoService.puedeEliminar('horarios') ? 0 : null"
+             (keydown.enter)="eliminarReceso(r, $event)" (keydown.space)="$event.preventDefault(); eliminarReceso(r, $event)"
+             [attr.aria-label]="'Recreo ' + r.nombre + ', ' + formatearHora(r.hora_inicio) + ' a ' + formatearHora(r.hora_fin) + (accesoService.puedeEliminar('horarios') ? '. Eliminar' : '')"
              [matTooltip]="'Clic para eliminar — ' + r.nombre">
           <mat-icon>free_breakfast</mat-icon>
           <span>{{ r.nombre }}</span>

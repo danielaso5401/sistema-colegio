@@ -12,27 +12,27 @@
       <!-- Usuario -->
       <div class="input-container">
         <mat-icon class="input-icon">person</mat-icon>
-        <input [(ngModel)]="username" name="username" type="text" placeholder="Usuario"
+        <input aria-label="Usuario" [(ngModel)]="username" name="username" type="text" placeholder="Usuario"
                [disabled]="cargando" autocomplete="username">
       </div>
 
       <!-- Contraseña -->
       <div class="input-container password-container">
         <mat-icon class="input-icon">lock</mat-icon>
-        <input [(ngModel)]="password" name="password" [type]="mostrarPassword ? 'text' : 'password'"
+        <input aria-label="Contraseña" [(ngModel)]="password" name="password" [type]="mostrarPassword ? 'text' : 'password'"
                placeholder="Contraseña" [disabled]="cargando" autocomplete="current-password">
 
         <button type="button" class="btn-show-password" [disabled]="cargando"
-                (click)="mostrarPassword = !mostrarPassword">
+                (click)="mostrarPassword = !mostrarPassword" [attr.aria-label]="mostrarPassword ? 'Ocultar contraseña' : 'Mostrar contraseña'" [attr.aria-pressed]="mostrarPassword">
           <mat-icon>{{ mostrarPassword ? 'visibility_off' : 'visibility' }}</mat-icon>
         </button>
       </div>
 
       <!-- Recuperar contraseña -->
       <div class="forgot-container">
-        <span (click)="!cargando && irRecuperar()">
+        <button type="button" class="link-olvide" [disabled]="cargando" (click)="irRecuperar()">
           ¿Olvidaste tu contraseña?
-        </span>
+        </button>
       </div>
 
       <!-- Botón Login -->

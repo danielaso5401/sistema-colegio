@@ -7,7 +7,7 @@
 
   <div class="modal-header">
     <div>
-      <h2>Nuevo Curso</h2>
+      <h2 id="titulo-dialogo">Nuevo Curso</h2>
       <p>Registra un nuevo curso en el sistema.</p>
     </div>
     <button class="btn-close" (click)="cancelar()">✕</button>
@@ -17,25 +17,25 @@
     <div class="form-grid">
 
       <div class="form-group full-width">
-        <label>Nombre *</label>
-        <input
+        <label for="f-crear-cursos-1">Nombre *</label>
+        <input id="f-crear-cursos-1"
           [ngModel]="curso.nombre"
           (ngModelChange)="onNombreCambiado($event)"
           placeholder="Ej: Matemática Básica">
       </div>
 
       <div class="form-group">
-        <label>
+        <label for="f-crear-cursos-2">
           Código *
           <mat-icon class="label-icono" *ngIf="codigoAutogenerado" matTooltip="Se genera automáticamente a partir del nombre">auto_awesome</mat-icon>
         </label>
         <div class="campo-con-boton">
-          <input
+          <input id="f-crear-cursos-2"
             [ngModel]="curso.codigo"
             (ngModelChange)="onCodigoEditadoManualmente($event)"
             placeholder="Se genera al escribir el nombre"
             class="input-mayusculas">
-          <button
+          <button aria-label="Regenerar a partir del nombre"
             type="button"
             class="btn-regenerar"
             *ngIf="!codigoAutogenerado && curso.nombre"
@@ -48,16 +48,16 @@
       </div>
 
       <div class="form-group">
-        <label>Nivel *</label>
-        <select [(ngModel)]="curso.level_id" [disabled]="cargandoNiveles">
+        <label for="f-crear-cursos-3">Nivel *</label>
+        <select id="f-crear-cursos-3" [(ngModel)]="curso.level_id" [disabled]="cargandoNiveles">
           <option [ngValue]="null" disabled>{{ cargandoNiveles ? 'Cargando niveles...' : 'Selecciona un nivel' }}</option>
           <option *ngFor="let nivel of niveles" [ngValue]="nivel.id">{{ nivel.nombre }}</option>
         </select>
       </div>
 
       <div class="form-group">
-        <label>Horas *</label>
-        <input
+        <label for="f-crear-cursos-4">Horas *</label>
+        <input id="f-crear-cursos-4"
           type="number"
           min="1"
           [(ngModel)]="curso.horas"
@@ -65,16 +65,16 @@
       </div>
 
       <div class="form-group">
-        <label>Estado</label>
-        <select [(ngModel)]="curso.estado">
+        <label for="f-crear-cursos-5">Estado</label>
+        <select id="f-crear-cursos-5" [(ngModel)]="curso.estado">
           <option value="ACTIVO">ACTIVO</option>
           <option value="INACTIVO">INACTIVO</option>
         </select>
       </div>
 
       <div class="form-group full-width">
-        <label>Descripción</label>
-        <textarea
+        <label for="f-crear-cursos-6">Descripción</label>
+        <textarea id="f-crear-cursos-6"
           rows="3"
           [(ngModel)]="curso.descripcion"
           placeholder="Breve descripción del contenido del curso...">
@@ -83,7 +83,7 @@
 
     </div>
 
-    <p class="error-mensaje" *ngIf="errorMensaje">{{ errorMensaje }}</p>
+    <p class="error-mensaje" role="alert" *ngIf="errorMensaje">{{ errorMensaje }}</p>
     <app-estado-formulario [cargando]="cargandoNiveles || cargandoCodigos" [error]="errorDatos" (reintentar)="cargarDatos()"></app-estado-formulario>
   </div>
 

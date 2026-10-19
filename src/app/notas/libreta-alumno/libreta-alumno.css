@@ -24,7 +24,7 @@
 .etiqueta {
   font-size: 11px;
   font-weight: 700;
-  color: #94a3b8;
+  color: #64748b;
   text-transform: uppercase;
   letter-spacing: 0.04em;
 }
@@ -89,7 +89,7 @@
   width: 18px;
   height: 18px;
   vertical-align: middle;
-  color: #94a3b8;
+  color: #64748b;
   margin-right: 2px;
 }
 
@@ -108,7 +108,7 @@
 .nota-a { color: #15803d; background: #dcfce7; }
 .nota-b { color: #a16207; background: #fef9c3; }
 .nota-c { color: #b91c1c; background: #fee2e2; }
-.nota-vacia { color: #94a3b8; }
+.nota-vacia { color: #64748b; }
 
 .badge-logro {
   display: inline-block;
@@ -126,7 +126,7 @@
   font-size: 11.5px;
   font-weight: 700;
   background: #f1f5f9;
-  color: #64748b;
+  color: #475569;
 }
 
 .badge-aprobado { background: #dcfce7; color: #15803d; }
@@ -168,7 +168,7 @@
 .pendiente {
   font-size: 10.5px;
   font-weight: 600;
-  color: #94a3b8;
+  color: #64748b;
 }
 
 .componente {
@@ -180,7 +180,7 @@
   padding: 3px 0;
 }
 
-.componente small { color: #94a3b8; }
+.componente small { color: #64748b; }
 
 .componente.total {
   margin-top: 4px;
@@ -191,7 +191,7 @@
 
 .vacio {
   text-align: center;
-  color: #94a3b8;
+  color: #64748b;
   padding: 24px 12px;
 }
 
@@ -200,7 +200,7 @@
 .nota-pie {
   margin: 12px 0 0;
   font-size: 12px;
-  color: #94a3b8;
+  color: #64748b;
 }
 
 /* Responde al ancho del propio componente (diálogo o pestaña), no al de la ventana. */
@@ -215,4 +215,16 @@
     width: calc(100cqw - 26px);
   }
   .bimestre { padding: 8px 10px; }
+}
+
+/* Botón para desplegar las evaluaciones (accesible con teclado) */
+.btn-desplegar {
+  display: inline-flex;
+  align-items: center;
+  border: none;
+  background: none;
+  padding: 0;
+  color: inherit;
+  cursor: pointer;
+  vertical-align: middle;
 }

@@ -62,8 +62,8 @@ h2 { margin: 0 0 12px; font-size: 16px; font-weight: 700; color: #0f172a; }
 .docente-card strong { font-size: 16px; color: #0f172a; }
 .docente-card p { margin: 4px 0 0; font-size: 13px; color: #64748b; }
 .docente-card ul { margin: 6px 0 0; padding-left: 18px; font-size: 13px; color: #334155; }
-.docente-card li span { color: #94a3b8; }
-.vacio { color: #94a3b8 !important; font-weight: 500; font-size: 14px; }
+.docente-card li span { color: #64748b; }
+.vacio { color: #64748b !important; font-weight: 500; font-size: 14px; }
 
 /* ===== Accesos rápidos ===== */
 .accesos-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 12px; }

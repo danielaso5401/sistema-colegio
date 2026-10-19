@@ -71,12 +71,12 @@
     <!-- Filtros -->
     <div class="filters">
 
-        <input
+        <input aria-label="Buscar curso"
             [(ngModel)]="searchQuery"
             (ngModelChange)="pag.reiniciar()"
             placeholder="Buscar curso">
 
-        <select
+        <select aria-label="Filtrar por nivel"
             [(ngModel)]="selectedNivel"
             (ngModelChange)="pag.reiniciar()">
 
@@ -92,7 +92,7 @@
 
         </select>
 
-        <select
+        <select aria-label="Filtrar por estado"
             [(ngModel)]="selectedEstado"
             (ngModelChange)="pag.reiniciar()">
 
@@ -184,7 +184,7 @@
 
                     <td class="action-buttons">
 
-                        <button
+                        <button aria-label="Ver"
                             class="btn-view"
                             (click)="verCursos(curso)"
                             matTooltip="Ver">
@@ -193,7 +193,7 @@
 
                         </button>
 
-                        <button
+                        <button aria-label="Editar"
                             class="btn-edit"
                             *ngIf="accesoService.puedeEditar('cursos')"
                             (click)="editarCursos(curso)"
@@ -203,7 +203,7 @@
 
                         </button>
 
-                        <button
+                        <button aria-label="Eliminar"
                             class="btn-delete"
                             *ngIf="accesoService.puedeEliminar('cursos')"
                             matTooltip="Eliminar"

@@ -12,7 +12,7 @@
 
   <div class="modal-header">
     <div>
-      <h2>{{ esEdicion ? 'Editar Horario' : 'Nuevo Horario' }}</h2>
+      <h2 id="titulo-dialogo">{{ esEdicion ? 'Editar Horario' : 'Nuevo Horario' }}</h2>
       <p>Asigna un curso, aula, día y horario de clase.</p>
     </div>
     <button class="btn-close" (click)="cancelar()">✕</button>
@@ -24,21 +24,21 @@
     <div class="form-grid">
 
       <div class="form-group full-width">
-        <label>Asignación (curso / docente / sección) *</label>
-        <select [(ngModel)]="form.id_asignacion">
+        <label for="f-horario-modal-1">Asignación (curso / docente / sección) *</label>
+        <select id="f-horario-modal-1" [(ngModel)]="form.id_asignacion">
           <option [ngValue]="null" disabled>Selecciona</option>
           <option *ngFor="let a of asignaciones" [ngValue]="a.id_asignacion">{{ etiquetaAsignacion(a) }}</option>
         </select>
       </div>
 
       <div class="form-group" [class.full-width]="!mostrarNuevaAula">
-        <label>Aula *</label>
+        <label for="f-horario-modal-2">Aula *</label>
         <div class="campo-con-boton">
-          <select [(ngModel)]="form.id_aula">
+          <select id="f-horario-modal-2" [(ngModel)]="form.id_aula">
             <option [ngValue]="null" disabled>Selecciona</option>
             <option *ngFor="let a of aulas" [ngValue]="a.id_aula">{{ a.nombre }}</option>
           </select>
-          <button type="button" class="btn-mini" (click)="toggleNuevaAula()" title="Registrar un aula nueva">
+          <button aria-label="Registrar un aula nueva" type="button" class="btn-mini" (click)="toggleNuevaAula()" title="Registrar un aula nueva">
             <mat-icon>{{ mostrarNuevaAula ? 'close' : 'add' }}</mat-icon>
           </button>
         </div>
@@ -48,35 +48,35 @@
         <div class="form-group full-width nueva-aula-box">
           <span class="nueva-aula-titulo">Nueva aula</span>
           <div class="nueva-aula-campos">
-            <input [(ngModel)]="nuevaAula.nombre" placeholder="Nombre, ej: Aula 301">
-            <input type="number" min="1" [(ngModel)]="nuevaAula.capacidad" placeholder="Capacidad">
-            <input [(ngModel)]="nuevaAula.ubicacion" placeholder="Ubicación (opcional)">
+            <input aria-label="Nombre, ej: Aula 301" [(ngModel)]="nuevaAula.nombre" placeholder="Nombre, ej: Aula 301">
+            <input aria-label="Capacidad" type="number" min="1" [(ngModel)]="nuevaAula.capacidad" placeholder="Capacidad">
+            <input aria-label="Ubicación (opcional)" [(ngModel)]="nuevaAula.ubicacion" placeholder="Ubicación (opcional)">
             <button type="button" class="btn-secondary-sm" (click)="crearAulaRapida()">Registrar</button>
           </div>
         </div>
       </ng-container>
 
       <div class="form-group">
-        <label>Día *</label>
-        <select [(ngModel)]="form.dia_semana">
+        <label for="f-horario-modal-3">Día *</label>
+        <select id="f-horario-modal-3" [(ngModel)]="form.dia_semana">
           <option [ngValue]="null" disabled>Selecciona</option>
           <option *ngFor="let d of diasDisponibles" [ngValue]="d.value">{{ d.label }}</option>
         </select>
       </div>
 
       <div class="form-group">
-        <label>Hora Inicio *</label>
-        <input type="time" [(ngModel)]="form.hora_inicio">
+        <label for="f-horario-modal-4">Hora Inicio *</label>
+        <input id="f-horario-modal-4" type="time" [(ngModel)]="form.hora_inicio">
       </div>
 
       <div class="form-group">
-        <label>Hora Fin *</label>
-        <input type="time" [(ngModel)]="form.hora_fin">
+        <label for="f-horario-modal-5">Hora Fin *</label>
+        <input id="f-horario-modal-5" type="time" [(ngModel)]="form.hora_fin">
       </div>
 
     </div>
 
-    <p class="error-mensaje" *ngIf="errorMensaje">{{ errorMensaje }}</p>
+    <p class="error-mensaje" role="alert" *ngIf="errorMensaje">{{ errorMensaje }}</p>
   </div>
 
   <div class="modal-footer" *ngIf="!cargando">

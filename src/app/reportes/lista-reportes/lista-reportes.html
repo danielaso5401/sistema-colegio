@@ -30,9 +30,9 @@
       <div class="filtros-card">
         <div class="filtros-campos">
           <div class="campo-box">
-            <label>Período *</label>
+            <label for="f-lista-reportes-1">Período *</label>
             <div class="campo-select-wrapper">
-              <select [(ngModel)]="fAsistencia.id_periodo">
+              <select id="f-lista-reportes-1" [(ngModel)]="fAsistencia.id_periodo">
                 <option [ngValue]="null" disabled>Selecciona</option>
                 <option *ngFor="let p of periodosDisponibles" [ngValue]="p.id">{{ p.nombre }}</option>
               </select>
@@ -41,9 +41,9 @@
           </div>
 
           <div class="campo-box">
-            <label>Nivel</label>
+            <label for="f-lista-reportes-2">Nivel</label>
             <div class="campo-select-wrapper">
-              <select [(ngModel)]="fAsistencia.id_nivel" (ngModelChange)="onNivelAsistenciaChange()">
+              <select id="f-lista-reportes-2" [(ngModel)]="fAsistencia.id_nivel" (ngModelChange)="onNivelAsistenciaChange()">
                 <option [ngValue]="null">Todos</option>
                 <option *ngFor="let n of nivelesDisponibles" [ngValue]="n.id">{{ n.nombre }}</option>
               </select>
@@ -52,9 +52,9 @@
           </div>
 
           <div class="campo-box">
-            <label>Grado</label>
+            <label for="f-lista-reportes-3">Grado</label>
             <div class="campo-select-wrapper">
-              <select [(ngModel)]="fAsistencia.id_grado" (ngModelChange)="onGradoAsistenciaChange()" [disabled]="!fAsistencia.id_nivel">
+              <select id="f-lista-reportes-3" [(ngModel)]="fAsistencia.id_grado" (ngModelChange)="onGradoAsistenciaChange()" [disabled]="!fAsistencia.id_nivel">
                 <option [ngValue]="null">Todos</option>
                 <option *ngFor="let g of gradosAsistencia" [ngValue]="g.id">{{ g.nombre }}</option>
               </select>
@@ -63,9 +63,9 @@
           </div>
 
           <div class="campo-box">
-            <label>Sección</label>
+            <label for="f-lista-reportes-4">Sección</label>
             <div class="campo-select-wrapper">
-              <select [(ngModel)]="fAsistencia.id_seccion" [disabled]="!fAsistencia.id_grado">
+              <select id="f-lista-reportes-4" [(ngModel)]="fAsistencia.id_seccion" [disabled]="!fAsistencia.id_grado">
                 <option [ngValue]="null">Todas</option>
                 <option *ngFor="let s of seccionesAsistencia" [ngValue]="s.id">{{ s.nombre }}</option>
               </select>
@@ -74,9 +74,9 @@
           </div>
 
           <div class="campo-box">
-            <label>Estado</label>
+            <label for="f-lista-reportes-5">Estado</label>
             <div class="campo-select-wrapper">
-              <select [(ngModel)]="fAsistencia.estado">
+              <select id="f-lista-reportes-5" [(ngModel)]="fAsistencia.estado">
                 <option value="">Todos</option>
                 <option *ngFor="let e of estadosAsistencia" [value]="e.value">{{ e.label }}</option>
               </select>
@@ -85,16 +85,16 @@
           </div>
 
           <div class="campo-box">
-            <label>Desde</label>
+            <label for="f-lista-reportes-6">Desde</label>
             <div class="campo-select-wrapper">
-              <input type="date" [(ngModel)]="fAsistencia.fecha_inicio">
+              <input id="f-lista-reportes-6" type="date" [(ngModel)]="fAsistencia.fecha_inicio">
             </div>
           </div>
 
           <div class="campo-box">
-            <label>Hasta</label>
+            <label for="f-lista-reportes-7">Hasta</label>
             <div class="campo-select-wrapper">
-              <input type="date" [(ngModel)]="fAsistencia.fecha_fin">
+              <input id="f-lista-reportes-7" type="date" [(ngModel)]="fAsistencia.fecha_fin">
             </div>
           </div>
         </div>
@@ -164,9 +164,9 @@
       <div class="filtros-card">
         <div class="filtros-campos">
           <div class="campo-box">
-            <label>Período</label>
+            <label for="f-lista-reportes-8">Período</label>
             <div class="campo-select-wrapper">
-              <select [(ngModel)]="fPagos.id_periodo">
+              <select id="f-lista-reportes-8" [(ngModel)]="fPagos.id_periodo">
                 <option [ngValue]="null">Todos</option>
                 <option *ngFor="let p of periodosDisponibles" [ngValue]="p.id">{{ p.nombre }}</option>
               </select>
@@ -175,9 +175,9 @@
           </div>
 
           <div class="campo-box">
-            <label>Nivel</label>
+            <label for="f-lista-reportes-9">Nivel</label>
             <div class="campo-select-wrapper">
-              <select [(ngModel)]="fPagos.id_nivel" (ngModelChange)="onNivelPagosChange()">
+              <select id="f-lista-reportes-9" [(ngModel)]="fPagos.id_nivel" (ngModelChange)="onNivelPagosChange()">
                 <option [ngValue]="null">Todos</option>
                 <option *ngFor="let n of nivelesDisponibles" [ngValue]="n.id">{{ n.nombre }}</option>
               </select>
@@ -186,9 +186,9 @@
           </div>
 
           <div class="campo-box">
-            <label>Grado</label>
+            <label for="f-lista-reportes-10">Grado</label>
             <div class="campo-select-wrapper">
-              <select [(ngModel)]="fPagos.id_grado" (ngModelChange)="onGradoPagosChange()" [disabled]="!fPagos.id_nivel">
+              <select id="f-lista-reportes-10" [(ngModel)]="fPagos.id_grado" (ngModelChange)="onGradoPagosChange()" [disabled]="!fPagos.id_nivel">
                 <option [ngValue]="null">Todos</option>
                 <option *ngFor="let g of gradosPagos" [ngValue]="g.id">{{ g.nombre }}</option>
               </select>
@@ -197,9 +197,9 @@
           </div>
 
           <div class="campo-box">
-            <label>Sección</label>
+            <label for="f-lista-reportes-11">Sección</label>
             <div class="campo-select-wrapper">
-              <select [(ngModel)]="fPagos.id_seccion" [disabled]="!fPagos.id_grado">
+              <select id="f-lista-reportes-11" [(ngModel)]="fPagos.id_seccion" [disabled]="!fPagos.id_grado">
                 <option [ngValue]="null">Todas</option>
                 <option *ngFor="let s of seccionesPagos" [ngValue]="s.id">{{ s.nombre }}</option>
               </select>
@@ -208,9 +208,9 @@
           </div>
 
           <div class="campo-box">
-            <label>Concepto</label>
+            <label for="f-lista-reportes-12">Concepto</label>
             <div class="campo-select-wrapper">
-              <select [(ngModel)]="fPagos.tipo">
+              <select id="f-lista-reportes-12" [(ngModel)]="fPagos.tipo">
                 <option value="">Todos</option>
                 <option *ngFor="let t of tiposPago" [value]="t.value">{{ t.label }}</option>
               </select>
@@ -219,9 +219,9 @@
           </div>
 
           <div class="campo-box">
-            <label>Estado</label>
+            <label for="f-lista-reportes-13">Estado</label>
             <div class="campo-select-wrapper">
-              <select [(ngModel)]="fPagos.estado">
+              <select id="f-lista-reportes-13" [(ngModel)]="fPagos.estado">
                 <option value="">Todos</option>
                 <option *ngFor="let e of estadosPago" [value]="e.value">{{ e.label }}</option>
               </select>
@@ -230,16 +230,16 @@
           </div>
 
           <div class="campo-box">
-            <label>Desde</label>
+            <label for="f-lista-reportes-14">Desde</label>
             <div class="campo-select-wrapper">
-              <input type="date" [(ngModel)]="fPagos.fecha_inicio">
+              <input id="f-lista-reportes-14" type="date" [(ngModel)]="fPagos.fecha_inicio">
             </div>
           </div>
 
           <div class="campo-box">
-            <label>Hasta</label>
+            <label for="f-lista-reportes-15">Hasta</label>
             <div class="campo-select-wrapper">
-              <input type="date" [(ngModel)]="fPagos.fecha_fin">
+              <input id="f-lista-reportes-15" type="date" [(ngModel)]="fPagos.fecha_fin">
             </div>
           </div>
         </div>
@@ -312,9 +312,9 @@
       <div class="filtros-card">
         <div class="filtros-campos">
           <div class="campo-box">
-            <label>Período *</label>
+            <label for="f-lista-reportes-16">Período *</label>
             <div class="campo-select-wrapper">
-              <select [(ngModel)]="fNotas.id_periodo">
+              <select id="f-lista-reportes-16" [(ngModel)]="fNotas.id_periodo">
                 <option [ngValue]="null" disabled>Selecciona</option>
                 <option *ngFor="let p of periodosDisponibles" [ngValue]="p.id">{{ p.nombre }}</option>
               </select>
@@ -323,9 +323,9 @@
           </div>
 
           <div class="campo-box">
-            <label>Nivel *</label>
+            <label for="f-lista-reportes-17">Nivel *</label>
             <div class="campo-select-wrapper">
-              <select [(ngModel)]="fNotas.id_nivel" (ngModelChange)="onNivelNotasChange()">
+              <select id="f-lista-reportes-17" [(ngModel)]="fNotas.id_nivel" (ngModelChange)="onNivelNotasChange()">
                 <option [ngValue]="null" disabled>Selecciona</option>
                 <option *ngFor="let n of nivelesDisponibles" [ngValue]="n.id">{{ n.nombre }}</option>
               </select>
@@ -334,9 +334,9 @@
           </div>
 
           <div class="campo-box">
-            <label>Grado *</label>
+            <label for="f-lista-reportes-18">Grado *</label>
             <div class="campo-select-wrapper">
-              <select [(ngModel)]="fNotas.id_grado" (ngModelChange)="onGradoNotasChange()" [disabled]="!fNotas.id_nivel">
+              <select id="f-lista-reportes-18" [(ngModel)]="fNotas.id_grado" (ngModelChange)="onGradoNotasChange()" [disabled]="!fNotas.id_nivel">
                 <option [ngValue]="null" disabled>Selecciona</option>
                 <option *ngFor="let g of gradosNotas" [ngValue]="g.id">{{ g.nombre }}</option>
               </select>
@@ -345,9 +345,9 @@
           </div>
 
           <div class="campo-box">
-            <label>Sección</label>
+            <label for="f-lista-reportes-19">Sección</label>
             <div class="campo-select-wrapper">
-              <select [(ngModel)]="fNotas.id_seccion" (ngModelChange)="onSeccionNotasChange()" [disabled]="!fNotas.id_grado">
+              <select id="f-lista-reportes-19" [(ngModel)]="fNotas.id_seccion" (ngModelChange)="onSeccionNotasChange()" [disabled]="!fNotas.id_grado">
                 <option [ngValue]="TODAS">Todas las secciones</option>
                 <option *ngFor="let s of seccionesNotas" [ngValue]="s.id">{{ s.nombre }}</option>
               </select>
@@ -356,9 +356,9 @@
           </div>
 
           <div class="campo-box">
-            <label>Curso *</label>
+            <label for="f-lista-reportes-20">Curso *</label>
             <div class="campo-select-wrapper">
-              <select [(ngModel)]="fNotas.id_curso">
+              <select id="f-lista-reportes-20" [(ngModel)]="fNotas.id_curso">
                 <option [ngValue]="null" disabled>Selecciona</option>
                 <option *ngFor="let c of cursosDisponibles" [ngValue]="c.id">{{ c.nombre }}</option>
               </select>
@@ -367,9 +367,9 @@
           </div>
 
           <div class="campo-box">
-            <label>Bimestre *</label>
+            <label for="f-lista-reportes-21">Bimestre *</label>
             <div class="campo-select-wrapper">
-              <select [(ngModel)]="fNotas.bimestre">
+              <select id="f-lista-reportes-21" [(ngModel)]="fNotas.bimestre">
                 <option [ngValue]="null" disabled>Selecciona</option>
                 <option *ngFor="let b of bimestres" [ngValue]="b.value">{{ b.label }}</option>
               </select>

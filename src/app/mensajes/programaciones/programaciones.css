@@ -203,7 +203,7 @@
 
 .vacio {
   text-align: center;
-  color: #94a3b8;
+  color: #64748b;
   padding: 24px 12px;
 }
 
@@ -271,7 +271,7 @@
   font-size: 11.5px;
   font-weight: 700;
   background: #f1f5f9;
-  color: #64748b;
+  color: #475569;
 }
 
 .chip.chip-activa {
@@ -332,7 +332,7 @@
 }
 
 .btn-icono:hover { background: #eff6ff; color: #2563eb; border-color: #bfdbfe; }
-.btn-icono.btn-borrar:hover { background: #fef2f2; color: #dc2626; border-color: #fecaca; }
+.btn-icono.btn-borrar:hover { background: #fef2f2; color: #b91c1c; border-color: #fecaca; }
 
 /* Interruptor activa/pausada */
 .switch {
@@ -375,7 +375,7 @@
 .nota {
   margin: 14px 0 0;
   font-size: 12px;
-  color: #94a3b8;
+  color: #64748b;
 }
 
 @media (max-width: 600px) {

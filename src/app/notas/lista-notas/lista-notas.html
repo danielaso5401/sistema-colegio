@@ -27,9 +27,9 @@
 
       <div class="contexto-campos">
         <div class="campo-box">
-          <label>Período</label>
+          <label for="f-lista-notas-1">Período</label>
           <div class="campo-select-wrapper">
-            <select formControlName="periodo">
+            <select id="f-lista-notas-1" formControlName="periodo">
               <option [ngValue]="null" disabled>Selecciona</option>
               <option *ngFor="let p of periodosDisponibles" [ngValue]="p.id">{{ p.nombre }}</option>
             </select>
@@ -38,9 +38,9 @@
         </div>
 
         <div class="campo-box">
-          <label>Nivel</label>
+          <label for="f-lista-notas-2">Nivel</label>
           <div class="campo-select-wrapper">
-            <select formControlName="nivel">
+            <select id="f-lista-notas-2" formControlName="nivel">
               <option [ngValue]="null" disabled>Selecciona</option>
               <option *ngFor="let n of nivelesDisponibles" [ngValue]="n.id">{{ n.nombre }}</option>
             </select>
@@ -50,9 +50,9 @@
 
         <div class="campo-box" [class.campo-bloqueado]="filtrosForm.get('grado')?.disabled"
              [matTooltip]="tooltipBloqueo('grado')" [matTooltipDisabled]="!filtrosForm.get('grado')?.disabled">
-          <label>Grado</label>
+          <label for="f-lista-notas-3">Grado</label>
           <div class="campo-select-wrapper">
-            <select formControlName="grado">
+            <select id="f-lista-notas-3" formControlName="grado">
               <option [ngValue]="null" disabled>Selecciona</option>
               <option *ngFor="let g of gradosDisponibles" [ngValue]="g.id">{{ g.nombre }}</option>
             </select>
@@ -63,9 +63,9 @@
 
         <div class="campo-box" [class.campo-bloqueado]="filtrosForm.get('seccion')?.disabled"
              [matTooltip]="tooltipBloqueo('seccion')" [matTooltipDisabled]="!filtrosForm.get('seccion')?.disabled">
-          <label>Sección</label>
+          <label for="f-lista-notas-4">Sección</label>
           <div class="campo-select-wrapper">
-            <select formControlName="seccion">
+            <select id="f-lista-notas-4" formControlName="seccion">
               <option [ngValue]="null" disabled>Selecciona</option>
               <option [ngValue]="TODAS_SECCIONES" *ngIf="seccionesDisponibles.length > 1">Todas las secciones</option>
               <option *ngFor="let s of seccionesDisponibles" [ngValue]="s.id">{{ s.nombre }}</option>
@@ -76,9 +76,9 @@
         </div>
 
         <div class="campo-box">
-          <label>Área / Curso</label>
+          <label for="f-lista-notas-5">Área / Curso</label>
           <div class="campo-select-wrapper">
-            <select formControlName="curso">
+            <select id="f-lista-notas-5" formControlName="curso">
               <option [ngValue]="null" disabled>Selecciona</option>
               <option *ngFor="let c of cursosDisponibles" [ngValue]="c.id">{{ c.nombre }}</option>
             </select>
@@ -87,9 +87,9 @@
         </div>
 
         <div class="campo-box">
-          <label>Bimestre</label>
+          <label for="f-lista-notas-6">Bimestre</label>
           <div class="campo-select-wrapper">
-            <select formControlName="bimestre">
+            <select id="f-lista-notas-6" formControlName="bimestre">
               <option [ngValue]="null" disabled>Selecciona</option>
               <option *ngFor="let b of bimestresDisponibles" [ngValue]="b.value">{{ b.label }}</option>
             </select>
@@ -211,7 +211,7 @@
       <div class="toolbar-tabla">
         <div class="search-input-wrapper">
           <mat-icon class="search-icon">search</mat-icon>
-          <input type="text" [(ngModel)]="busquedaLocal" [ngModelOptions]="{standalone: true}"
+          <input aria-label="Buscar en la lista por nombre o código" type="text" [(ngModel)]="busquedaLocal" [ngModelOptions]="{standalone: true}"
                  placeholder="Buscar en la lista por nombre o código...">
         </div>
       </div>
@@ -251,7 +251,7 @@
                   [formGroup]="notaCtrl(fila, c.codigo)!"
                   [class.fila-actualizada]="filasActualizadas.has(fila.value.id_matricula)">
                 <input type="number" class="input-nota" [ngClass]="claseNota(notaCtrl(fila, c.codigo)?.value?.nota)"
-                       min="0" max="20" step="1" formControlName="nota" placeholder="--" [readonly]="filaBloqueada(fila)"
+                       min="0" max="20" step="1" formControlName="nota" placeholder="--" [attr.aria-label]="c.nombre + ' de ' + nombreCompletoFila(fila)" [readonly]="filaBloqueada(fila)"
                        [class.input-solo-lectura]="fila.value.solo_lectura">
               </td>
 
@@ -275,7 +275,7 @@
                 </span>
               </td>
               <td>
-                <input type="text" class="input-observacion" [formControl]="$any(fila.get('observacion'))"
+                <input [attr.aria-label]="'Observación de ' + nombreCompletoFila(fila)" type="text" class="input-observacion" [formControl]="$any(fila.get('observacion'))"
                        placeholder="Opcional..." [readonly]="filaBloqueada(fila)">
               </td>
             </tr>

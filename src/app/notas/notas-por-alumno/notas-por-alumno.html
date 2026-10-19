@@ -2,18 +2,18 @@
 
   <div class="buscador">
     <div class="campo campo-periodo">
-      <label>Período</label>
-      <select [(ngModel)]="idPeriodo" (ngModelChange)="cargarAlumnos()" [disabled]="cargandoCatalogo">
+      <label for="f-notas-por-alumno-1">Período</label>
+      <select id="f-notas-por-alumno-1" [(ngModel)]="idPeriodo" (ngModelChange)="cargarAlumnos()" [disabled]="cargandoCatalogo">
         <option [ngValue]="null" disabled>Selecciona</option>
         <option *ngFor="let p of periodos" [ngValue]="p.id">{{ p.nombre }}</option>
       </select>
     </div>
 
     <div class="campo campo-busqueda">
-      <label>Alumno</label>
+      <label for="f-notas-por-alumno-2">Alumno</label>
       <div class="input-buscar">
         <mat-icon>search</mat-icon>
-        <input type="search" placeholder="Busca por apellidos, nombres o código..." [(ngModel)]="busqueda"
+        <input id="f-notas-por-alumno-2" type="search" placeholder="Busca por apellidos, nombres o código..." [(ngModel)]="busqueda"
                (ngModelChange)="seleccionado = null" [disabled]="cargandoCatalogo || cargandoAlumnos || !idPeriodo">
       </div>
     </div>

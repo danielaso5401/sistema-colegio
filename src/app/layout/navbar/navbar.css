@@ -394,3 +394,35 @@ mat-toolbar {
     animation: none;
   }
 }
+/* ===== Accesibilidad ===== */
+/* Menú: <nav> ocupa todo el alto para que el pie (usuario + cerrar sesión) siga abajo. */
+.menu-nav {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+}
+
+/* WCAG 2.4.1: oculto hasta que recibe el foco con el teclado */
+.saltar-contenido {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  z-index: 3000;
+  padding: 10px 16px;
+  border-radius: 8px;
+  background: #1d4ed8;
+  color: #ffffff;
+  font-weight: 600;
+  text-decoration: none;
+  transform: translateY(-200%);
+}
+.saltar-contenido:focus { transform: none; }
+
+/* El contenedor del contenido recibe foco por código: sin recuadro (no es un control). */
+main.content:focus { outline: none; }
+
+/* WCAG 2.4.7 / 1.4.11: foco visible sobre el menú oscuro */
+.sidenav :focus-visible {
+  outline: 3px solid #93c5fd !important;
+  outline-offset: 2px;
+}

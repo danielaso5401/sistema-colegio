@@ -5,7 +5,7 @@
 
         <div>
 
-            <h2>Editar Curso</h2>
+            <h2 id="titulo-dialogo">Editar Curso</h2>
 
             <p>Actualiza la información del curso.</p>
 
@@ -25,27 +25,27 @@
 
         <div class="form-group">
 
-            <label>Código</label>
+            <label for="f-editar-cursos-1">Código</label>
 
-            <input
+            <input id="f-editar-cursos-1"
             [(ngModel)]="curso.codigo">
 
         </div>
 
         <div class="form-group">
 
-            <label>Nombre</label>
+            <label for="f-editar-cursos-2">Nombre</label>
 
-            <input
+            <input id="f-editar-cursos-2"
             [(ngModel)]="curso.nombre">
 
         </div>
 
         <div class="form-group full-width">
 
-            <label>Descripción</label>
+            <label for="f-editar-cursos-3">Descripción</label>
 
-            <textarea
+            <textarea id="f-editar-cursos-3"
             rows="3"
             [(ngModel)]="curso.descripcion">
             </textarea>
@@ -54,9 +54,9 @@
 
         <div class="form-group">
 
-            <label>Nivel</label>
+            <label for="f-editar-cursos-4">Nivel</label>
 
-            <select
+            <select id="f-editar-cursos-4"
             [(ngModel)]="curso.id_level"
             [disabled]="cargandoNiveles">
 
@@ -69,9 +69,9 @@
 
         <div class="form-group">
 
-            <label>Horas</label>
+            <label for="f-editar-cursos-5">Horas</label>
 
-            <input
+            <input id="f-editar-cursos-5"
             type="number"
             [(ngModel)]="curso.horas">
 
@@ -79,9 +79,9 @@
 
         <div class="form-group full-width">
 
-            <label>Estado</label>
+            <label for="f-editar-cursos-6">Estado</label>
 
-            <select
+            <select id="f-editar-cursos-6"
             [(ngModel)]="curso.estado">
 
                 <option>ACTIVO</option>

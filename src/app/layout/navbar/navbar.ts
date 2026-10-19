@@ -1,12 +1,13 @@
 import { ChangeDetectorRef, Component, DestroyRef, OnInit } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { filter, skip } from 'rxjs';
 import { BreakpointObserver } from '@angular/cdk/layout';
 import { MatSidenavModule } from '@angular/material/sidenav';
 import { MatToolbarModule } from '@angular/material/toolbar';
 import { MatIconModule } from '@angular/material/icon';
 import { MatButtonModule } from '@angular/material/button';
 import { CommonModule } from '@angular/common';
-import { Router, RouterOutlet, RouterLink, RouterLinkActive } from '@angular/router'; // <-- MODIFICADO: Añadidos RouterLink y RouterLinkActive
+import { NavigationEnd, Router, RouterOutlet, RouterLink, RouterLinkActive } from '@angular/router'; // <-- MODIFICADO: Añadidos RouterLink y RouterLinkActive
 import { AuthService } from '../../services/auth';
 import { AccesoService } from '../../services/acceso';
 import { ConfiguracionService } from '../../services/configuracion';
@@ -96,6 +97,11 @@ export class Navbar implements OnInit {
   ngOnInit(): void {
     this.cargarUsuario();
 
+    // Cambio de pantalla (no la primera carga): el foco pasa al contenido nuevo.
+    this.router.events
+      .pipe(filter((e): e is NavigationEnd => e instanceof NavigationEnd), skip(1), takeUntilDestroyed(this.destroyRef))
+      .subscribe(() => setTimeout(() => this.enfocarContenido()));
+
     this.breakpointObserver.observe('(max-width: 1023.98px)')
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe(estado => {
@@ -129,6 +135,19 @@ export class Navbar implements OnInit {
 
   // ACOPLE: Todas las opciones con sus respectivas rutas absolutas bajo la base '/app/'
   menuItems = MENU_ITEMS;
+
+  // ===== Accesibilidad (WCAG 2.4.1 / 2.4.3) =====
+
+  /** "Saltar al contenido principal": lleva el foco al contenido sin recorrer todo el menú. */
+  irAlContenido(evento: Event): void {
+    evento.preventDefault();
+    this.enfocarContenido();
+  }
+
+  /** Al cambiar de pantalla, el foco va al contenido (si no, queda en el menú o se pierde). */
+  private enfocarContenido(): void {
+    document.getElementById('contenido-principal')?.focus({ preventScroll: false });
+  }
 
   /** Cualquier usuario puede cambiar su contraseña, sin importar sus permisos de módulos. */
   cambiarPassword(): void {

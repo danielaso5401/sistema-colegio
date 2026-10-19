@@ -7,7 +7,7 @@
 
   <div class="modal-header">
     <div>
-      <h2>Editar Sección</h2>
+      <h2 id="titulo-dialogo">Editar Sección</h2>
       <p>{{ data.gradoNombre }}</p>
     </div>
     <button class="btn-close" (click)="cancelar()">✕</button>
@@ -17,18 +17,18 @@
     <div class="form-grid">
 
       <div class="form-group">
-        <label>Nombre de la Sección *</label>
-        <input [(ngModel)]="seccion.nombre" placeholder="Ej: A, B, C...">
+        <label for="f-edita-seccion-1">Nombre de la Sección *</label>
+        <input id="f-edita-seccion-1" [(ngModel)]="seccion.nombre" placeholder="Ej: A, B, C...">
       </div>
 
       <div class="form-group">
-        <label>Capacidad *</label>
-        <input type="number" min="1" [(ngModel)]="seccion.capacidad" placeholder="Ej: 30">
+        <label for="f-edita-seccion-2">Capacidad *</label>
+        <input id="f-edita-seccion-2" type="number" min="1" [(ngModel)]="seccion.capacidad" placeholder="Ej: 30">
       </div>
 
       <div class="form-group full-width">
-        <label>Tutor</label>
-        <select [(ngModel)]="seccion.id_tutor" [disabled]="cargandoProfesores">
+        <label for="f-edita-seccion-3">Tutor</label>
+        <select id="f-edita-seccion-3" [(ngModel)]="seccion.id_tutor" [disabled]="cargandoProfesores">
           <option [ngValue]="null">{{ cargandoProfesores ? 'Cargando profesores...' : 'Sin tutor asignado' }}</option>
           <option *ngFor="let p of profesores" [ngValue]="p.id_docente">{{ p.nombres }} {{ p.apellidos }}</option>
         </select>
@@ -36,7 +36,7 @@
 
     </div>
 
-    <p class="error-mensaje" *ngIf="errorMensaje">{{ errorMensaje }}</p>
+    <p class="error-mensaje" role="alert" *ngIf="errorMensaje">{{ errorMensaje }}</p>
     <app-estado-formulario [cargando]="cargandoProfesores" [error]="errorProfesores" texto="Cargando profesores..." (reintentar)="cargarProfesores()"></app-estado-formulario>
   </div>
 

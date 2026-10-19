@@ -2,7 +2,7 @@
 
     <div class="profile-header-actions">
 
-        <button class="btn-close-minimal" (click)="cerrar()">
+        <button class="btn-close-minimal" (click)="cerrar()" aria-label="Cerrar">
             <mat-icon>close</mat-icon>
         </button>
 
@@ -17,7 +17,7 @@
             </div>
 
             <div class="profile-title">
-                <h2 class="profile-name">
+                <h2 id="titulo-dialogo" class="profile-name">
                     {{data.nombre}}
                 </h2>
 

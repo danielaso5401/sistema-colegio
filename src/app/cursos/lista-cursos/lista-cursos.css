@@ -108,12 +108,12 @@
 
 .green{
     background:#ecfdf5;
-    color:#16a34a;
+    color:#15803d;
 }
 
 .red{
     background:#fef2f2;
-    color:#dc2626;
+    color:#b91c1c;
 }
 
 /* ================= FILTROS ================= */
@@ -265,7 +265,7 @@ td button:nth-child(1):hover {
 
 td button:nth-child(2) {
 
-  color: #16a34a;
+  color: #15803d;
 
 }
 

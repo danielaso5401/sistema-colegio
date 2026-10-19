@@ -2,7 +2,7 @@
 
   <div class="modal-header">
     <div>
-      <h2>Evaluaciones y pesos</h2>
+      <h2 id="titulo-dialogo">Evaluaciones y pesos</h2>
       <p>{{ data.nombreCurso }} · {{ data.nombreBimestre }} — los pesos deben sumar 100%</p>
     </div>
     <button class="btn-close" type="button" (click)="cancelar()">✕</button>
@@ -22,11 +22,11 @@
     </div>
 
     <div class="fila-evaluacion" *ngFor="let f of filas; let i = index">
-      <input type="text" [(ngModel)]="f.codigo" maxlength="20" class="input-codigo"
+      <input [attr.aria-label]="'Código de la evaluación ' + (i + 1)" type="text" [(ngModel)]="f.codigo" maxlength="20" class="input-codigo"
              [class.input-invalido]="!codigoValido(f.codigo)" placeholder="EC1">
-      <input type="text" [(ngModel)]="f.nombre" maxlength="100" placeholder="Nombre de la evaluación">
-      <input type="number" [(ngModel)]="f.peso" min="0" max="100" step="0.5" class="input-peso" placeholder="0">
-      <button type="button" class="btn-quitar" (click)="quitarFila(i)" title="Quitar">
+      <input [attr.aria-label]="'Nombre de la evaluación ' + (i + 1)" type="text" [(ngModel)]="f.nombre" maxlength="100" placeholder="Nombre de la evaluación">
+      <input [attr.aria-label]="'Peso en porcentaje de la evaluación ' + (i + 1)" type="number" [(ngModel)]="f.peso" min="0" max="100" step="0.5" class="input-peso" placeholder="0">
+      <button aria-label="Quitar" type="button" class="btn-quitar" (click)="quitarFila(i)" title="Quitar">
         <mat-icon>delete</mat-icon>
       </button>
     </div>
@@ -46,7 +46,7 @@
       <span class="total-mensaje">{{ totalValido ? '✔ Listo' : 'Debe sumar 100%' }}</span>
     </div>
 
-    <p class="error-mensaje" *ngIf="errorMensaje">{{ errorMensaje }}</p>
+    <p class="error-mensaje" role="alert" *ngIf="errorMensaje">{{ errorMensaje }}</p>
     <app-estado-formulario [error]="errorCarga" (reintentar)="cargarConfiguracion()"></app-estado-formulario>
   </div>
 

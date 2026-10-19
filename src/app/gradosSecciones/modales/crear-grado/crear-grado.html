@@ -7,7 +7,7 @@
 
   <div class="modal-header">
     <div>
-      <h2>Nuevo Grado</h2>
+      <h2 id="titulo-dialogo">Nuevo Grado</h2>
       <p>Registra un nuevo grado académico.</p>
     </div>
     <button class="btn-close" (click)="cancelar()">✕</button>
@@ -17,13 +17,13 @@
     <div class="form-grid">
 
       <div class="form-group full-width">
-        <label>Nombre del Grado *</label>
-        <input [(ngModel)]="grado.nombre" placeholder="Ej: Primer Grado, Segundo Grado...">
+        <label for="f-crear-grado-1">Nombre del Grado *</label>
+        <input id="f-crear-grado-1" [(ngModel)]="grado.nombre" placeholder="Ej: Primer Grado, Segundo Grado...">
       </div>
 
       <div class="form-group full-width">
-        <label>Nivel *</label>
-        <select [(ngModel)]="grado.id_level" [disabled]="cargandoNiveles">
+        <label for="f-crear-grado-2">Nivel *</label>
+        <select id="f-crear-grado-2" [(ngModel)]="grado.id_level" [disabled]="cargandoNiveles">
           <option [ngValue]="null" disabled>{{ cargandoNiveles ? 'Cargando niveles...' : 'Selecciona un nivel' }}</option>
           <option *ngFor="let nivel of niveles" [ngValue]="nivel.id">{{ nivel.nombre }}</option>
         </select>
@@ -31,7 +31,7 @@
 
     </div>
 
-    <p class="error-mensaje" *ngIf="errorMensaje">{{ errorMensaje }}</p>
+    <p class="error-mensaje" role="alert" *ngIf="errorMensaje">{{ errorMensaje }}</p>
     <app-estado-formulario [cargando]="cargandoNiveles" [error]="errorNiveles" texto="Cargando niveles..." (reintentar)="cargarNiveles()"></app-estado-formulario>
   </div>
 

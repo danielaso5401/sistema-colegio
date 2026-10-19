@@ -4,12 +4,13 @@ import { MatIconModule } from '@angular/material/icon';
 import { Profesor } from '../../../models/profesor.model';
 import { ProfesoresService } from '../../../services/profesores';
 import { notificarErrorCarga } from '../../../shared/notificar-error';
+import { DialogoAccesible } from '../../../shared/dialogo-accesible/dialogo-accesible';
 
 @Component({
   selector: 'app-ver-profesor',
   templateUrl: './ver-profesor.html',
   styleUrls: ['./ver-profesor.css'],
-  imports: [CommonModule, MatIconModule],
+  imports: [CommonModule, MatIconModule, DialogoAccesible],
 })
 export class VerProfesor implements OnChanges {
   @Input() profesor!: Profesor;

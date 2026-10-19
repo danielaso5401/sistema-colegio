@@ -1,6 +1,6 @@
 <div class="modal-profile-container">
   <div class="profile-header-actions">
-    <button class="btn-close-minimal" (click)="cerrar()" title="Cerrar ventana">
+    <button aria-label="Cerrar ventana" class="btn-close-minimal" (click)="cerrar()" title="Cerrar ventana">
       <mat-icon>close</mat-icon>
     </button>
   </div>
@@ -30,7 +30,7 @@
               </div>
             </ng-template>
 
-            <h2 class="profile-name">{{ data.nombre }}</h2>
+            <h2 id="titulo-dialogo" class="profile-name">{{ data.nombre }}</h2>
             <span class="badge-status" [ngClass]="data.estado === 'Activo' ? 'status-active' : 'status-inactive'">
               <span class="pulse-dot"></span>
               {{ data.estado }}
@@ -39,7 +39,7 @@
 
           <div class="identity-right">
             <div class="profile-qr-box">
-              <a [href]="'https://quickchart.io/qr?text=' + data.codigo + '&size=500&margin=2'"
+              <a aria-label="Click para expandir QR" [href]="'https://quickchart.io/qr?text=' + data.codigo + '&size=500&margin=2'"
                  target="_blank"
                  title="Click para expandir QR">
                 <img [src]="'https://quickchart.io/qr?text=' + data.codigo + '&size=90&margin=1'"

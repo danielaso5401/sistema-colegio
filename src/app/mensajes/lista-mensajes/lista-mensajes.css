@@ -126,7 +126,7 @@
   border-radius: 12px;
   padding: 50px 20px;
   text-align: center;
-  color: #94a3b8;
+  color: #64748b;
 }
 
 .empty-state mat-icon {
@@ -196,7 +196,7 @@
 
 .celda-nombre { font-weight: 600; color: #0f172a; }
 .celda-danger { color: #dc2626; font-weight: 600; }
-.celda-sin-correo { color: #cbd5e1; font-style: italic; }
+.celda-sin-correo { color: #64748b; font-style: italic; }
 .celda-asunto { color: #64748b; }
 
 .fila-seleccionada { background: #eff6ff !important; cursor: pointer; }
@@ -234,7 +234,7 @@
   max-width: 340px;
 }
 
-.buscador-box mat-icon { color: #94a3b8; font-size: 18px; width: 18px; height: 18px; }
+.buscador-box mat-icon { color: #64748b; font-size: 18px; width: 18px; height: 18px; }
 
 .buscador-box input {
   border: none;
@@ -299,7 +299,7 @@
   right: 8px;
   top: 50%;
   transform: translateY(-50%);
-  color: #94a3b8;
+  color: #64748b;
   font-size: 20px;
   width: 20px;
   height: 20px;
@@ -345,10 +345,10 @@
   font-size: 11px;
   font-weight: 700;
   background: #f0fdf4;
-  color: #16a34a;
+  color: #15803d;
 }
 
-.chip-estado.chip-error { background: #fef2f2; color: #dc2626; cursor: help; }
+.chip-estado.chip-error { background: #fef2f2; color: #b91c1c; cursor: help; }
 
 /* ===== Botón Refrescar (Historial) ===== */
 .campo-box-boton {

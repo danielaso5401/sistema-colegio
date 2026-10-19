@@ -267,7 +267,7 @@
   border-radius: 8px;
   background: white;
 }
-.buscador mat-icon { color: #94a3b8; }
+.buscador mat-icon { color: #64748b; }
 .buscador input { flex: 1; border: none; outline: none; padding: 10px 0; font: inherit; font-size: 14px; background: transparent; }
 
 .lista-profesores {
@@ -328,7 +328,7 @@
 .chip-ok { background: #dcfce7; color: #15803d; }
 .chip-ok mat-icon { font-size: 14px; width: 14px; height: 14px; }
 .chip-usado { background: #f1f5f9; color: #475569; }
-.profesor-item .ir { color: #94a3b8; }
+.profesor-item .ir { color: #64748b; }
 
 .btn-link {
   flex: none;
@@ -341,7 +341,7 @@
   cursor: pointer;
 }
 
-.vacio { margin: 8px 0; font-size: 13px; color: #94a3b8; text-align: center; }
+.vacio { margin: 8px 0; font-size: 13px; color: #64748b; text-align: center; }
 
 .acciones-cuenta { display: flex; flex-wrap: wrap; gap: 16px; }
 

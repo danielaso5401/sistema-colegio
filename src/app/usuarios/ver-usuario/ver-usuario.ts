@@ -2,11 +2,12 @@ import { Component, EventEmitter, Input, Output } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { MatIconModule } from '@angular/material/icon';
 import { Usuario, nombreRol } from '../../models/usuario.model';
+import { DialogoAccesible } from '../../shared/dialogo-accesible/dialogo-accesible';
 
 @Component({
   selector: 'app-ver-usuario',
   standalone: true,
-  imports: [CommonModule, MatIconModule],
+  imports: [CommonModule, MatIconModule, DialogoAccesible],
   templateUrl: './ver-usuario.html',
   styleUrls: ['./ver-usuario.css']
 })

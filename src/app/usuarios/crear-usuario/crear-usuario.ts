@@ -12,11 +12,12 @@ import { ProfesoresService } from '../../services/profesores';
 import { Profesor } from '../../models/profesor.model';
 import { marcarErroresDelServidor, mensajeErrorHttp, notificarErrorAccion, notificarErrorCarga } from '../../shared/notificar-error';
 import { EstadoFormulario } from '../../shared/estado-formulario/estado-formulario';
+import { DialogoAccesible } from '../../shared/dialogo-accesible/dialogo-accesible';
 
 @Component({
   selector: 'app-crear-usuario',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, MatIconModule, PermisosGrid, EstadoFormulario],
+  imports: [CommonModule, ReactiveFormsModule, MatIconModule, PermisosGrid, EstadoFormulario, DialogoAccesible],
   templateUrl: './crear-usuario.html',
   styleUrls: ['./crear-usuario.css']
 })

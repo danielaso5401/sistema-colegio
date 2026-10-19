@@ -1,9 +1,9 @@
 <div class="modal-overlay" (click)="cerrarModal()">
-  <div class="modal-contenido" (click)="$event.stopPropagation()">
+  <div class="modal-contenido" (click)="$event.stopPropagation()" appDialogoAccesible tituloId="titulo-crear-usuario" (cerrarConEscape)="cerrarModal()">
 
     <div class="modal-header">
-      <h2>Nuevo Usuario</h2>
-      <button class="btn-cerrar" (click)="cerrarModal()">
+      <h2 id="titulo-crear-usuario">Nuevo Usuario</h2>
+      <button class="btn-cerrar" (click)="cerrarModal()" aria-label="Cerrar">
         <mat-icon>close</mat-icon>
       </button>
     </div>
@@ -53,7 +53,7 @@
             </p>
             <div class="buscador">
               <mat-icon>search</mat-icon>
-              <input type="search" placeholder="Buscar por nombre, DNI o correo..." [value]="busquedaProfesor"
+              <input aria-label="Buscar por nombre, DNI o correo" type="search" placeholder="Buscar por nombre, DNI o correo..." [value]="busquedaProfesor"
                      (input)="busquedaProfesor = $any($event.target).value" />
             </div>
 
@@ -95,17 +95,17 @@
           </p>
           <div class="fila-doble">
             <div class="campo">
-              <label>Nombres</label>
-              <input type="text" formControlName="first_name" placeholder="Ej: Erik" />
+              <label for="f-crear-usuario-1">Nombres</label>
+              <input id="f-crear-usuario-1" type="text" formControlName="first_name" placeholder="Ej: Erik" />
             </div>
             <div class="campo">
-              <label>Apellidos</label>
-              <input type="text" formControlName="last_name" placeholder="Ej: Huaita" />
+              <label for="f-crear-usuario-2">Apellidos</label>
+              <input id="f-crear-usuario-2" type="text" formControlName="last_name" placeholder="Ej: Huaita" />
             </div>
           </div>
           <div class="campo">
-            <label>Email *</label>
-            <input type="email" formControlName="email" placeholder="correo@dominio.com" />
+            <label for="f-crear-usuario-3">Email *</label>
+            <input id="f-crear-usuario-3" type="email" formControlName="email" placeholder="correo@dominio.com" />
             <small class="error" *ngIf="form.get('email')?.touched && form.get('email')?.invalid">
               {{ form.get('email')?.errors?.['servidor'] || 'Ingresa un email válido' }}
             </small>
@@ -117,20 +117,20 @@
           <h3><span class="numero">{{ esDocente ? 4 : 3 }}</span> Cuenta de Acceso</h3>
           <div class="fila-doble">
             <div class="campo">
-              <label>Username *</label>
-              <input type="text" formControlName="username" placeholder="ej: erikhuaita" />
+              <label for="f-crear-usuario-4">Username *</label>
+              <input id="f-crear-usuario-4" type="text" formControlName="username" placeholder="ej: erikhuaita" />
               <small class="error" *ngIf="form.get('username')?.errors?.['servidor']">
                 {{ form.get('username')?.errors?.['servidor'] }}
               </small>
             </div>
             <div class="campo">
-              <label>Contraseña *</label>
+              <label for="f-crear-usuario-5">Contraseña *</label>
               <div class="campo-password">
-                <input
+                <input id="f-crear-usuario-5"
                   [type]="mostrarPassword ? 'text' : 'password'"
                   formControlName="password"
                   placeholder="Mínimo 8 caracteres" />
-                <button type="button" (click)="togglePassword()">
+                <button type="button" (click)="togglePassword()" [attr.aria-label]="mostrarPassword ? 'Ocultar contraseña' : 'Mostrar contraseña'" [attr.aria-pressed]="mostrarPassword">
                     <mat-icon>{{ mostrarPassword ? 'visibility_off' : 'visibility' }}</mat-icon>
                 </button>
               </div>
@@ -154,8 +154,8 @@
         <div class="seccion">
           <h3><span class="numero">{{ esDocente ? 5 : 4 }}</span> Estado y Permisos</h3>
           <div class="campo">
-            <label>Estado</label>
-            <select formControlName="status">
+            <label for="f-crear-usuario-6">Estado</label>
+            <select id="f-crear-usuario-6" formControlName="status">
               <option value="ACTIVO">ACTIVO</option>
               <option value="INACTIVO">INACTIVO</option>
             </select>
@@ -166,7 +166,7 @@
           </div>
         </div>
 
-        <p class="error-general" *ngIf="errorMensaje">{{ errorMensaje }}</p>
+        <p class="error-general" role="alert" *ngIf="errorMensaje">{{ errorMensaje }}</p>
         <app-estado-formulario [cargando]="cargandoDatos" [error]="errorDatos" (reintentar)="reintentarCarga()"></app-estado-formulario>
       </form>
     </div>

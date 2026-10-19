@@ -59,7 +59,7 @@
         <table class="tabla-mensajes">
           <thead>
             <tr>
-              <th class="th-check"><input type="checkbox" [checked]="vencidos.every(p => seleccionados.has(p.id_pago))" (change)="toggleSeleccionarTodos(vencidos)"></th>
+              <th class="th-check"><input type="checkbox" [checked]="vencidos.every(p => seleccionados.has(p.id_pago))" (change)="toggleSeleccionarTodos(vencidos)" aria-label="Seleccionar todos los pagos vencidos"></th>
               <th>Estudiante</th>
               <th>Código</th>
               <th>Grado</th>
@@ -71,7 +71,7 @@
           </thead>
           <tbody>
             <tr *ngFor="let p of pagVencidos.pagina(vencidos)">
-              <td><input type="checkbox" [checked]="seleccionados.has(p.id_pago)" (change)="toggleSeleccion(p.id_pago)"></td>
+              <td><input type="checkbox" [checked]="seleccionados.has(p.id_pago)" (change)="toggleSeleccion(p.id_pago)" [attr.aria-label]="'Seleccionar pago de ' + p.estudiante"></td>
               <td class="celda-nombre">{{ p.estudiante }}</td>
               <td>{{ p.codigo }}</td>
               <td>{{ p.grado }} "{{ p.seccion }}"</td>
@@ -79,7 +79,7 @@
               <td>S/ {{ p.monto }}</td>
               <td class="celda-danger">{{ formatearFecha(p.fecha_pago) }}</td>
               <td>
-                <button type="button" class="btn-mini-accion" [disabled]="enviandoRecordatorios" (click)="enviarUno(p)" title="Enviar recordatorio">
+                <button aria-label="Enviar recordatorio" type="button" class="btn-mini-accion" [disabled]="enviandoRecordatorios" (click)="enviarUno(p)" title="Enviar recordatorio">
                   <mat-icon>send</mat-icon>
                 </button>
               </td>
@@ -94,7 +94,7 @@
         <table class="tabla-mensajes">
           <thead>
             <tr>
-              <th class="th-check"><input type="checkbox" [checked]="pendientes.every(p => seleccionados.has(p.id_pago))" (change)="toggleSeleccionarTodos(pendientes)"></th>
+              <th class="th-check"><input type="checkbox" [checked]="pendientes.every(p => seleccionados.has(p.id_pago))" (change)="toggleSeleccionarTodos(pendientes)" aria-label="Seleccionar todos los pagos pendientes"></th>
               <th>Estudiante</th>
               <th>Código</th>
               <th>Grado</th>
@@ -106,7 +106,7 @@
           </thead>
           <tbody>
             <tr *ngFor="let p of pagPendientes.pagina(pendientes)">
-              <td><input type="checkbox" [checked]="seleccionados.has(p.id_pago)" (change)="toggleSeleccion(p.id_pago)"></td>
+              <td><input type="checkbox" [checked]="seleccionados.has(p.id_pago)" (change)="toggleSeleccion(p.id_pago)" [attr.aria-label]="'Seleccionar pago de ' + p.estudiante"></td>
               <td class="celda-nombre">{{ p.estudiante }}</td>
               <td>{{ p.codigo }}</td>
               <td>{{ p.grado }} "{{ p.seccion }}"</td>
@@ -114,7 +114,7 @@
               <td>S/ {{ p.monto }}</td>
               <td>{{ formatearFecha(p.fecha_pago) }}</td>
               <td>
-                <button type="button" class="btn-mini-accion" [disabled]="enviandoRecordatorios" (click)="enviarUno(p)" title="Enviar recordatorio">
+                <button aria-label="Enviar recordatorio" type="button" class="btn-mini-accion" [disabled]="enviandoRecordatorios" (click)="enviarUno(p)" title="Enviar recordatorio">
                   <mat-icon>send</mat-icon>
                 </button>
               </td>
@@ -129,7 +129,7 @@
     <div *ngIf="pestanaActiva === 'carnet'">
       <div class="buscador-box">
         <mat-icon>search</mat-icon>
-        <input type="text" placeholder="Buscar por nombre o código..." [(ngModel)]="busquedaAlumno">
+        <input aria-label="Buscar por nombre o código" type="text" placeholder="Buscar por nombre o código..." [(ngModel)]="busquedaAlumno">
       </div>
 
       <table class="tabla-mensajes">
@@ -149,7 +149,7 @@
             <td>{{ a.grado }} "{{ a.seccion }}"</td>
             <td [class.celda-sin-correo]="!a.email">{{ a.email || 'Sin correo registrado' }}</td>
             <td>
-              <button type="button" class="btn-mini-accion" [disabled]="enviandoCarnetId === a.id_estudiante || !a.email" (click)="enviarCarnet(a)" title="Enviar carné por correo">
+              <button aria-label="Enviar carné por correo" type="button" class="btn-mini-accion" [disabled]="enviandoCarnetId === a.id_estudiante || !a.email" (click)="enviarCarnet(a)" title="Enviar carné por correo">
                 <mat-icon>{{ enviandoCarnetId === a.id_estudiante ? 'hourglass_top' : 'badge' }}</mat-icon>
               </button>
             </td>
@@ -164,18 +164,18 @@
       <div class="filtros-card">
         <div class="filtros-campos">
           <div class="campo-box">
-            <label>Mes</label>
+            <label for="f-lista-mensajes-1">Mes</label>
             <div class="campo-select-wrapper">
-              <select [(ngModel)]="asistenciaMes">
+              <select id="f-lista-mensajes-1" [(ngModel)]="asistenciaMes">
                 <option *ngFor="let m of meses" [ngValue]="m.value">{{ m.label }}</option>
               </select>
               <mat-icon class="campo-chevron">expand_more</mat-icon>
             </div>
           </div>
           <div class="campo-box">
-            <label>Año</label>
+            <label for="f-lista-mensajes-2">Año</label>
             <div class="campo-select-wrapper">
-              <input type="number" [(ngModel)]="asistenciaAnio">
+              <input id="f-lista-mensajes-2" type="number" [(ngModel)]="asistenciaAnio">
             </div>
           </div>
         </div>
@@ -183,7 +183,7 @@
 
       <div class="buscador-box">
         <mat-icon>search</mat-icon>
-        <input type="text" placeholder="Buscar por nombre o código..." [(ngModel)]="busquedaAlumno">
+        <input aria-label="Buscar por nombre o código" type="text" placeholder="Buscar por nombre o código..." [(ngModel)]="busquedaAlumno">
       </div>
 
       <table class="tabla-mensajes">
@@ -198,7 +198,7 @@
         </thead>
         <tbody>
           <tr *ngFor="let a of pagAlumnos.pagina(alumnosFiltrados)" [class.fila-seleccionada]="asistenciaAlumno?.id_estudiante === a.id_estudiante" (click)="seleccionarAlumnoAsistencia(a)">
-            <td><input type="radio" name="alumno-asistencia" [checked]="asistenciaAlumno?.id_estudiante === a.id_estudiante" (click)="seleccionarAlumnoAsistencia(a)"></td>
+            <td><input type="radio" name="alumno-asistencia" [checked]="asistenciaAlumno?.id_estudiante === a.id_estudiante" (click)="seleccionarAlumnoAsistencia(a)" [attr.aria-label]="'Elegir a ' + a.estudiante"></td>
             <td class="celda-nombre">{{ a.estudiante }}</td>
             <td>{{ a.codigo }}</td>
             <td>{{ a.grado }} "{{ a.seccion }}"</td>
@@ -227,9 +227,9 @@
       <div class="filtros-card">
         <div class="filtros-campos">
           <div class="campo-box campo-box-ancho">
-            <label>Tipo</label>
+            <label for="f-lista-mensajes-3">Tipo</label>
             <div class="campo-select-wrapper">
-              <select [(ngModel)]="filtroTipoLog" (ngModelChange)="cargarLogs()">
+              <select id="f-lista-mensajes-3" [(ngModel)]="filtroTipoLog" (ngModelChange)="cargarLogs()">
                 <option value="">Todos</option>
                 <option value="RECORDATORIO_PENDIENTE">Recordatorio (pendiente)</option>
                 <option value="RECORDATORIO_VENCIDO">Recordatorio (vencido)</option>

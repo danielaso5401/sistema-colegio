@@ -7,7 +7,7 @@
 
   <div class="modal-header">
     <div>
-      <h2>{{ esEdicion ? 'Editar Período' : 'Nuevo Período Escolar' }}</h2>
+      <h2 id="titulo-dialogo">{{ esEdicion ? 'Editar Período' : 'Nuevo Período Escolar' }}</h2>
       <p>{{ esEdicion ? 'Modifica las fechas o la descripción del año escolar.' : 'Registra el año escolar y sus fechas de inicio y fin.' }}</p>
     </div>
     <button class="btn-close" (click)="cancelar()">✕</button>
@@ -17,23 +17,23 @@
     <div class="form-grid">
 
       <div class="form-group">
-        <label>Año *</label>
-        <input type="number" min="2000" max="2100" [(ngModel)]="form.anio" (ngModelChange)="onAnioCambiado()">
+        <label for="f-periodo-modal-1">Año *</label>
+        <input id="f-periodo-modal-1" type="number" min="2000" max="2100" [(ngModel)]="form.anio" (ngModelChange)="onAnioCambiado()">
       </div>
 
       <div class="form-group">
-        <label>Descripción</label>
-        <input [(ngModel)]="form.descripcion" (ngModelChange)="onDescripcionEditada()" placeholder="Ej: Año Escolar 2027">
+        <label for="f-periodo-modal-2">Descripción</label>
+        <input id="f-periodo-modal-2" [(ngModel)]="form.descripcion" (ngModelChange)="onDescripcionEditada()" placeholder="Ej: Año Escolar 2027">
       </div>
 
       <div class="form-group">
-        <label>Fecha de inicio *</label>
-        <input type="date" [(ngModel)]="form.fecha_inicio" (ngModelChange)="onFechaEditada()">
+        <label for="f-periodo-modal-3">Fecha de inicio *</label>
+        <input id="f-periodo-modal-3" type="date" [(ngModel)]="form.fecha_inicio" (ngModelChange)="onFechaEditada()">
       </div>
 
       <div class="form-group">
-        <label>Fecha de fin *</label>
-        <input type="date" [(ngModel)]="form.fecha_fin" (ngModelChange)="onFechaEditada()">
+        <label for="f-periodo-modal-4">Fecha de fin *</label>
+        <input id="f-periodo-modal-4" type="date" [(ngModel)]="form.fecha_fin" (ngModelChange)="onFechaEditada()">
       </div>
 
     </div>
@@ -43,7 +43,7 @@
       (por ejemplo, en el dashboard).
     </p>
 
-    <p class="error-mensaje" *ngIf="errorMensaje">{{ errorMensaje }}</p>
+    <p class="error-mensaje" role="alert" *ngIf="errorMensaje">{{ errorMensaje }}</p>
   </div>
 
   <div class="modal-footer">

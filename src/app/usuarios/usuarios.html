@@ -47,19 +47,19 @@
   <div class="filter-bar">
     <div class="search-input-wrapper">
       <mat-icon class="search-icon">search</mat-icon>
-      <input
+      <input aria-label="Buscar por nombre, username o email"
         type="text"
         [(ngModel)]="busqueda"
         (ngModelChange)="aplicarFiltros()"
         placeholder="Buscar por nombre, username o email...">
     </div>
 
-    <select [(ngModel)]="filtroRol" (ngModelChange)="aplicarFiltros()" class="filter-select">
+    <select aria-label="Filtrar por rol" [(ngModel)]="filtroRol" (ngModelChange)="aplicarFiltros()" class="filter-select">
       <option value="">Todos los roles</option>
       <option *ngFor="let r of roles" [value]="r.valor">{{ r.nombre }}</option>
     </select>
 
-    <select [(ngModel)]="filtroEstado" (ngModelChange)="aplicarFiltros()" class="filter-select">
+    <select aria-label="Filtrar por estado" [(ngModel)]="filtroEstado" (ngModelChange)="aplicarFiltros()" class="filter-select">
       <option value="">Todos los estados</option>
       <option value="ACTIVO">ACTIVO</option>
       <option value="INACTIVO">INACTIVO</option>
@@ -118,16 +118,16 @@
 
           <td>
             <div class="action-buttons">
-              <button class="btn-action btn-view" (click)="verUsuario(usuario)" title="Ver Usuario">
+              <button aria-label="Ver Usuario" class="btn-action btn-view" (click)="verUsuario(usuario)" title="Ver Usuario">
                 <mat-icon>remove_red_eye</mat-icon>
               </button>
-              <button class="btn-action btn-edit" *ngIf="accesoService.puedeEditar('usuarios')" (click)="abrirModalEditar(usuario)" title="Editar Usuario">
+              <button aria-label="Editar Usuario" class="btn-action btn-edit" *ngIf="accesoService.puedeEditar('usuarios')" (click)="abrirModalEditar(usuario)" title="Editar Usuario">
                 <mat-icon>edit_square</mat-icon>
               </button>
-              <button class="btn-action btn-delete" *ngIf="usuario.status === 'ACTIVO' && accesoService.puedeEliminar('usuarios')" (click)="eliminarUsuario(usuario)" title="Desactivar Usuario">
+              <button aria-label="Desactivar Usuario" class="btn-action btn-delete" *ngIf="usuario.status === 'ACTIVO' && accesoService.puedeEliminar('usuarios')" (click)="eliminarUsuario(usuario)" title="Desactivar Usuario">
                 <mat-icon>block</mat-icon>
               </button>
-              <button class="btn-action btn-password" *ngIf="esAdmin" (click)="restablecerPassword(usuario)" title="Restablecer contraseña y enviar por correo">
+              <button aria-label="Restablecer contraseña y enviar por correo" class="btn-action btn-password" *ngIf="esAdmin" (click)="restablecerPassword(usuario)" title="Restablecer contraseña y enviar por correo">
                 <mat-icon>vpn_key</mat-icon>
               </button>
             </div>

@@ -39,23 +39,23 @@
   <div class="filter-bar">
     <div class="search-input-wrapper">
       <mat-icon class="search-icon">search</mat-icon>
-      <input 
+      <input aria-label="Buscar por nombre o código" 
         type="text" 
         [(ngModel)]="searchQuery" 
         placeholder="Buscar por nombre o código...">
     </div>
 
-    <select [(ngModel)]="selectedNivel" class="filter-select">
+    <select aria-label="Filtrar por nivel" [(ngModel)]="selectedNivel" class="filter-select">
       <option value="Todos">Todos los niveles</option>
       <option *ngFor="let nivel of niveles" [value]="nivel">{{ nivel }}</option>
     </select>
 
-    <select [(ngModel)]="selectedGrado" class="filter-select">
+    <select aria-label="Filtrar por grado" [(ngModel)]="selectedGrado" class="filter-select">
       <option value="Todos">Todos los grados</option>
       <option *ngFor="let grado of grados" [value]="grado">{{ grado }}</option>
     </select>
 
-    <select [(ngModel)]="selectedEstado" class="filter-select">
+    <select aria-label="Filtrar por estado" [(ngModel)]="selectedEstado" class="filter-select">
       <option value="Todos">Todos los estados</option>
       <option *ngFor="let estado of estados" [value]="estado">{{ estado }}</option>
     </select>
@@ -88,7 +88,7 @@
           
           <td class="text-center">
             <div class="qr-container-table">
-              <button type="button" class="qr-mini-btn" (click)="verQr(student)" title="Ver código QR">
+              <button aria-label="Ver código QR" type="button" class="qr-mini-btn" (click)="verQr(student)" title="Ver código QR">
                 <img [src]="'https://quickchart.io/qr?text=' + student.codigo + '&size=60&margin=0'"
                      class="qr-mini-img"
                      alt="QR {{ student.codigo }}">
@@ -99,7 +99,7 @@
           <td>
             <div class="student-profile-row">
               <div class="table-avatar-wrapper">
-                <img *ngIf="student.foto; else letraPlaceholder" [src]="student.foto" class="table-avatar-img">
+                <img *ngIf="student.foto; else letraPlaceholder" [src]="student.foto" class="table-avatar-img" alt="">
                 <ng-template #letraPlaceholder>
                   <div class="table-avatar-fallback">{{ student.nombre.charAt(0) }}</div>
                 </ng-template>
@@ -128,13 +128,13 @@
           <td class="text-muted">{{ student.contacto || '---' }}</td>
           <td>
             <div class="action-buttons">
-              <button class="btn-action btn-view" (click)="verEstudiante(student)" title="Ver Ficha">
+              <button aria-label="Ver Ficha" class="btn-action btn-view" (click)="verEstudiante(student)" title="Ver Ficha">
                 <mat-icon>remove_red_eye</mat-icon>
               </button>
-              <button class="btn-action btn-edit" *ngIf="accesoService.puedeEditar('estudiantes')" (click)="editarEstudiante(student)" title="Editar Datos">
+              <button aria-label="Editar Datos" class="btn-action btn-edit" *ngIf="accesoService.puedeEditar('estudiantes')" (click)="editarEstudiante(student)" title="Editar Datos">
                 <mat-icon>edit_square</mat-icon>
               </button>
-              <button class="btn-action btn-delete" *ngIf="accesoService.puedeEliminar('estudiantes')" (click)="eliminarEstudiante(student)" title="Eliminar Registro">
+              <button aria-label="Eliminar Registro" class="btn-action btn-delete" *ngIf="accesoService.puedeEliminar('estudiantes')" (click)="eliminarEstudiante(student)" title="Eliminar Registro">
                 <mat-icon>delete</mat-icon>
               </button>
             </div>

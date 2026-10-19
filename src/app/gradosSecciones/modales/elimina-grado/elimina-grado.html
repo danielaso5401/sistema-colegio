@@ -7,7 +7,7 @@
 
   <div class="modal-header">
     <div>
-      <h2>Eliminar Grado</h2>
+      <h2 id="titulo-dialogo">Eliminar Grado</h2>
     </div>
     <button class="btn-close" (click)="cancelar()">✕</button>
   </div>
@@ -24,7 +24,7 @@
       sabiendo que quedarán huérfanas.
     </p>
 
-    <p class="error-mensaje" *ngIf="errorMensaje">{{ errorMensaje }}</p>
+    <p class="error-mensaje" role="alert" *ngIf="errorMensaje">{{ errorMensaje }}</p>
   </div>
 
   <div class="modal-footer">
