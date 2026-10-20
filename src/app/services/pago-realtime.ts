@@ -23,7 +23,7 @@ export class PagoRealtimeService {
   private get urlBase(): string {
     const api = new URL(environment.apiUrl);
     const protocolo = api.protocol === 'https:' ? 'wss:' : 'ws:';
-    return `${protocolo}//${api.host}/ws/payments/`;
+    return `${protocolo}//${api.host}/sga/ws/payments/`;
   }
 
   // Abre el socket al primer suscriptor y lo cierra cuando ya no queda ninguno (share con refCount).
