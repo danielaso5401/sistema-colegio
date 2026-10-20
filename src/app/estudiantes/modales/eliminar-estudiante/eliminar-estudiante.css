@@ -1,6 +1,6 @@
 .alert-modal { font-family: Inter, system-ui, sans-serif; padding: 12px; }
 .icon-alert-wrapper {
-  width: 56px; height: 56px; background-color: #fef2f2; color: #dc2626; border-radius: 50%;
+  width: 56px; height: 56px; background-color: #fef2f2; color: #b91c1c; border-radius: 50%;
   display: flex; align-items: center; justify-content: center; margin: 12px auto 16px auto;
 }
 .icon-alert-wrapper mat-icon { font-size: 32px; width: 32px; height: 32px; }

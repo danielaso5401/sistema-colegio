@@ -74,7 +74,7 @@
 
   background: #f1f5f9;
 
-  color: #64748b;
+  color: #475569;
 
   display: flex;
 
@@ -252,7 +252,7 @@
 .dato-label {
   font-size: 11px;
 
-  color: #94a3b8;
+  color: #64748b;
 
   font-weight: 600;
 
@@ -304,7 +304,7 @@
 .badge-user {
   background: #dbeafe;
 
-  color: #2563eb;
+  color: #1d4ed8;
 }
 
 .badge-active {

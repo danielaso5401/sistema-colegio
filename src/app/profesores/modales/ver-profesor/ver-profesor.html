@@ -1,8 +1,8 @@
 <div class="modal-overlay" (click)="cerrarModal()">
-  <div class="modal-contenido" (click)="$event.stopPropagation()">
+  <div class="modal-contenido" (click)="$event.stopPropagation()" appDialogoAccesible tituloId="titulo-ver-profesor" (cerrarConEscape)="cerrarModal()">
     <div class="modal-header">
-      <h2>Detalle de Profesor</h2>
-      <button class="btn-cerrar" (click)="cerrarModal()">
+      <h2 id="titulo-ver-profesor">Detalle de Profesor</h2>
+      <button class="btn-cerrar" (click)="cerrarModal()" aria-label="Cerrar">
         <mat-icon>close</mat-icon>
       </button>
     </div>

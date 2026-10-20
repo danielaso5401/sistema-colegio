@@ -26,7 +26,7 @@ export class ProfesoresService {
   }
 
   eliminarAsignacion(id: number): Observable<void> {
-    return this.http.delete<void>(`${this.apiUrl}teacher-assignments/${id}`);
+    return this.http.delete<void>(`${this.apiUrl}teacher-assignments/${id}/`);
   }
 
   eliminarProfesor(id: number): Observable<void> {

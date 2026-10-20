@@ -33,9 +33,9 @@
 
     <div class="contexto-campos">
       <div class="campo-box">
-        <label>Período</label>
+        <label for="f-lista-asistencia-1">Período</label>
         <div class="campo-select-wrapper">
-          <select formControlName="periodo">
+          <select id="f-lista-asistencia-1" formControlName="periodo">
             <option [ngValue]="null" disabled>Selecciona</option>
             <option *ngFor="let p of periodosDisponibles" [ngValue]="p.id">{{ p.nombre }}</option>
           </select>
@@ -44,9 +44,9 @@
       </div>
 
       <div class="campo-box">
-        <label>Nivel</label>
+        <label for="f-lista-asistencia-2">Nivel</label>
         <div class="campo-select-wrapper">
-          <select formControlName="nivel">
+          <select id="f-lista-asistencia-2" formControlName="nivel">
             <option [ngValue]="null" disabled>Selecciona</option>
             <option *ngFor="let n of nivelesDisponibles" [ngValue]="n.id">{{ n.nombre }}</option>
           </select>
@@ -56,9 +56,9 @@
 
       <div class="campo-box" [class.campo-bloqueado]="filtrosForm.get('grado')?.disabled"
            [matTooltip]="tooltipBloqueo('grado')" [matTooltipDisabled]="!filtrosForm.get('grado')?.disabled">
-        <label>Grado</label>
+        <label for="f-lista-asistencia-3">Grado</label>
         <div class="campo-select-wrapper">
-          <select formControlName="grado">
+          <select id="f-lista-asistencia-3" formControlName="grado">
             <option [ngValue]="null" disabled>Selecciona</option>
             <option *ngFor="let g of gradosDisponibles" [ngValue]="g.id">{{ g.nombre }}</option>
           </select>
@@ -69,9 +69,9 @@
 
       <div class="campo-box" [class.campo-bloqueado]="filtrosForm.get('seccion')?.disabled"
            [matTooltip]="tooltipBloqueo('seccion')" [matTooltipDisabled]="!filtrosForm.get('seccion')?.disabled">
-        <label>Sección</label>
+        <label for="f-lista-asistencia-4">Sección</label>
         <div class="campo-select-wrapper">
-          <select formControlName="seccion">
+          <select id="f-lista-asistencia-4" formControlName="seccion">
             <option [ngValue]="null" disabled>Selecciona</option>
             <option [ngValue]="TODAS_SECCIONES" *ngIf="seccionesDisponibles.length > 1">Todas las secciones</option>
             <option *ngFor="let s of seccionesDisponibles" [ngValue]="s.id">{{ s.nombre }}</option>
@@ -82,26 +82,26 @@
       </div>
 
       <div class="campo-box" *ngIf="vistaActiva === 'diario'">
-        <label>Fecha</label>
+        <label for="f-lista-asistencia-5">Fecha</label>
         <div class="campo-select-wrapper campo-fecha-wrapper">
           <mat-icon class="campo-icono-fecha">calendar_today</mat-icon>
-          <input type="date" formControlName="fecha" [max]="fechaMaxima">
+          <input id="f-lista-asistencia-5" type="date" formControlName="fecha" [max]="fechaMaxima">
         </div>
       </div>
 
       <ng-container *ngIf="vistaActiva !== 'diario'">
         <div class="campo-box">
-          <label>Desde</label>
+          <label for="f-lista-asistencia-6">Desde</label>
           <div class="campo-select-wrapper campo-fecha-wrapper">
             <mat-icon class="campo-icono-fecha">calendar_today</mat-icon>
-            <input type="date" [formControl]="rangoForm.controls.fechaInicio" [max]="fechaMaxima">
+            <input id="f-lista-asistencia-6" type="date" [formControl]="rangoForm.controls.fechaInicio" [max]="fechaMaxima">
           </div>
         </div>
         <div class="campo-box">
-          <label>Hasta</label>
+          <label for="f-lista-asistencia-7">Hasta</label>
           <div class="campo-select-wrapper campo-fecha-wrapper">
             <mat-icon class="campo-icono-fecha">calendar_today</mat-icon>
-            <input type="date" [formControl]="rangoForm.controls.fechaFin" [max]="fechaMaxima">
+            <input id="f-lista-asistencia-7" type="date" [formControl]="rangoForm.controls.fechaFin" [max]="fechaMaxima">
           </div>
         </div>
       </ng-container>
@@ -210,7 +210,7 @@
     <div class="toolbar-tabla">
       <div class="search-input-wrapper">
         <mat-icon class="search-icon">search</mat-icon>
-        <input type="text" [(ngModel)]="busquedaLocal" [ngModelOptions]="{standalone: true}"
+        <input aria-label="Buscar en la lista por nombre o código" type="text" [(ngModel)]="busquedaLocal" [ngModelOptions]="{standalone: true}"
                placeholder="Buscar en la lista por nombre o código...">
       </div>
 
@@ -231,7 +231,7 @@
           <th mat-header-cell *matHeaderCellDef></th>
           <td mat-cell *matCellDef="let fila">
             <div class="table-avatar-wrapper">
-              <img *ngIf="fila.value.foto; else letraPlaceholder" [src]="fila.value.foto" class="table-avatar-img">
+              <img *ngIf="fila.value.foto; else letraPlaceholder" [src]="fila.value.foto" class="table-avatar-img" alt="">
               <ng-template #letraPlaceholder>
                 <div class="table-avatar-fallback">{{ fila.value.nombres.charAt(0) }}</div>
               </ng-template>
@@ -286,7 +286,7 @@
                              [class.campo-bloqueado]="$any(fila.get('hora_entrada')).disabled"
                              matTooltip="No aplica: el alumno está marcado como Falta"
                              [matTooltipDisabled]="!$any(fila.get('hora_entrada')).disabled">
-              <input matInput [matTimepicker]="pickerEntrada" [formControl]="$any(fila.get('hora_entrada'))" placeholder="--:--">
+              <input [attr.aria-label]="'Hora de entrada de ' + fila.value.nombres" matInput [matTimepicker]="pickerEntrada" [formControl]="$any(fila.get('hora_entrada'))" placeholder="--:--">
               <mat-timepicker-toggle matIconSuffix [for]="pickerEntrada"
                                       *ngIf="!$any(fila.get('hora_entrada')).disabled"></mat-timepicker-toggle>
               <mat-icon matSuffix class="icono-candado" *ngIf="$any(fila.get('hora_entrada')).disabled">lock</mat-icon>
@@ -302,7 +302,7 @@
                              [class.campo-bloqueado]="$any(fila.get('hora_salida')).disabled"
                              matTooltip="No aplica: el alumno está marcado como Falta"
                              [matTooltipDisabled]="!$any(fila.get('hora_salida')).disabled">
-              <input matInput [matTimepicker]="pickerSalida" [formControl]="$any(fila.get('hora_salida'))" placeholder="--:--">
+              <input [attr.aria-label]="'Hora de salida de ' + fila.value.nombres" matInput [matTimepicker]="pickerSalida" [formControl]="$any(fila.get('hora_salida'))" placeholder="--:--">
               <mat-timepicker-toggle matIconSuffix [for]="pickerSalida"
                                       *ngIf="!$any(fila.get('hora_salida')).disabled"></mat-timepicker-toggle>
               <mat-icon matSuffix class="icono-candado" *ngIf="$any(fila.get('hora_salida')).disabled">lock</mat-icon>
@@ -316,7 +316,7 @@
           <th mat-header-cell *matHeaderCellDef>OBSERVACIÓN</th>
           <td mat-cell *matCellDef="let fila">
             <mat-form-field appearance="outline" class="campo-celda campo-observacion">
-              <input matInput type="text" [formControl]="$any(fila.get('observacion'))"
+              <input aria-label="Motivo de la justificación" matInput type="text" [formControl]="$any(fila.get('observacion'))"
                      placeholder="Motivo de la justificación...">
             </mat-form-field>
           </td>
@@ -325,7 +325,7 @@
         <ng-container matColumnDef="acciones">
           <th mat-header-cell *matHeaderCellDef class="text-center">ACCIONES</th>
           <td mat-cell *matCellDef="let fila" class="text-center">
-            <button class="btn-action btn-guardar-fila"
+            <button aria-label="Guardar solo este registro" class="btn-action btn-guardar-fila"
                     [disabled]="guardandoFilaId === fila.value.id_asistencia"
                     (click)="guardarFila(fila)"
                     matTooltip="Guardar solo este registro">
@@ -538,7 +538,7 @@
               <td>
                 <div class="ranking-alumno">
                   <div class="table-avatar-wrapper table-avatar-wrapper-sm">
-                    <img *ngIf="a.foto; else letraRanking" [src]="a.foto" class="table-avatar-img">
+                    <img *ngIf="a.foto; else letraRanking" [src]="a.foto" class="table-avatar-img" alt="">
                     <ng-template #letraRanking>
                       <div class="table-avatar-fallback">{{ a.nombres.charAt(0) }}</div>
                     </ng-template>

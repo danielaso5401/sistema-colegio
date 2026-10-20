@@ -54,7 +54,7 @@
 }
 
 .modo-opcion mat-icon {
-  color: #94a3b8;
+  color: #64748b;
   flex-shrink: 0;
   margin-top: 1px;
 }
@@ -84,7 +84,7 @@
   border-bottom: 1px solid #e2e8f0;
 }
 
-.resumen-permisos mat-icon { font-size: 16px; width: 16px; height: 16px; margin-top: 1px; flex-shrink: 0; color: #94a3b8; }
+.resumen-permisos mat-icon { font-size: 16px; width: 16px; height: 16px; margin-top: 1px; flex-shrink: 0; color: #64748b; }
 .resumen-permisos strong { color: #0f172a; }
 
 .encabezado-columnas {
@@ -102,7 +102,7 @@
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.03em;
-  color: #94a3b8;
+  color: #64748b;
 }
 
 .col-check {
@@ -144,7 +144,7 @@
   min-width: 150px;
 }
 
-.icono-modulo { font-size: 18px; width: 18px; height: 18px; color: #94a3b8; }
+.icono-modulo { font-size: 18px; width: 18px; height: 18px; color: #64748b; }
 .fila-activa .icono-modulo { color: #2563eb; }
 
 .nombre-modulo { font-size: 13px; font-weight: 600; color: #0f172a; }
@@ -162,7 +162,7 @@
   font-family: inherit;
   font-size: 11.5px;
   font-weight: 600;
-  color: #94a3b8;
+  color: #64748b;
   background: #f8fafc;
   border: 1px solid #e2e8f0;
   border-radius: 8px;
@@ -183,7 +183,7 @@
   color: #2563eb;
 }
 
-.chip-ver.activo { background: #ecfdf5; border-color: #6ee7b7; color: #16a34a; }
+.chip-ver.activo { background: #ecfdf5; border-color: #6ee7b7; color: #15803d; }
 
 .chip:disabled { opacity: 0.4; cursor: not-allowed; }
 

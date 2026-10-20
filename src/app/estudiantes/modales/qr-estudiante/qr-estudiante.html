@@ -1,11 +1,11 @@
 <div class="qr-modal">
 
-  <button class="btn-close" (click)="cerrar()" title="Cerrar">
+  <button aria-label="Cerrar" class="btn-close" (click)="cerrar()" title="Cerrar">
     <mat-icon>close</mat-icon>
   </button>
 
   <div class="qr-header">
-    <h2>{{ data.nombre }}</h2>
+    <h2 id="titulo-dialogo">{{ data.nombre }}</h2>
     <p>{{ data.codigo }}</p>
   </div>
 

@@ -57,7 +57,7 @@
   padding: 4px 12px;
   border-radius: 999px;
   background: #f1f5f9;
-  color: #64748b;
+  color: #475569;
   font-size: 12px;
   font-weight: 600;
   cursor: default;
@@ -143,7 +143,7 @@ tr.fila-actualizada {
   display: block;
   font-size: 11px;
   font-weight: 700;
-  color: #94a3b8;
+  color: #64748b;
   text-transform: uppercase;
   letter-spacing: 0.06em;
   margin-bottom: 14px;
@@ -218,7 +218,7 @@ tr.fila-actualizada {
   right: 8px;
   top: 50%;
   transform: translateY(-50%);
-  color: #94a3b8;
+  color: #64748b;
   font-size: 20px;
   width: 20px;
   height: 20px;
@@ -230,7 +230,7 @@ tr.fila-actualizada {
   right: 8px;
   top: 50%;
   transform: translateY(-50%);
-  color: #94a3b8;
+  color: #64748b;
   font-size: 16px;
   width: 16px;
   height: 16px;
@@ -255,7 +255,7 @@ tr.fila-actualizada {
   left: 10px;
   top: 50%;
   transform: translateY(-50%);
-  color: #94a3b8;
+  color: #64748b;
   font-size: 18px;
   width: 18px;
   height: 18px;
@@ -311,7 +311,7 @@ tr.fila-actualizada {
   padding-top: 14px;
   border-top: 1px solid #f1f5f9;
   font-size: 12.5px;
-  color: #94a3b8;
+  color: #64748b;
 }
 
 .breadcrumb-sep {
@@ -337,7 +337,7 @@ tr.fila-actualizada {
 }
 
 .icono-candado {
-  color: #94a3b8 !important;
+  color: #64748b !important;
   font-size: 16px !important;
   width: 16px !important;
   height: 16px !important;
@@ -382,10 +382,10 @@ tr.fila-actualizada {
   height: 19px;
 }
 
-.kpi-icon-verde { background-color: #dcfce7; color: #16a34a; }
-.kpi-icon-ambar { background-color: #fef3c7; color: #d97706; }
-.kpi-icon-rojo  { background-color: #fee2e2; color: #dc2626; }
-.kpi-icon-azul  { background-color: #dbeafe; color: #2563eb; }
+.kpi-icon-verde { background-color: #dcfce7; color: #15803d; }
+.kpi-icon-ambar { background-color: #fef3c7; color: #b45309; }
+.kpi-icon-rojo  { background-color: #fee2e2; color: #b91c1c; }
+.kpi-icon-azul  { background-color: #dbeafe; color: #1d4ed8; }
 
 .kpi-label-v2 {
   font-size: 13.5px;
@@ -399,8 +399,8 @@ tr.fila-actualizada {
   line-height: 1;
 }
 
-.kpi-numero-verde { color: #16a34a; }
-.kpi-numero-ambar { color: #d97706; }
+.kpi-numero-verde { color: #15803d; }
+.kpi-numero-ambar { color: #b45309; }
 .kpi-numero-rojo  { color: #dc2626; }
 .kpi-numero-azul  { color: #2563eb; }
 
@@ -444,7 +444,7 @@ tr.fila-actualizada {
   left: 12px;
   top: 50%;
   transform: translateY(-50%);
-  color: #94a3b8;
+  color: #64748b;
 }
 
 .acciones-masivas {
@@ -470,7 +470,7 @@ tr.fila-actualizada {
 
 .btn-masivo mat-icon { font-size: 18px; width: 18px; height: 18px; }
 
-.btn-masivo-asiste { color: #16a34a; }
+.btn-masivo-asiste { color: #15803d; }
 .btn-masivo-asiste:hover { background-color: #f0fdf4; border-color: #bbf7d0; }
 
 .btn-masivo-falta { color: #dc2626; }
@@ -483,7 +483,7 @@ tr.fila-actualizada {
   border-radius: 12px;
   padding: 60px 20px;
   text-align: center;
-  color: #94a3b8;
+  color: #64748b;
 }
 
 .empty-state mat-icon {
@@ -650,7 +650,7 @@ tr.fila-actualizada {
   font-size: 18px;
   width: 18px;
   height: 18px;
-  color: #94a3b8;
+  color: #64748b;
 }
 
 .toggle-estado ::ng-deep .mat-button-toggle:hover mat-icon {
@@ -658,10 +658,10 @@ tr.fila-actualizada {
 }
 
 .toggle-asiste.mat-button-toggle-checked { background-color: #dcfce7; }
-.toggle-asiste.mat-button-toggle-checked ::ng-deep mat-icon { color: #16a34a !important; }
+.toggle-asiste.mat-button-toggle-checked ::ng-deep mat-icon { color: #15803d !important; }
 
 .toggle-tardanza.mat-button-toggle-checked { background-color: #fef3c7; }
-.toggle-tardanza.mat-button-toggle-checked ::ng-deep mat-icon { color: #d97706 !important; }
+.toggle-tardanza.mat-button-toggle-checked ::ng-deep mat-icon { color: #b45309 !important; }
 
 .toggle-falta.mat-button-toggle-checked { background-color: #fee2e2; }
 .toggle-falta.mat-button-toggle-checked ::ng-deep mat-icon { color: #dc2626 !important; }
@@ -673,7 +673,7 @@ tr.fila-actualizada {
   display: block;
   margin-top: 4px;
   font-size: 11px;
-  color: #94a3b8;
+  color: #64748b;
   font-style: italic;
   text-align: center;
 }
@@ -689,7 +689,7 @@ tr.fila-actualizada {
   font-size: 17px;
   width: 17px;
   height: 17px;
-  color: #94a3b8;
+  color: #64748b;
 }
 
 .error-hora {
@@ -770,8 +770,8 @@ tr.fila-actualizada {
 .historial-table tbody tr:hover { background-color: #f8fafc; }
 .historial-table tbody tr:last-child td { border-bottom: none; }
 
-.celda-verde { color: #16a34a; font-weight: 600; }
-.celda-ambar { color: #d97706; font-weight: 600; }
+.celda-verde { color: #15803d; font-weight: 600; }
+.celda-ambar { color: #b45309; font-weight: 600; }
 .celda-rojo  { color: #dc2626; font-weight: 600; }
 .celda-azul  { color: #2563eb; font-weight: 600; }
 
@@ -862,7 +862,7 @@ tr.fila-actualizada {
 
 .tendencia-fecha {
   font-size: 11px;
-  color: #94a3b8;
+  color: #64748b;
   white-space: nowrap;
 }
 

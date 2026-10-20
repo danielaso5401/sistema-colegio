@@ -35,33 +35,33 @@
 
       <div class="form-grid">
         <div class="campo-box campo-box-ancho">
-          <label>Nombre de la institución *</label>
-          <input type="text" [(ngModel)]="institucion.name" placeholder="Ej. Colegio San José">
+          <label for="f-lista-configuracion-1">Nombre de la institución *</label>
+          <input id="f-lista-configuracion-1" type="text" [(ngModel)]="institucion.name" placeholder="Ej. Colegio San José">
         </div>
 
         <div class="campo-box">
-          <label>RUC</label>
-          <input type="text" [(ngModel)]="institucion.ruc" placeholder="20123456789">
+          <label for="f-lista-configuracion-2">RUC</label>
+          <input id="f-lista-configuracion-2" type="text" [(ngModel)]="institucion.ruc" placeholder="20123456789">
         </div>
 
         <div class="campo-box">
-          <label>Teléfono</label>
-          <input type="text" [(ngModel)]="institucion.phone" placeholder="01 234 5678">
+          <label for="f-lista-configuracion-3">Teléfono</label>
+          <input id="f-lista-configuracion-3" type="text" [(ngModel)]="institucion.phone" placeholder="01 234 5678">
         </div>
 
         <div class="campo-box campo-box-ancho">
-          <label>Dirección</label>
-          <input type="text" [(ngModel)]="institucion.address" placeholder="Av. Principal 123, Lima">
+          <label for="f-lista-configuracion-4">Dirección</label>
+          <input id="f-lista-configuracion-4" type="text" [(ngModel)]="institucion.address" placeholder="Av. Principal 123, Lima">
         </div>
 
         <div class="campo-box campo-box-ancho">
-          <label>Correo de contacto</label>
-          <input type="email" [(ngModel)]="institucion.email" placeholder="contacto@colegio.edu.pe">
+          <label for="f-lista-configuracion-5">Correo de contacto</label>
+          <input id="f-lista-configuracion-5" type="email" [(ngModel)]="institucion.email" placeholder="contacto@colegio.edu.pe">
         </div>
 
         <div class="campo-box campo-box-ancho">
-          <label>URL del logo (opcional)</label>
-          <input type="text" [(ngModel)]="institucion.logo_url" placeholder="https://...">
+          <label for="f-lista-configuracion-6">URL del logo (opcional)</label>
+          <input id="f-lista-configuracion-6" type="text" [(ngModel)]="institucion.logo_url" placeholder="https://...">
         </div>
       </div>
 
@@ -83,24 +83,24 @@
 
       <div class="form-grid">
         <div class="campo-box">
-          <label>Nota mínima</label>
-          <input type="number" step="0.5" [(ngModel)]="academico.nota_minima">
+          <label for="f-lista-configuracion-7">Nota mínima</label>
+          <input id="f-lista-configuracion-7" type="number" step="0.5" [(ngModel)]="academico.nota_minima">
         </div>
         <div class="campo-box">
-          <label>Nota aprobatoria</label>
-          <input type="number" step="0.5" [(ngModel)]="academico.nota_aprobatoria">
+          <label for="f-lista-configuracion-8">Nota aprobatoria</label>
+          <input id="f-lista-configuracion-8" type="number" step="0.5" [(ngModel)]="academico.nota_aprobatoria">
         </div>
         <div class="campo-box">
-          <label>Umbral logro A</label>
-          <input type="number" step="0.5" [(ngModel)]="academico.umbral_a">
+          <label for="f-lista-configuracion-9">Umbral logro A</label>
+          <input id="f-lista-configuracion-9" type="number" step="0.5" [(ngModel)]="academico.umbral_a">
         </div>
         <div class="campo-box">
-          <label>Umbral logro AD</label>
-          <input type="number" step="0.5" [(ngModel)]="academico.umbral_ad">
+          <label for="f-lista-configuracion-10">Umbral logro AD</label>
+          <input id="f-lista-configuracion-10" type="number" step="0.5" [(ngModel)]="academico.umbral_ad">
         </div>
         <div class="campo-box">
-          <label>Nota máxima</label>
-          <input type="number" step="0.5" [(ngModel)]="academico.nota_maxima">
+          <label for="f-lista-configuracion-11">Nota máxima</label>
+          <input id="f-lista-configuracion-11" type="number" step="0.5" [(ngModel)]="academico.nota_maxima">
         </div>
       </div>
 
@@ -189,16 +189,16 @@
 
         <div class="form-grid">
           <div class="campo-box">
-            <label>Nombres *</label>
-            <input type="text" [(ngModel)]="cuenta.first_name">
+            <label for="f-lista-configuracion-12">Nombres *</label>
+            <input id="f-lista-configuracion-12" type="text" [(ngModel)]="cuenta.first_name">
           </div>
           <div class="campo-box">
-            <label>Apellidos *</label>
-            <input type="text" [(ngModel)]="cuenta.last_name">
+            <label for="f-lista-configuracion-13">Apellidos *</label>
+            <input id="f-lista-configuracion-13" type="text" [(ngModel)]="cuenta.last_name">
           </div>
           <div class="campo-box campo-box-ancho">
-            <label>Correo *</label>
-            <input type="email" [(ngModel)]="cuenta.email">
+            <label for="f-lista-configuracion-14">Correo *</label>
+            <input id="f-lista-configuracion-14" type="email" [(ngModel)]="cuenta.email">
           </div>
         </div>
 

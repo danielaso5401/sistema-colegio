@@ -92,7 +92,7 @@
 .kpi-label {
   font-size: 13px;
   font-weight: 600;
-  color: #94a3b8;
+  color: #64748b;
   text-transform: uppercase;
   letter-spacing: 0.05em;
 }
@@ -121,8 +121,8 @@
 
 .blue-box { background-color: #eff6ff; color: #2563eb; }
 .purple-box { background-color: #faf5ff; color: #9333ea; }
-.green-box { background-color: #f0fdf4; color: #16a34a; }
-.orange-box { background-color: #fff7ed; color: #ea580c; }
+.green-box { background-color: #f0fdf4; color: #15803d; }
+.orange-box { background-color: #fff7ed; color: #c2410c; }
 
 /* ==========================================================================
    Estados de carga / vacío
@@ -136,7 +136,7 @@
   border: 1px solid #e2e8f0;
   border-radius: 16px;
   padding: 60px 20px;
-  color: #94a3b8;
+  color: #64748b;
   text-align: center;
 }
 
@@ -154,7 +154,7 @@
 .sin-secciones {
   padding: 24px 4px 12px;
   text-align: center;
-  color: #94a3b8;
+  color: #64748b;
 }
 
 .sin-secciones p {
@@ -238,7 +238,7 @@
 }
 
 ::ng-deep .grado-panel.mat-expanded .icon-header-panel {
-  color: #16a34a;
+  color: #15803d;
 }
 
 .grado-title-text {
@@ -317,7 +317,7 @@
 .btn-edit { color: #475569; }
 .btn-edit:hover { background-color: #f1f5f9; border-color: #cbd5e1; }
 
-.btn-delete { color: #ef4444; }
+.btn-delete { color: #dc2626; }
 .btn-delete:hover { background-color: #fef2f2; border-color: #fecaca; }
 
 /* ==========================================================================
@@ -358,7 +358,7 @@
   width: 42px;
   height: 42px;
   background-color: #f0fdf4;
-  color: #16a34a;
+  color: #15803d;
   font-size: 16px;
   font-weight: 800;
   border-radius: 12px;
@@ -391,7 +391,7 @@
 
 .seccion-meta-info .sin-tutor {
   font-style: italic;
-  color: #94a3b8;
+  color: #64748b;
   font-weight: 400;
 }
 

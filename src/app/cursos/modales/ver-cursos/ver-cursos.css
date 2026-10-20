@@ -22,7 +22,7 @@
   border: none;
   border-radius: 50%;
   background: #f1f5f9;
-  color: #64748b;
+  color: #475569;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -186,17 +186,17 @@
 
 .blue-box{
   background:#dbeafe;
-  color:#2563eb;
+  color:#1d4ed8;
 }
 
 .green-box{
   background:#dcfce7;
-  color:#16a34a;
+  color:#15803d;
 }
 
 .orange-box{
   background:#fff7ed;
-  color:#ea580c;
+  color:#c2410c;
 }
 
 .purple-box{
@@ -216,7 +216,7 @@
 
 .detail-info label{
   font-size:11px;
-  color:#94a3b8;
+  color:#64748b;
   font-weight:600;
   text-transform:uppercase;
   letter-spacing:.05em;

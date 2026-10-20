@@ -82,10 +82,10 @@
             <td><span class="badge" [ngClass]="'badge-' + estado(p)">{{ etiquetaEstado(p) }}</span></td>
             <td>
               <div class="action-buttons">
-                <button class="btn-action" title="Editar" *ngIf="accesoService.puedeEditar('periodos')" (click)="editar(p)">
+                <button aria-label="Editar" class="btn-action" title="Editar" *ngIf="accesoService.puedeEditar('periodos')" (click)="editar(p)">
                   <mat-icon>edit</mat-icon>
                 </button>
-                <button class="btn-action btn-delete" title="Eliminar" *ngIf="accesoService.puedeEliminar('periodos')" (click)="eliminar(p)">
+                <button aria-label="Eliminar" class="btn-action btn-delete" title="Eliminar" *ngIf="accesoService.puedeEliminar('periodos')" (click)="eliminar(p)">
                   <mat-icon>delete</mat-icon>
                 </button>
               </div>

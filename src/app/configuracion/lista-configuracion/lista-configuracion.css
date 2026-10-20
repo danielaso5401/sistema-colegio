@@ -73,7 +73,7 @@
   display: inline-block;
   margin-left: 8px;
   background: #fffbeb;
-  color: #d97706;
+  color: #b45309;
   font-size: 11px;
   font-weight: 700;
   padding: 2px 8px;
@@ -169,10 +169,10 @@ mat-icon { font-size: 18px; width: 18px; height: 18px; }
   font-weight: 700;
 }
 
-.escala-c { background: #fef2f2; color: #dc2626; }
-.escala-b { background: #fffbeb; color: #d97706; }
+.escala-c { background: #fef2f2; color: #b91c1c; }
+.escala-b { background: #fffbeb; color: #b45309; }
 .escala-a { background: #eff6ff; color: #2563eb; }
-.escala-ad { background: #f0fdf4; color: #16a34a; }
+.escala-ad { background: #f0fdf4; color: #15803d; }
 
 .error-validacion {
   color: #dc2626;
@@ -212,9 +212,9 @@ mat-icon { font-size: 18px; width: 18px; height: 18px; }
 .evento-card mat-icon { font-size: 20px; width: 20px; height: 20px; flex-shrink: 0; }
 .evento-card strong { display: block; font-size: 13px; color: #0f172a; margin-bottom: 3px; }
 .evento-card p { margin: 0 0 3px; font-size: 12.5px; color: #475569; word-break: break-word; }
-.evento-card span { font-size: 11.5px; color: #94a3b8; }
+.evento-card span { font-size: 11.5px; color: #64748b; }
 
-.evento-ok mat-icon { color: #16a34a; }
+.evento-ok mat-icon { color: #15803d; }
 .evento-error mat-icon { color: #dc2626; }
 
 

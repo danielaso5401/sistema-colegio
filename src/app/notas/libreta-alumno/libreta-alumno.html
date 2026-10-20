@@ -43,7 +43,11 @@
             <tr class="fila-curso" [class.abierta]="abiertos.has(c.id_curso)" (click)="alternar(c)"
                 [title]="abiertos.has(c.id_curso) ? 'Ocultar evaluaciones' : 'Ver evaluaciones'">
               <td class="col-curso">
-                <mat-icon class="chevron">{{ abiertos.has(c.id_curso) ? 'expand_less' : 'expand_more' }}</mat-icon>
+                <button type="button" class="btn-desplegar" (click)="$event.stopPropagation(); alternar(c)"
+                        [attr.aria-expanded]="abiertos.has(c.id_curso)"
+                        [attr.aria-label]="(abiertos.has(c.id_curso) ? 'Ocultar' : 'Ver') + ' evaluaciones de ' + c.curso">
+                  <mat-icon class="chevron">{{ abiertos.has(c.id_curso) ? 'expand_less' : 'expand_more' }}</mat-icon>
+                </button>
                 {{ c.curso }}
               </td>
               <td *ngFor="let b of c.bimestres" [class.actual]="b.bimestre === bimestre">

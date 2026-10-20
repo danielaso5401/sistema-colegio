@@ -1,9 +1,9 @@
 <div class="modal-overlay" (click)="cerrarModal()">
-  <div class="modal-contenido" (click)="$event.stopPropagation()">
+  <div class="modal-contenido" (click)="$event.stopPropagation()" appDialogoAccesible tituloId="titulo-actualizar-usuario" (cerrarConEscape)="cerrarModal()">
 
     <div class="modal-header">
-      <h2>Editar Usuario</h2>
-      <button class="btn-cerrar" (click)="cerrarModal()">
+      <h2 id="titulo-actualizar-usuario">Editar Usuario</h2>
+      <button class="btn-cerrar" (click)="cerrarModal()" aria-label="Cerrar">
         <mat-icon>close</mat-icon>
       </button>
     </div>
@@ -15,17 +15,17 @@
           <h3><span class="numero">1</span> Información Personal</h3>
           <div class="fila-doble">
             <div class="campo">
-              <label>Nombres</label>
-              <input type="text" formControlName="first_name" placeholder="Ej: Erik" />
+              <label for="f-actualizar-usuario-1">Nombres</label>
+              <input id="f-actualizar-usuario-1" type="text" formControlName="first_name" placeholder="Ej: Erik" />
             </div>
             <div class="campo">
-              <label>Apellidos</label>
-              <input type="text" formControlName="last_name" placeholder="Ej: Huaita" />
+              <label for="f-actualizar-usuario-2">Apellidos</label>
+              <input id="f-actualizar-usuario-2" type="text" formControlName="last_name" placeholder="Ej: Huaita" />
             </div>
           </div>
           <div class="campo">
-            <label>Email *</label>
-            <input type="email" formControlName="email" placeholder="correo@dominio.com" />
+            <label for="f-actualizar-usuario-3">Email *</label>
+            <input id="f-actualizar-usuario-3" type="email" formControlName="email" placeholder="correo@dominio.com" />
             <small class="error" *ngIf="form.get('email')?.touched && form.get('email')?.invalid">
               {{ form.get('email')?.errors?.['servidor'] || 'Ingresa un email válido' }}
             </small>
@@ -36,20 +36,20 @@
           <h3><span class="numero">2</span> Cuenta de Acceso</h3>
           <div class="fila-doble">
             <div class="campo">
-              <label>Username *</label>
-              <input type="text" formControlName="username" placeholder="ej: erikhuaita" />
+              <label for="f-actualizar-usuario-4">Username *</label>
+              <input id="f-actualizar-usuario-4" type="text" formControlName="username" placeholder="ej: erikhuaita" />
               <small class="error" *ngIf="form.get('username')?.errors?.['servidor']">
                 {{ form.get('username')?.errors?.['servidor'] }}
               </small>
             </div>
             <div class="campo">
-              <label>Nueva Contraseña</label>
+              <label for="f-actualizar-usuario-5">Nueva Contraseña</label>
               <div class="campo-password">
-                <input
+                <input id="f-actualizar-usuario-5"
                   [type]="mostrarPassword ? 'text' : 'password'"
                   formControlName="password"
                   placeholder="Dejar vacío para no cambiarla" />
-                <button type="button" (click)="togglePassword()">
+                <button type="button" (click)="togglePassword()" [attr.aria-label]="mostrarPassword ? 'Ocultar contraseña' : 'Mostrar contraseña'" [attr.aria-pressed]="mostrarPassword">
                   {{ mostrarPassword ? 'Ocultar' : 'Ver' }}
                 </button>
               </div>
@@ -67,22 +67,22 @@
           <h3><span class="numero">3</span> Rol y Permisos</h3>
           <div class="fila-doble">
             <div class="campo">
-              <label>Rol</label>
-              <select formControlName="role">
+              <label for="f-actualizar-usuario-6">Rol</label>
+              <select id="f-actualizar-usuario-6" formControlName="role">
                 <option *ngFor="let r of roles" [value]="r.valor">{{ r.nombre }}</option>
               </select>
             </div>
             <div class="campo">
-              <label>Estado</label>
-              <select formControlName="status">
+              <label for="f-actualizar-usuario-7">Estado</label>
+              <select id="f-actualizar-usuario-7" formControlName="status">
                 <option value="ACTIVO">ACTIVO</option>
                 <option value="INACTIVO">INACTIVO</option>
               </select>
             </div>
           </div>
           <div class="campo campo-ancho" *ngIf="form.value.role === 'DOCENTE'">
-            <label>Profesor vinculado</label>
-            <select formControlName="id_docente">
+            <label for="f-actualizar-usuario-8">Profesor vinculado</label>
+            <select id="f-actualizar-usuario-8" formControlName="id_docente">
               <option [ngValue]="null">Sin vincular (no verá horarios, alumnos ni notas)</option>
               <option *ngFor="let p of profesores" [ngValue]="p.id_docente">
                 {{ p.apellidos }}, {{ p.nombres }}{{ p.status !== 'ACTIVO' ? ' (inactivo)' : '' }}
@@ -106,7 +106,7 @@
           <pre>{{ payload | json }}</pre>
         </div> -->
 
-        <p class="error-general" *ngIf="errorMensaje">{{ errorMensaje }}</p>
+        <p class="error-general" role="alert" *ngIf="errorMensaje">{{ errorMensaje }}</p>
         <app-estado-formulario [cargando]="cargandoDatos" [error]="errorDatos" (reintentar)="reintentarCarga()"></app-estado-formulario>
       </form>
     </div>

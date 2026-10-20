@@ -1,9 +1,14 @@
+<!-- WCAG 2.4.1: primer elemento enfocable, salta el menú y va directo al contenido -->
+<a class="saltar-contenido" href="#contenido-principal" (click)="irAlContenido($event)">Saltar al contenido principal</a>
+
 <mat-sidenav-container class="container">
 
   <mat-sidenav #menu [mode]="esMovil ? 'over' : 'side'" [(opened)]="isOpen" class="sidenav">
     <div class="logo-container">
-      <img src="assets/images/logo_colegio.png" alt="Escudo" class="logo">
+      <img src="assets/images/logo_colegio.png" alt="Escudo del colegio" class="logo">
     </div>
+
+    <nav class="menu-nav" aria-label="Menú principal">
     
     <button mat-button
             class="menu-item"
@@ -11,6 +16,7 @@
             [style.--i]="i"
             [routerLink]="item.id === 'inicio' ? rutaInicio : item.route"
             routerLinkActive="active"
+            ariaCurrentWhenActive="page"
             [routerLinkActiveOptions]="{ exact: item.id === 'inicio' }"
             (click)="cerrarSiMovil()">
       <mat-icon>{{ item.icon }}</mat-icon>
@@ -40,10 +46,12 @@
         <span>Cerrar sesión</span>
       </button>
     </div>
+    </nav>
   </mat-sidenav>
 
   <mat-sidenav-content>
 
+    <header>
     <mat-toolbar color="primary">
       <button mat-icon-button class="menu-toggle" [class.abierto]="isOpen"
               [attr.aria-label]="isOpen ? 'Cerrar menú' : 'Abrir menú'" [attr.aria-expanded]="isOpen"
@@ -54,10 +62,12 @@
 
       <span class="title">Sistema Escolar</span>
     </mat-toolbar>
+    </header>
 
-    <div class="content">
+    <!-- tabindex -1: recibe el foco al saltar al contenido o al cambiar de pantalla (WCAG 2.4.1 / 2.4.3) -->
+    <main id="contenido-principal" class="content" tabindex="-1">
       <router-outlet></router-outlet>
-    </div>
+    </main>
 
   </mat-sidenav-content>
 

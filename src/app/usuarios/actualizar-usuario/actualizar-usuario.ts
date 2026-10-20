@@ -12,11 +12,12 @@ import { ProfesoresService } from '../../services/profesores';
 import { Profesor } from '../../models/profesor.model';
 import { marcarErroresDelServidor, mensajeErrorHttp, notificarErrorAccion, notificarErrorCarga } from '../../shared/notificar-error';
 import { EstadoFormulario } from '../../shared/estado-formulario/estado-formulario';
+import { DialogoAccesible } from '../../shared/dialogo-accesible/dialogo-accesible';
 
 @Component({
   selector: 'app-actualizar-usuario',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, MatIconModule, PermisosGrid, EstadoFormulario],
+  imports: [CommonModule, ReactiveFormsModule, MatIconModule, PermisosGrid, EstadoFormulario, DialogoAccesible],
   templateUrl: './actualizar-usuario.html',
   styleUrls: ['./actualizar-usuario.css']
 })

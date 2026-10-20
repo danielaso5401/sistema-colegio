@@ -44,19 +44,19 @@
 
   <div class="filter-bar">
     <div class="search-input-wrapper">
-      <input
+      <input aria-label="Buscar profesor, curso, grado"
         type="text"
         [(ngModel)]="busqueda"
         (ngModelChange)="aplicarFiltrosProfesores()"
         placeholder="Buscar profesor, curso, grado...">
     </div>
 
-    <select [(ngModel)]="filtroNivel" (ngModelChange)="aplicarFiltrosProfesores()" class="filter-select">
+    <select aria-label="Filtrar por nivel" [(ngModel)]="filtroNivel" (ngModelChange)="aplicarFiltrosProfesores()" class="filter-select">
       <option value="">Todos</option>
       <option *ngFor="let nivel of niveles" [value]="nivel">{{ nivel }}</option>
     </select>
 
-    <select [(ngModel)]="filtroEstado" (ngModelChange)="aplicarFiltrosProfesores()" class="filter-select">
+    <select aria-label="Filtrar por estado" [(ngModel)]="filtroEstado" (ngModelChange)="aplicarFiltrosProfesores()" class="filter-select">
       <option value="">Todos</option>
       <option value="ACTIVO">ACTIVO</option>
       <option value="INACTIVO">INACTIVO</option>
@@ -99,16 +99,16 @@
 
           <td>
             <div class="action-buttons">
-              <button class="btn-action btn-view" (click)="verProfesor(prof)" title="Ver">
+              <button aria-label="Ver" class="btn-action btn-view" (click)="verProfesor(prof)" title="Ver">
                 <mat-icon>remove_red_eye</mat-icon>
               </button>
-              <button class="btn-action btn-edit" *ngIf="accesoService.puedeEditar('profesores')" (click)="editarProfesor(prof)" title="Editar">
+              <button aria-label="Editar" class="btn-action btn-edit" *ngIf="accesoService.puedeEditar('profesores')" (click)="editarProfesor(prof)" title="Editar">
                 <mat-icon>edit_square</mat-icon>
               </button>
-              <button class="btn-action btn-delete" *ngIf="prof.status === 'ACTIVO' && accesoService.puedeEliminar('profesores')" (click)="eliminarProfesor(prof)" title="Desactivar">
+              <button aria-label="Desactivar" class="btn-action btn-delete" *ngIf="prof.status === 'ACTIVO' && accesoService.puedeEliminar('profesores')" (click)="eliminarProfesor(prof)" title="Desactivar">
                 <mat-icon>delete</mat-icon>
               </button>
-              <button class="btn-action btn-reactivar" *ngIf="prof.status !== 'ACTIVO' && accesoService.puedeEditar('profesores')" (click)="reactivarProfesor(prof)" title="Reactivar">
+              <button aria-label="Reactivar" class="btn-action btn-reactivar" *ngIf="prof.status !== 'ACTIVO' && accesoService.puedeEditar('profesores')" (click)="reactivarProfesor(prof)" title="Reactivar">
                 <mat-icon>restart_alt</mat-icon>
               </button>
             </div>

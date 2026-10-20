@@ -2,7 +2,7 @@
 
   <div class="modal-header">
     <div>
-      <h2>{{ libreta?.estudiante || data.nombre }}</h2>
+      <h2 id="titulo-dialogo">{{ libreta?.estudiante || data.nombre }}</h2>
       <p *ngIf="libreta">
         {{ libreta.codigo }} · {{ libreta.grado }} "{{ libreta.seccion }}"
       </p>

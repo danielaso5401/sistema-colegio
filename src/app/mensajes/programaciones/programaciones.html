@@ -36,26 +36,26 @@
 
     <div class="fila-campos">
       <div class="campo" *ngIf="form.frecuencia === 'UNA_VEZ'">
-        <label>Fecha del envío</label>
-        <input type="date" [min]="hoy" [(ngModel)]="form.fecha_envio">
+        <label for="f-programaciones-1">Fecha del envío</label>
+        <input id="f-programaciones-1" type="date" [min]="hoy" [(ngModel)]="form.fecha_envio">
       </div>
       <div class="campo" *ngIf="form.frecuencia === 'SEMANAL'">
-        <label>Día de la semana</label>
-        <select [(ngModel)]="form.dia_semana">
+        <label for="f-programaciones-2">Día de la semana</label>
+        <select id="f-programaciones-2" [(ngModel)]="form.dia_semana">
           <option *ngFor="let d of diasSemana; let i = index" [ngValue]="i">{{ d }}</option>
         </select>
       </div>
       <div class="campo" *ngIf="form.frecuencia === 'MENSUAL'">
-        <label>Día del mes (1 a 28)</label>
-        <input type="number" min="1" max="28" [(ngModel)]="form.dia_mes">
+        <label for="f-programaciones-3">Día del mes (1 a 28)</label>
+        <input id="f-programaciones-3" type="number" min="1" max="28" [(ngModel)]="form.dia_mes">
       </div>
       <div class="campo">
-        <label>Hora</label>
-        <input type="time" [(ngModel)]="form.hora">
+        <label for="f-programaciones-4">Hora</label>
+        <input id="f-programaciones-4" type="time" [(ngModel)]="form.hora">
       </div>
       <div class="campo" *ngIf="form.tipo === 'PAGOS_POR_VENCER'">
-        <label>Avisar con (días de anticipación)</label>
-        <input type="number" min="1" max="30" [(ngModel)]="form.dias_anticipacion">
+        <label for="f-programaciones-5">Avisar con (días de anticipación)</label>
+        <input id="f-programaciones-5" type="number" min="1" max="30" [(ngModel)]="form.dias_anticipacion">
       </div>
     </div>
 
@@ -66,12 +66,12 @@
       </label>
       <div class="fila-campos" *ngIf="conVigencia">
         <div class="campo">
-          <label>Desde</label>
-          <input type="date" [(ngModel)]="form.vigente_desde">
+          <label for="f-programaciones-6">Desde</label>
+          <input id="f-programaciones-6" type="date" [(ngModel)]="form.vigente_desde">
         </div>
         <div class="campo">
-          <label>Hasta</label>
-          <input type="date" [(ngModel)]="form.vigente_hasta">
+          <label for="f-programaciones-7">Hasta</label>
+          <input id="f-programaciones-7" type="date" [(ngModel)]="form.vigente_hasta">
         </div>
       </div>
     </ng-container>
@@ -86,7 +86,7 @@
       <span>{{ descripcion(form) }}<ng-container *ngIf="conVigencia && vigencia(form) as v"> · {{ v }}</ng-container></span>
     </div>
 
-    <p class="error-form" *ngIf="errorFormulario">{{ errorFormulario }}</p>
+    <p class="error-form" role="alert" *ngIf="errorFormulario">{{ errorFormulario }}</p>
 
     <div class="acciones-form">
       <button type="button" class="btn-secundario" [disabled]="guardando" (click)="cancelar()">Cancelar</button>
@@ -126,10 +126,10 @@
           <input type="checkbox" [checked]="p.activo" (change)="cambiarActivo(p)">
           <span class="slider"></span>
         </label>
-        <button type="button" class="btn-icono" title="Editar" *ngIf="accesoService.puedeEditar('mensajes')" (click)="editar(p)">
+        <button aria-label="Editar" type="button" class="btn-icono" title="Editar" *ngIf="accesoService.puedeEditar('mensajes')" (click)="editar(p)">
           <mat-icon>edit</mat-icon>
         </button>
-        <button type="button" class="btn-icono btn-borrar" title="Eliminar" *ngIf="accesoService.puedeEliminar('mensajes')" (click)="eliminar(p)">
+        <button aria-label="Eliminar" type="button" class="btn-icono btn-borrar" title="Eliminar" *ngIf="accesoService.puedeEliminar('mensajes')" (click)="eliminar(p)">
           <mat-icon>delete</mat-icon>
         </button>
       </div>

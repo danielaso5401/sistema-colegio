@@ -12,7 +12,7 @@
 
   <div class="modal-header">
     <div>
-      <h2>Generar Cobros</h2>
+      <h2 id="titulo-dialogo">Generar Cobros</h2>
       <p>Crea un cobro pendiente para cada alumno del grupo que aún no lo tenga.</p>
     </div>
     <button class="btn-close" (click)="cancelar()">✕</button>
@@ -24,32 +24,32 @@
     <div class="form-grid">
 
       <div class="form-group">
-        <label>Período *</label>
-        <select formControlName="periodo">
+        <label for="f-generar-cobros-1">Período *</label>
+        <select id="f-generar-cobros-1" formControlName="periodo">
           <option [ngValue]="null" disabled>Selecciona</option>
           <option *ngFor="let p of periodosDisponibles" [ngValue]="p.id">{{ p.nombre }}</option>
         </select>
       </div>
 
       <div class="form-group">
-        <label>Nivel *</label>
-        <select formControlName="nivel">
+        <label for="f-generar-cobros-2">Nivel *</label>
+        <select id="f-generar-cobros-2" formControlName="nivel">
           <option [ngValue]="null" disabled>Selecciona</option>
           <option *ngFor="let n of nivelesDisponibles" [ngValue]="n.id">{{ n.nombre }}</option>
         </select>
       </div>
 
       <div class="form-group" [matTooltip]="tooltipBloqueo('grado')">
-        <label>Grado *</label>
-        <select formControlName="grado">
+        <label for="f-generar-cobros-3">Grado *</label>
+        <select id="f-generar-cobros-3" formControlName="grado">
           <option [ngValue]="null" disabled>Selecciona</option>
           <option *ngFor="let g of gradosDisponibles" [ngValue]="g.id">{{ g.nombre }}</option>
         </select>
       </div>
 
       <div class="form-group">
-        <label>Sección *</label>
-        <select formControlName="seccion">
+        <label for="f-generar-cobros-4">Sección *</label>
+        <select id="f-generar-cobros-4" formControlName="seccion">
           <option [ngValue]="null" disabled>Selecciona</option>
           <option [ngValue]="TODAS_SECCIONES">Todas las secciones</option>
           <option *ngFor="let s of seccionesDisponibles" [ngValue]="s.id">{{ s.nombre }}</option>
@@ -57,31 +57,31 @@
       </div>
 
       <div class="form-group">
-        <label>Tipo de Pago *</label>
-        <select formControlName="tipo">
+        <label for="f-generar-cobros-5">Tipo de Pago *</label>
+        <select id="f-generar-cobros-5" formControlName="tipo">
           <option [ngValue]="null" disabled>Selecciona</option>
           <option *ngFor="let t of tiposDisponibles" [ngValue]="t.value">{{ t.label }}</option>
         </select>
       </div>
 
       <div class="form-group" *ngIf="requiereMes">
-        <label>Mes *</label>
-        <input type="month" formControlName="mes">
+        <label for="f-generar-cobros-6">Mes *</label>
+        <input id="f-generar-cobros-6" type="month" formControlName="mes">
       </div>
 
       <div class="form-group">
-        <label>Monto (S/) *</label>
-        <input type="number" min="0.01" step="0.01" formControlName="monto" placeholder="Ej: 250">
+        <label for="f-generar-cobros-7">Monto (S/) *</label>
+        <input id="f-generar-cobros-7" type="number" min="0.01" step="0.01" formControlName="monto" placeholder="Ej: 250">
       </div>
 
       <div class="form-group">
-        <label>Fecha *</label>
-        <input type="date" formControlName="fecha">
+        <label for="f-generar-cobros-8">Fecha *</label>
+        <input id="f-generar-cobros-8" type="date" formControlName="fecha">
       </div>
 
     </div>
 
-    <p class="error-mensaje" *ngIf="errorMensaje">{{ errorMensaje }}</p>
+    <p class="error-mensaje" role="alert" *ngIf="errorMensaje">{{ errorMensaje }}</p>
   </div>
 
   <div class="modal-footer" *ngIf="!cargandoCatalogo">

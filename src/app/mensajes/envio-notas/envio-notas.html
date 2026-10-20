@@ -8,36 +8,36 @@
   <!-- ===== Filtros ===== -->
   <div class="filtros">
     <div class="campo">
-      <label>Período</label>
-      <select [(ngModel)]="idPeriodo" (ngModelChange)="cargar()" [disabled]="cargandoCatalogo">
+      <label for="f-envio-notas-1">Período</label>
+      <select id="f-envio-notas-1" [(ngModel)]="idPeriodo" (ngModelChange)="cargar()" [disabled]="cargandoCatalogo">
         <option [ngValue]="null" disabled>Selecciona</option>
         <option *ngFor="let p of periodos" [ngValue]="p.id">{{ p.nombre }}</option>
       </select>
     </div>
     <div class="campo">
-      <label>Nivel</label>
-      <select [(ngModel)]="idNivel" (ngModelChange)="cambioNivel()" [disabled]="cargandoCatalogo">
+      <label for="f-envio-notas-2">Nivel</label>
+      <select id="f-envio-notas-2" [(ngModel)]="idNivel" (ngModelChange)="cambioNivel()" [disabled]="cargandoCatalogo">
         <option [ngValue]="null" disabled>Selecciona</option>
         <option *ngFor="let n of niveles" [ngValue]="n.id">{{ n.nombre }}</option>
       </select>
     </div>
     <div class="campo">
-      <label>Grado</label>
-      <select [(ngModel)]="idGrado" (ngModelChange)="cambioGrado()" [disabled]="!idNivel">
+      <label for="f-envio-notas-3">Grado</label>
+      <select id="f-envio-notas-3" [(ngModel)]="idGrado" (ngModelChange)="cambioGrado()" [disabled]="!idNivel">
         <option [ngValue]="null" disabled>Selecciona</option>
         <option *ngFor="let g of gradosDelNivel" [ngValue]="g.id">{{ g.nombre }}</option>
       </select>
     </div>
     <div class="campo">
-      <label>Sección</label>
-      <select [(ngModel)]="idSeccion" (ngModelChange)="cargar()" [disabled]="!idGrado">
+      <label for="f-envio-notas-4">Sección</label>
+      <select id="f-envio-notas-4" [(ngModel)]="idSeccion" (ngModelChange)="cargar()" [disabled]="!idGrado">
         <option [ngValue]="null" disabled>Selecciona</option>
         <option *ngFor="let s of seccionesDelGrado" [ngValue]="s.id">{{ s.nombre }}</option>
       </select>
     </div>
     <div class="campo">
-      <label>Bimestre</label>
-      <select [(ngModel)]="bimestre" (ngModelChange)="cargar()">
+      <label for="f-envio-notas-5">Bimestre</label>
+      <select id="f-envio-notas-5" [(ngModel)]="bimestre" (ngModelChange)="cargar()">
         <option *ngFor="let b of bimestres" [ngValue]="b.value">{{ b.label }}</option>
       </select>
     </div>
@@ -68,7 +68,7 @@
           {{ datos.alumnos.length }} alumno(s) · {{ datos.cursos.length }} curso(s) con nota
         </div>
         <div class="acciones">
-          <input class="buscar" type="search" placeholder="Buscar alumno..." [(ngModel)]="busqueda">
+          <input aria-label="Buscar alumno" class="buscar" type="search" placeholder="Buscar alumno..." [(ngModel)]="busqueda">
           <button type="button" class="btn-primary" *ngIf="accesoService.puedeCrear('mensajes')"
                   [disabled]="enviando || seleccionados.size === 0" (click)="enviar()">
             <mat-icon>send</mat-icon> {{ enviando ? 'Enviando...' : 'Enviar boletas (' + seleccionados.size + ')' }}
@@ -81,7 +81,7 @@
           <thead>
             <tr>
               <th class="col-check">
-                <input type="checkbox" [checked]="todosSeleccionados" [disabled]="enviables.length === 0" (change)="alternarTodos()" title="Seleccionar todos">
+                <input type="checkbox" [checked]="todosSeleccionados" [disabled]="enviables.length === 0" (change)="alternarTodos()" title="Seleccionar todos" aria-label="Seleccionar todos los alumnos">
               </th>
               <th>Alumno</th>
               <th>Correo</th>
@@ -96,7 +96,7 @@
             <ng-container *ngFor="let a of pag.pagina(alumnosFiltrados)">
               <tr [class.no-enviable]="!enviable(a)" [class.abierta]="expandido === a.id_estudiante">
                 <td class="col-check">
-                  <input type="checkbox" [checked]="seleccionados.has(a.id_estudiante)" [disabled]="!enviable(a)" (change)="alternar(a)">
+                  <input type="checkbox" [checked]="seleccionados.has(a.id_estudiante)" [disabled]="!enviable(a)" (change)="alternar(a)" [attr.aria-label]="'Seleccionar a ' + a.estudiante">
                 </td>
                 <td>
                   <div class="alumno">{{ a.estudiante }}</div>
@@ -122,7 +122,7 @@
                   <ng-template #noEnviado><span class="sub">No enviado</span></ng-template>
                 </td>
                 <td>
-                  <button type="button" class="btn-icono" [disabled]="a.cursos.length === 0" (click)="verBoleta(a)"
+                  <button [attr.aria-label]="expandido === a.id_estudiante ? 'Ocultar boleta' : 'Ver boleta'" type="button" class="btn-icono" [disabled]="a.cursos.length === 0" (click)="verBoleta(a)"
                           [title]="expandido === a.id_estudiante ? 'Ocultar boleta' : 'Ver boleta'">
                     <mat-icon>{{ expandido === a.id_estudiante ? 'expand_less' : 'visibility' }}</mat-icon>
                   </button>

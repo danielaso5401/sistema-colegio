@@ -23,7 +23,7 @@
 .dashboard-header p {
   margin-top: 8px;
   font-size: 1rem;
-  color: #7f8c8d;
+  color: #5f6b6d;
 }
 .card {
   transition: transform 0.3s ease, width 0.3s ease;
@@ -119,11 +119,11 @@ canvas {
 }
 
 .trend-up {
-  color: #10b981; /* Verde */
+  color: #047857; /* Verde */
 }
 
 .trend-down {
-  color: #ef4444; /* Rojo */
+  color: #dc2626; /* Rojo */
 }
 
 .trend-arrow {
@@ -131,11 +131,11 @@ canvas {
   font-size: 11px;
 }
 .positive {
-  color: #4caf50;
+  color: #2e7d32;
 }
 
 .negative {
-  color: #f44336;
+  color: #c62828;
 }
 /* Contenedor inferior de 2 columnas */
 .dashboard-bottom-grid {
@@ -265,7 +265,7 @@ canvas {
 
 .alert-time {
   font-size: 12px;
-  color: #94a3b8;
+  color: #64748b;
 }
 /* Estados de carga / error / sin datos (datos reales del backend) */
 .dashboard-estado {
@@ -302,7 +302,7 @@ canvas {
 .sin-datos {
   margin: 8px 0;
   font-size: 13px;
-  color: #9ca3af;
+  color: #6b7280;
   text-align: center;
 }
 

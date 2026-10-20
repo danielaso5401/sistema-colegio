@@ -54,7 +54,7 @@
   padding: 0 12px;
 }
 
-.input-buscar mat-icon { color: #94a3b8; flex-shrink: 0; }
+.input-buscar mat-icon { color: #64748b; flex-shrink: 0; }
 
 .input-buscar input {
   flex: 1;
@@ -76,7 +76,7 @@
 /* ===== Estados ===== */
 .vacio {
   text-align: center;
-  color: #94a3b8;
+  color: #64748b;
   padding: 28px 12px;
 }
 
@@ -146,7 +146,7 @@
   white-space: nowrap;
 }
 
-.sub { font-size: 12px; color: #94a3b8; }
+.sub { font-size: 12px; color: #64748b; }
 
 .chip-estado {
   padding: 2px 8px;

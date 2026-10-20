@@ -89,7 +89,7 @@
 
 .vacio {
   text-align: center;
-  color: #94a3b8;
+  color: #64748b;
   padding: 28px 12px;
 }
 
@@ -217,13 +217,13 @@
 }
 
 .tabla > tbody > tr.abierta > td { background: #f8fbff; }
-.tabla > tbody > tr.no-enviable > td { color: #94a3b8; }
+.tabla > tbody > tr.no-enviable > td { color: #64748b; }
 
 .col-check { width: 36px; }
 .centro { text-align: center !important; }
 
 .alumno { font-weight: 600; }
-.sub { font-size: 12px; color: #94a3b8; }
+.sub { font-size: 12px; color: #64748b; }
 .correo { white-space: nowrap; }
 
 .chip {
@@ -233,12 +233,12 @@
   font-size: 11.5px;
   font-weight: 700;
   background: #f1f5f9;
-  color: #64748b;
+  color: #475569;
   white-space: nowrap;
 }
 
 .chip.chip-ok { background: #dcfce7; color: #15803d; }
-.chip.chip-error { background: #fef2f2; color: #dc2626; }
+.chip.chip-error { background: #fef2f2; color: #b91c1c; }
 
 .logro {
   display: inline-block;
@@ -288,7 +288,7 @@
 .nota {
   margin: 12px 0 0;
   font-size: 12px;
-  color: #94a3b8;
+  color: #64748b;
 }
 
 @media (max-width: 600px) {

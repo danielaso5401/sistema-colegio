@@ -7,7 +7,7 @@
 
   <div class="modal-header">
     <div>
-      <h2>Registrar Pago</h2>
+      <h2 id="titulo-dialogo">Registrar Pago</h2>
       <p>{{ data.alumno }}<span *ngIf="data.monto !== null"> · S/ {{ data.monto }}</span></p>
     </div>
     <button class="btn-close" (click)="cancelar()">✕</button>
@@ -17,8 +17,8 @@
     <div class="form-grid">
 
       <div class="form-group full-width">
-        <label>Fecha de pago</label>
-        <input type="date" [(ngModel)]="form.fecha_pago">
+        <label for="f-registrar-pago-1">Fecha de pago</label>
+        <input id="f-registrar-pago-1" type="date" [(ngModel)]="form.fecha_pago">
       </div>
 
       <div class="form-group full-width">
@@ -26,23 +26,23 @@
       </div>
 
       <div class="form-group">
-        <label>Código de voucher</label>
-        <input [(ngModel)]="form.codigo_voucher" placeholder="Ej: VOU-2026-001">
+        <label for="f-registrar-pago-2">Código de voucher</label>
+        <input id="f-registrar-pago-2" [(ngModel)]="form.codigo_voucher" placeholder="Ej: VOU-2026-001">
       </div>
 
       <div class="form-group">
-        <label>Código de validación</label>
-        <input [(ngModel)]="form.codigo_validacion" placeholder="Ej: banco/pasarela">
+        <label for="f-registrar-pago-3">Código de validación</label>
+        <input id="f-registrar-pago-3" [(ngModel)]="form.codigo_validacion" placeholder="Ej: banco/pasarela">
       </div>
 
       <div class="form-group full-width">
-        <label>Enlace del comprobante (PDF/imagen)</label>
-        <input [(ngModel)]="form.archivo_pdf" placeholder="https://...">
+        <label for="f-registrar-pago-4">Enlace del comprobante (PDF/imagen)</label>
+        <input id="f-registrar-pago-4" [(ngModel)]="form.archivo_pdf" placeholder="https://...">
       </div>
 
     </div>
 
-    <p class="error-mensaje" *ngIf="errorMensaje">{{ errorMensaje }}</p>
+    <p class="error-mensaje" role="alert" *ngIf="errorMensaje">{{ errorMensaje }}</p>
   </div>
 
   <div class="modal-footer">

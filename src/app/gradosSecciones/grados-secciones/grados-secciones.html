@@ -80,13 +80,13 @@
           <mat-panel-description class="grado-desc-layout" (click)="$event.stopPropagation()">
             <span class="secciones-count-text">{{ grado.secciones.length }} sección(es)</span>
             <div class="panel-action-buttons">
-              <button class="btn-action-panel btn-add-sec" *ngIf="accesoService.puedeCrear('gradosSecciones')" (click)="agregarSeccion(grado)" title="Agregar Sección">
+              <button aria-label="Agregar Sección" class="btn-action-panel btn-add-sec" *ngIf="accesoService.puedeCrear('gradosSecciones')" (click)="agregarSeccion(grado)" title="Agregar Sección">
                 <mat-icon>add</mat-icon>
               </button>
-              <button class="btn-action-panel btn-edit" *ngIf="accesoService.puedeEditar('gradosSecciones')" (click)="editarGrado(grado)" title="Editar Grado">
+              <button aria-label="Editar Grado" class="btn-action-panel btn-edit" *ngIf="accesoService.puedeEditar('gradosSecciones')" (click)="editarGrado(grado)" title="Editar Grado">
                 <mat-icon>edit</mat-icon>
               </button>
-              <button class="btn-action-panel btn-delete" *ngIf="accesoService.puedeEliminar('gradosSecciones')" (click)="eliminarGrado(grado)" title="Eliminar Grado">
+              <button aria-label="Eliminar Grado" class="btn-action-panel btn-delete" *ngIf="accesoService.puedeEliminar('gradosSecciones')" (click)="eliminarGrado(grado)" title="Eliminar Grado">
                 <mat-icon>delete</mat-icon>
               </button>
             </div>
@@ -106,10 +106,10 @@
                 <ng-template #sinTutor><span class="sin-tutor">Sin tutor asignado</span></ng-template>
               </div>
               <div class="seccion-actions">
-                <button class="btn-sec-tool" *ngIf="accesoService.puedeEditar('gradosSecciones')" (click)="editarSeccion(grado, seccion)" title="Editar sección">
+                <button aria-label="Editar sección" class="btn-sec-tool" *ngIf="accesoService.puedeEditar('gradosSecciones')" (click)="editarSeccion(grado, seccion)" title="Editar sección">
                   <mat-icon>edit</mat-icon>
                 </button>
-                <button class="btn-sec-tool" *ngIf="accesoService.puedeEliminar('gradosSecciones')" (click)="eliminarSeccion(grado, seccion)" title="Eliminar sección">
+                <button aria-label="Eliminar sección" class="btn-sec-tool" *ngIf="accesoService.puedeEliminar('gradosSecciones')" (click)="eliminarSeccion(grado, seccion)" title="Eliminar sección">
                   <mat-icon>delete</mat-icon>
                 </button>
               </div>

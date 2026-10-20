@@ -15,7 +15,7 @@ export class UsuariosService {
   constructor(private http: HttpClient) {}
 
   getUsuarios(): Observable<Usuario[]> {
-    return this.http.get<Usuario[]>(this.apiUrl);
+    return this.http.get<Usuario[]>(`${this.apiUrl}/`);
   }
 
   getUsuario(id: number): Observable<Usuario> {

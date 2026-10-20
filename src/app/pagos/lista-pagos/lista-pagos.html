@@ -78,9 +78,9 @@
 
     <div class="filtro-opcional-campos">
       <div class="campo-box">
-        <label>Período</label>
+        <label for="f-lista-pagos-1">Período</label>
         <div class="campo-select-wrapper">
-          <select formControlName="periodo">
+          <select id="f-lista-pagos-1" formControlName="periodo">
             <option [ngValue]="null">Todos</option>
             <option *ngFor="let p of periodosDisponibles" [ngValue]="p.id">{{ p.nombre }}</option>
           </select>
@@ -89,9 +89,9 @@
       </div>
 
       <div class="campo-box">
-        <label>Nivel</label>
+        <label for="f-lista-pagos-2">Nivel</label>
         <div class="campo-select-wrapper">
-          <select formControlName="nivel">
+          <select id="f-lista-pagos-2" formControlName="nivel">
             <option [ngValue]="null">Todos</option>
             <option *ngFor="let n of nivelesDisponibles" [ngValue]="n.id">{{ n.nombre }}</option>
           </select>
@@ -101,9 +101,9 @@
 
       <div class="campo-box" [class.campo-bloqueado]="filtrosForm.get('grado')?.disabled"
            [matTooltip]="tooltipBloqueo('grado')" [matTooltipDisabled]="!filtrosForm.get('grado')?.disabled">
-        <label>Grado</label>
+        <label for="f-lista-pagos-3">Grado</label>
         <div class="campo-select-wrapper">
-          <select formControlName="grado">
+          <select id="f-lista-pagos-3" formControlName="grado">
             <option [ngValue]="null">Todos</option>
             <option *ngFor="let g of gradosDisponibles" [ngValue]="g.id">{{ g.nombre }}</option>
           </select>
@@ -114,9 +114,9 @@
 
       <div class="campo-box" [class.campo-bloqueado]="filtrosForm.get('seccion')?.disabled"
            [matTooltip]="tooltipBloqueo('seccion')" [matTooltipDisabled]="!filtrosForm.get('seccion')?.disabled">
-        <label>Sección</label>
+        <label for="f-lista-pagos-4">Sección</label>
         <div class="campo-select-wrapper">
-          <select formControlName="seccion">
+          <select id="f-lista-pagos-4" formControlName="seccion">
             <option [ngValue]="null">Todas</option>
             <option *ngFor="let s of seccionesDisponibles" [ngValue]="s.id">{{ s.nombre }}</option>
           </select>
@@ -126,9 +126,9 @@
       </div>
 
       <div class="campo-box">
-        <label>Tipo de Pago</label>
+        <label for="f-lista-pagos-5">Tipo de Pago</label>
         <div class="campo-select-wrapper">
-          <select formControlName="tipo">
+          <select id="f-lista-pagos-5" formControlName="tipo">
             <option [ngValue]="null">Todos</option>
             <option *ngFor="let t of tiposDisponibles" [ngValue]="t.value">{{ t.label }}</option>
           </select>
@@ -156,7 +156,7 @@
       <span class="toolbar-titulo-pestana">{{ tituloPestanaActiva }}</span>
       <div class="search-input-wrapper">
         <mat-icon class="search-icon">search</mat-icon>
-        <input type="text" [(ngModel)]="busquedaLocal" [ngModelOptions]="{standalone: true}"
+        <input aria-label="Buscar en la lista por nombre o código" type="text" [(ngModel)]="busquedaLocal" [ngModelOptions]="{standalone: true}"
                placeholder="Buscar en la lista por nombre o código...">
       </div>
       <button class="btn-primary" [disabled]="guardando" (click)="guardarCambios()">
@@ -202,14 +202,14 @@
           <th mat-header-cell *matHeaderCellDef>MONTO (S/)</th>
           <td mat-cell *matCellDef="let fila" [formGroup]="fila"
               [class.fila-actualizada]="filasActualizadas.has(fila.value.id_pago)">
-            <input type="number" class="input-monto" min="0.01" step="0.01" formControlName="monto" placeholder="--">
+            <input type="number" class="input-monto" min="0.01" step="0.01" formControlName="monto" placeholder="--" [attr.aria-label]="'Monto de ' + nombreCompletoFila(fila)">
           </td>
         </ng-container>
 
         <ng-container matColumnDef="fecha">
           <th mat-header-cell *matHeaderCellDef>FECHA</th>
           <td mat-cell *matCellDef="let fila" [formGroup]="fila">
-            <input type="date" class="input-fecha" formControlName="fecha_pago">
+            <input type="date" class="input-fecha" formControlName="fecha_pago" [attr.aria-label]="'Fecha de pago de ' + nombreCompletoFila(fila)">
           </td>
         </ng-container>
 
@@ -225,11 +225,11 @@
         <ng-container matColumnDef="acciones">
           <th mat-header-cell *matHeaderCellDef class="text-center">ACCIONES</th>
           <td mat-cell *matCellDef="let fila" class="text-center acciones-celda">
-            <button class="btn-action btn-pagar" *ngIf="claseEstado(fila) === 'pendiente' || claseEstado(fila) === 'vencido'"
+            <button aria-label="Marcar como pagado" class="btn-action btn-pagar" *ngIf="claseEstado(fila) === 'pendiente' || claseEstado(fila) === 'vencido'"
                     (click)="marcarComoPagado(fila)" matTooltip="Marcar como pagado">
               <mat-icon>check_circle</mat-icon>
             </button>
-            <button class="btn-action btn-anular" *ngIf="claseEstado(fila) === 'pendiente' || claseEstado(fila) === 'vencido' || claseEstado(fila) === 'pagado'"
+            <button aria-label="Anular cobro" class="btn-action btn-anular" *ngIf="claseEstado(fila) === 'pendiente' || claseEstado(fila) === 'vencido' || claseEstado(fila) === 'pagado'"
                     (click)="anularPago(fila)" matTooltip="Anular cobro">
               <mat-icon>cancel</mat-icon>
             </button>

@@ -3,7 +3,7 @@
     <mat-icon>warning</mat-icon>
   </div>
 
-  <h2>¿Desactivar usuario?</h2>
+  <h2 id="titulo-dialogo">¿Desactivar usuario?</h2>
 
   <p class="texto-confirmacion">
     Estás a punto de desactivar a
@@ -18,7 +18,7 @@
     Desactivando a &#64;{{ usuario.username }}, espera un momento...
   </p>
 
-  <p class="error-general" *ngIf="errorMensaje">{{ errorMensaje }}</p>
+  <p class="error-general" role="alert" *ngIf="errorMensaje">{{ errorMensaje }}</p>
 </div>
 
 <div class="modal-footer">
