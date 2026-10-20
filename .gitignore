@@ -48,3 +48,6 @@ graphify-out/
 graphify-out-*/
 .graphify/
 .graphify_*
+
+# Archify (diagramas generados: HTML, candidatos JSON y recibos de verificación)
+.archify/
