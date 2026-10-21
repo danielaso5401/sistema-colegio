@@ -10,9 +10,10 @@ import Swal from 'sweetalert2';
 
 import { AcademicoService } from '../../../services/academico';
 import { StudentService } from '../../../services/student';
-import { EnrollmentService } from '../../../services/enrollment';
+import { ApoderadosPorDni } from '../../apoderados-por-dni';
+import { EnrollmentService, avisoCobrosGenerados } from '../../../services/enrollment';
 import { CatalogoGrado, CatalogoNivel, CatalogoPeriodo, CatalogoSeccion } from '../../../models/academico.model';
-import { EstadoMatricula, MatriculaPayload } from '../../../models/enrollment.model';
+import { ESTADOS_DE_SALIDA, EstadoMatricula, Matricula, MatriculaEdicionPayload, MatriculaPayload } from '../../../models/enrollment.model';
 import { mensajeErrorHttp, notificarErrorCarga } from '../../../shared/notificar-error';
 import { EstadoFormulario } from '../../../shared/estado-formulario/estado-formulario';
 
@@ -39,6 +40,8 @@ export class EditarEstudiante implements OnInit {
 
   private academicoService = inject(AcademicoService);
   private studentService = inject(StudentService);
+  /** DNI de apoderado ya registrado: se avisa y se reutiliza (quedan como hermanos). */
+  readonly apoderadosPorDni = new ApoderadosPorDni(this.studentService, () => this.cdr.markForCheck(), () => this.estudianteEditado.id);
   private enrollmentService = inject(EnrollmentService);
   private cdr = inject(ChangeDetectorRef);
 
@@ -63,6 +66,8 @@ export class EditarEstudiante implements OnInit {
   private seccionesRaw: CatalogoSeccion[] = [];
   gradosDisponibles: CatalogoGrado[] = [];
   seccionesDisponibles: CatalogoSeccion[] = [];
+  /** Matrículas que ya tiene el alumno: la del período elegido se edita en vez de crear otra. */
+  private matriculas: Matricula[] = [];
 
   estados: string[] = ['Activo', 'Inactivo'];
   sexos = [
@@ -154,7 +159,7 @@ export class EditarEstudiante implements OnInit {
     if (!id) {
       this.cargandoDatos = false;
       this.errorDatos = 'Falta el ID del registro. Cierra esta ventana y recarga la lista.';
-      this.cdr.detectChanges();
+      this.cdr.markForCheck(); // seguro también si se llama desde el constructor
       Swal.fire({
         icon: 'error',
         title: 'No se pudo identificar al estudiante',
@@ -171,13 +176,15 @@ export class EditarEstudiante implements OnInit {
       grados: this.academicoService.getGrados(),
       secciones: this.academicoService.getSecciones(),
       estudiante: this.studentService.getById(id),
-      apoderados: this.studentService.getGuardians(id)
+      apoderados: this.studentService.getGuardians(id),
+      matriculas: this.enrollmentService.listar({ id_estudiante: id })
     }).subscribe({
-      next: ({ niveles, periodos, grados, secciones, estudiante, apoderados }) => {
+      next: ({ niveles, periodos, grados, secciones, estudiante, apoderados, matriculas }) => {
         this.niveles = niveles;
         this.periodos = periodos;
         this.gradosRaw = grados;
         this.seccionesRaw = secciones;
+        this.matriculas = matriculas?.data ?? (Array.isArray(matriculas) ? matriculas : []);
 
         this.aplicarDatosEstudiante(estudiante);
         this.aplicarApoderados(apoderados);
@@ -195,6 +202,7 @@ export class EditarEstudiante implements OnInit {
         if (!this.estudianteEditado.periodo) {
           this.estudianteEditado.periodo = this.academicoService.periodoActual(periodos)?.nombre ?? '';
         }
+        this.aplicarMatriculaDelPeriodo();
 
         this.actualizarGradosDisponibles();
         this.actualizarSeccionesDisponibles();
@@ -404,7 +412,13 @@ export class EditarEstudiante implements OnInit {
 
   // ===== Guardado =====
 
-  guardar(): void {
+  /** Pasa de Matriculado a Retirado/Trasladado en el período elegido: se anularán sus cobros futuros. */
+  get seRetira(): boolean {
+    const actual = this.matriculaDelPeriodo(this.estudianteEditado.periodo);
+    return actual?.estado === 'MATRICULADO' && ESTADOS_DE_SALIDA.includes(this.estudianteEditado.estadoMatricula);
+  }
+
+  guardar(confirmado = false): void {
     if (this.guardando || !this.datosListos) return;
 
     this.estudianteForm.form.markAllAsTouched();
@@ -446,6 +460,20 @@ export class EditarEstudiante implements OnInit {
         title: 'No se pudo identificar al estudiante',
         text: 'Falta el ID del registro. Cierra esta ventana, recarga la lista e intenta de nuevo.'
       });
+      return;
+    }
+
+    if (this.seRetira && !confirmado) {
+      const hoy = new Date().toLocaleDateString('es-PE');
+      Swal.fire({
+        icon: 'warning',
+        title: `¿Marcar como ${this.estudianteEditado.estadoMatricula === 'RETIRADO' ? 'retirado' : 'trasladado'}?`,
+        text: `Los cobros que vencen hasta hoy (${hoy}) se mantienen. Los pendientes que vencen después se anularán; los ya pagados no se tocan.`,
+        showCancelButton: true,
+        confirmButtonText: 'Sí, continuar',
+        cancelButtonText: 'Cancelar',
+        confirmButtonColor: '#b91c1c',
+      }).then(r => { if (r.isConfirmed) this.guardar(true); });
       return;
     }
 
@@ -510,12 +538,45 @@ export class EditarEstudiante implements OnInit {
     });
   }
 
-  // Si se completaron Nivel/Grado/Sección/Período, se registra una nueva matrícula
-  // (POST /academic/enrollments/ — no existe todavía un endpoint para modificar una matrícula existente).
+  private matriculaDelPeriodo(nombrePeriodo: string): Matricula | undefined {
+    const periodo = this.periodos.find(p => p.nombre === nombrePeriodo);
+    return periodo ? this.matriculas.find(m => m.id_periodo === periodo.id) : undefined;
+  }
+
+  /** Si el alumno ya tiene matrícula en el período elegido, muestra su grado, sección y estado. */
+  aplicarMatriculaDelPeriodo(): void {
+    const m = this.matriculaDelPeriodo(this.estudianteEditado.periodo);
+    if (!m) return;
+    const grado = this.gradosRaw.find(g => g.id === m.id_grado);
+    const seccion = this.seccionesRaw.find(s => s.id === m.id_seccion);
+    const nivel = grado ? this.niveles.find(n => n.id === grado.id_level) : undefined;
+    if (nivel && grado && seccion) {
+      this.estudianteEditado.nivel = nivel.nombre;
+      this.estudianteEditado.grado = grado.nombre;
+      this.estudianteEditado.seccion = seccion.nombre;
+    }
+    this.estudianteEditado.estadoMatricula = m.estado;
+  }
+
+  onPeriodoSeleccionado(): void {
+    this.aplicarMatriculaDelPeriodo();
+    this.actualizarGradosDisponibles();
+    this.actualizarSeccionesDisponibles();
+  }
+
+  // Si se completaron Nivel/Grado/Sección/Período: si el alumno ya tiene matrícula en ese período
+  // se actualiza (PUT), si no se registra una nueva (POST). Al quedar MATRICULADO, el backend le
+  // genera sus cobros de matrícula y pensiones según el plan de costos.
   private procesarMatriculaYCerrar(): void {
     const matricula = this.construirMatriculaPayload();
+    const existente = matricula ? this.matriculas.find(m => m.id_periodo === matricula.id_periodo) : undefined;
+    const cambios: MatriculaEdicionPayload | null = existente && matricula ? {
+      ...(existente.id_grado !== matricula.id_grado ? { id_grado: matricula.id_grado } : {}),
+      ...(existente.id_seccion !== matricula.id_seccion ? { id_seccion: matricula.id_seccion } : {}),
+      ...(existente.estado !== matricula.estado ? { estado: matricula.estado } : {}),
+    } : null;
 
-    if (!matricula) {
+    if (!matricula || (cambios && !Object.keys(cambios).length)) {
       this.guardando = false;
       this.cdr.detectChanges();
       Swal.fire({ icon: 'success', title: 'Cambios guardados', text: 'Los datos del estudiante y sus apoderados se actualizaron correctamente.', timer: 2200, showConfirmButton: false });
@@ -523,11 +584,24 @@ export class EditarEstudiante implements OnInit {
       return;
     }
 
-    this.enrollmentService.crear(matricula).subscribe({
-      next: () => {
+    const peticion = existente && cambios
+      ? this.enrollmentService.actualizar(existente.id_matricula, cambios)
+      : this.enrollmentService.crear(matricula);
+    peticion.subscribe({
+      next: (resp) => {
         this.guardando = false;
         this.cdr.detectChanges();
-        Swal.fire({ icon: 'success', title: 'Cambios guardados', text: 'Se actualizaron los datos, los apoderados y se registró la matrícula.', timer: 2500, showConfirmButton: false });
+        const cobros = avisoCobrosGenerados(resp);
+        const base = existente
+          ? 'Se actualizaron los datos, los apoderados y la matrícula.'
+          : 'Se actualizaron los datos, los apoderados y se registró la matrícula.';
+        Swal.fire({
+          icon: cobros?.sinPlan ? 'warning' : 'success',
+          title: 'Cambios guardados',
+          text: [base, cobros?.texto].filter(Boolean).join(' '),
+          timer: cobros ? undefined : 2500,
+          showConfirmButton: !!cobros
+        });
         this.dialogRef.close(true);
       },
       error: (err) => {

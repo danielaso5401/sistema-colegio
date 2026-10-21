@@ -23,4 +23,5 @@ export const MENU_ITEMS: ItemMenu[] = [
   { id: 'mensajes', label: 'Mensajes', icon: 'mail', route: '/app/mensajes', descripcion: 'Correos a apoderados' },
   { id: 'configuracion', label: 'Configuración', icon: 'settings', route: '/app/configuracion', descripcion: 'Institución y parámetros' },
   { id: 'usuarios', label: 'Usuarios', icon: 'people', route: '/app/usuarios', descripcion: 'Cuentas y permisos de acceso' },
+  { id: 'solicitudes', label: 'Solicitudes', icon: 'approval', route: '/app/solicitudes', descripcion: 'Aprobar reaperturas de actas y descuentos' },
 ];

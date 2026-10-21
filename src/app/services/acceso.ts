@@ -67,6 +67,11 @@ export class AccesoService {
     return (this.snapshot?.role ?? this.rolDeSesion()) === 'ADMIN';
   }
 
+  /** Puede registrar pagos (cobrar): ADMIN, o «Crear» en Pagos en su grilla (p. ej. Contabilidad). */
+  get puedeCobrar(): boolean {
+    return this.esAdmin || this.puede('pagos', 'crear');
+  }
+
   get esDocente(): boolean {
     return (this.snapshot?.role ?? this.rolDeSesion()) === 'DOCENTE';
   }

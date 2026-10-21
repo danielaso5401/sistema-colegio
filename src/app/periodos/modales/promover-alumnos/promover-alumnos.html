@@ -1,0 +1,166 @@
+<div class="modal-container">
+  <div class="modal-header">
+    <div>
+      <h2 id="titulo-dialogo">Promover alumnos a {{ data.periodo.anio }}</h2>
+      <p>Cada alumno pasa al grado siguiente conservando su sección. Revisa los problemas y marca a quien repite o no continúa.</p>
+    </div>
+    <button class="btn-close" type="button" aria-label="Cerrar" (click)="cerrar()" [disabled]="promoviendo"><mat-icon>close</mat-icon></button>
+  </div>
+
+  <div class="contenido">
+    <app-estado-formulario [cargando]="cargando" [error]="error" texto="Preparando la promoción..." (reintentar)="cargar()"></app-estado-formulario>
+
+    <ng-container *ngIf="vista && !cargando">
+      <div class="origen">
+        <label for="pa-origen">Desde el período</label>
+        <select id="pa-origen" [(ngModel)]="idOrigen" (ngModelChange)="cargar()" [disabled]="promoviendo">
+          <option *ngFor="let p of origenesPosibles" [ngValue]="p.id_periodo">{{ p.descripcion || p.anio }}</option>
+        </select>
+        <span class="total-origen">{{ filas.length | number }} alumnos matriculados en {{ vista.origen.anio }}</span>
+      </div>
+
+      <p class="vacio" *ngIf="filas.length === 0">No hay alumnos matriculados en {{ vista.origen.anio }}.</p>
+
+      <ng-container *ngIf="filas.length">
+        <!-- Resumen: cada tarjeta filtra la lista -->
+        <div class="tarjetas" role="group" aria-label="Resumen y filtro">
+          <button type="button" class="tarjeta t-pasan" [class.activa]="filtro === 'PROMOVIDO'" (click)="filtro = 'PROMOVIDO'; aplicarFiltros()">
+            <strong>{{ (conteo.PROMOVIDO ?? 0) | number }}</strong><span>Pasan de grado</span>
+          </button>
+          <button type="button" class="tarjeta t-repiten" [class.activa]="filtro === 'REPITE'" (click)="filtro = 'REPITE'; aplicarFiltros()">
+            <strong>{{ (conteo.REPITE ?? 0) | number }}</strong><span>Repiten</span>
+          </button>
+          <button type="button" class="tarjeta t-problemas" [class.activa]="filtro === 'problemas'" (click)="filtro = 'problemas'; aplicarFiltros()"
+                  *ngIf="(conteo.SIN_GRADO ?? 0) + (conteo.SIN_SECCION ?? 0)">
+            <strong>{{ ((conteo.SIN_GRADO ?? 0) + (conteo.SIN_SECCION ?? 0)) | number }}</strong><span>Con problemas</span>
+          </button>
+          <button type="button" class="tarjeta" [class.activa]="filtro === 'EGRESA'" (click)="filtro = 'EGRESA'; aplicarFiltros()" *ngIf="conteo.EGRESA">
+            <strong>{{ conteo.EGRESA | number }}</strong><span>Egresan</span>
+          </button>
+          <button type="button" class="tarjeta" [class.activa]="filtro === 'NO_CONTINUA'" (click)="filtro = 'NO_CONTINUA'; aplicarFiltros()" *ngIf="conteo.NO_CONTINUA">
+            <strong>{{ conteo.NO_CONTINUA | number }}</strong><span>No continúan</span>
+          </button>
+          <button type="button" class="tarjeta" [class.activa]="filtro === 'YA_MATRICULADO'" (click)="filtro = 'YA_MATRICULADO'; aplicarFiltros()" *ngIf="conteo.YA_MATRICULADO">
+            <strong>{{ conteo.YA_MATRICULADO | number }}</strong><span>Ya matriculados</span>
+          </button>
+        </div>
+
+        <!-- Problemas agrupados por motivo: se resuelven una vez, no alumno por alumno -->
+        <section class="problemas" *ngIf="problemas.length" aria-labelledby="titulo-problemas">
+          <h3 id="titulo-problemas"><mat-icon aria-hidden="true">report</mat-icon> Antes de promover, revisa esto</h3>
+          <ul>
+            <li *ngFor="let p of problemas">
+              <span>{{ p.motivo }}</span>
+              <button type="button" class="link" (click)="verProblema(p.motivo)">{{ p.cantidad | number }} alumno{{ p.cantidad === 1 ? '' : 's' }}</button>
+            </li>
+          </ul>
+          <p>Créalo en <strong>Grados y Secciones</strong> y vuelve a abrir esta ventana, o marca a esos alumnos como «Repite» o «No continúa».</p>
+        </section>
+
+        <!-- Filtros -->
+        <div class="filtros">
+          <div class="campo campo-busqueda">
+            <label for="pa-buscar">Buscar alumno</label>
+            <input id="pa-buscar" [(ngModel)]="busqueda" (ngModelChange)="aplicarFiltros()" placeholder="Nombre o código">
+          </div>
+          <div class="campo">
+            <label for="pa-grupo">Grado y sección</label>
+            <select id="pa-grupo" [(ngModel)]="grupoFiltro" (ngModelChange)="aplicarFiltros()">
+              <option value="">Todos</option>
+              <option *ngFor="let g of gruposOrigen" [value]="g.clave">{{ g.titulo }}</option>
+            </select>
+          </div>
+          <div class="campo">
+            <label for="pa-filtro">Mostrar</label>
+            <select id="pa-filtro" [(ngModel)]="filtro" (ngModelChange)="aplicarFiltros()">
+              <option *ngFor="let f of filtros" [ngValue]="f.valor">{{ f.texto }}</option>
+            </select>
+          </div>
+          <div class="acciones-filtro">
+            <button type="button" class="link" *ngIf="filtrando || motivoFiltro" (click)="limpiarFiltros()">Quitar filtros</button>
+            <ng-container *ngIf="!filtrando">
+              <button type="button" class="link" (click)="abrirTodos(true)">Abrir todo</button>
+              <button type="button" class="link" (click)="abrirTodos(false)">Cerrar todo</button>
+            </ng-container>
+          </div>
+        </div>
+        <p class="filtro-activo" *ngIf="motivoFiltro" role="status">Mostrando: {{ motivoFiltro }}</p>
+
+        <!-- Acciones sobre los seleccionados -->
+        <div class="barra-seleccion" *ngIf="seleccion.size" role="region" aria-label="Acciones para los seleccionados" aria-live="polite">
+          <strong>{{ seleccion.size | number }} seleccionado{{ seleccion.size === 1 ? '' : 's' }}</strong>
+          <button type="button" (click)="decidirSeleccion('PASA')">Pasan</button>
+          <button type="button" (click)="decidirSeleccion('REPITE')">Repiten</button>
+          <button type="button" (click)="decidirSeleccion('NO_CONTINUA')">No continúan</button>
+          <button type="button" class="link" (click)="seleccion.clear()">Quitar selección</button>
+        </div>
+
+        <p class="vacio" *ngIf="grupos.length === 0">Ningún alumno coincide con el filtro.</p>
+
+        <!-- Grupos por grado y sección de origen -->
+        <section class="grupo" *ngFor="let g of grupos; trackBy: porClave">
+          <header class="grupo-cabecera">
+            <input type="checkbox" [checked]="grupoSeleccionado(g)" (change)="seleccionarGrupo(g, $any($event.target).checked)"
+                   [disabled]="!seleccionables(g).length" [attr.aria-label]="'Seleccionar a todo ' + g.titulo">
+            <button type="button" class="grupo-titulo" (click)="alternarGrupo(g)" [attr.aria-expanded]="abierto(g)"
+                    [attr.aria-controls]="'grupo-' + g.clave">
+              <mat-icon aria-hidden="true">{{ abierto(g) ? 'expand_more' : 'chevron_right' }}</mat-icon>
+              <strong>{{ g.titulo }}</strong>
+              <span class="flecha" *ngIf="g.destino">→ {{ g.destino }}</span>
+              <span class="conteo">{{ g.filas.length === g.total ? (g.total | number) : (g.filas.length + ' de ' + g.total) }} alumno{{ g.total === 1 ? '' : 's' }}</span>
+              <span class="aviso-grupo" *ngIf="g.conProblemas">{{ g.conProblemas }} con problema</span>
+            </button>
+            <div class="grupo-acciones" role="group" [attr.aria-label]="'Todo ' + g.titulo">
+              <button type="button" (click)="decidirGrupo(g, 'PASA')" title="Todo el grupo pasa de grado">Pasan</button>
+              <button type="button" (click)="decidirGrupo(g, 'REPITE')" title="Todo el grupo repite">Repiten</button>
+            </div>
+          </header>
+
+          <table *ngIf="abierto(g)" [id]="'grupo-' + g.clave">
+            <caption class="sr-only">Alumnos de {{ g.titulo }}</caption>
+            <thead><tr><th scope="col"><span class="sr-only">Seleccionar</span></th><th scope="col">Alumno</th><th scope="col">En {{ vista.destino.anio }}</th><th scope="col">Decisión</th></tr></thead>
+            <tbody>
+              <tr *ngFor="let f of g.filas; trackBy: porId" [class.fila-fuera]="f.final !== 'PROMOVIDO' && f.final !== 'REPITE'">
+                <td class="col-check">
+                  <input type="checkbox" [checked]="seleccion.has(f.id_estudiante)" (change)="alternarSeleccion(f)"
+                         [disabled]="!f.opciones.length && !f.decision" [attr.aria-label]="'Seleccionar a ' + f.nombre">
+                </td>
+                <td><strong>{{ f.nombre }}</strong><span class="sub">{{ f.codigo || 'Sin código' }}</span></td>
+                <td>
+                  {{ f.destinoTexto || '—' }}
+                  <span class="estado" [ngClass]="'res-' + f.final.toLowerCase()">{{ etiquetas[f.final] }}</span>
+                  <span class="sub motivo" *ngIf="f.motivo && !f.decision">{{ f.motivo }}</span>
+                </td>
+                <td>
+                  <select *ngIf="f.opciones.length; else fija" [ngModel]="valorDecision(f)" (ngModelChange)="decidir(f, $event)"
+                          [attr.aria-label]="'Decisión para ' + f.nombre" [disabled]="promoviendo">
+                    <option *ngIf="f.situacion !== 'PROMOVIDO'" [ngValue]="null">{{ etiquetas[f.situacion] }}</option>
+                    <option *ngIf="f.opciones.includes('PASA')" ngValue="PASA">Pasa de grado</option>
+                    <option ngValue="REPITE">Repite {{ f.grado_origen }}</option>
+                    <option ngValue="NO_CONTINUA">No continúa</option>
+                  </select>
+                  <ng-template #fija><span class="sub">—</span></ng-template>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </section>
+
+        <p class="nota">Orden de grados: Inicial 4 y 5 años → Primaria 1° a 6° → Secundaria 1° a 5° (al terminar 5° de Secundaria, egresa).</p>
+      </ng-container>
+    </ng-container>
+  </div>
+
+  <div class="modal-footer">
+    <div class="progreso" *ngIf="promoviendo" role="progressbar" [attr.aria-valuenow]="porcentaje" aria-valuemin="0" aria-valuemax="100"
+         [attr.aria-label]="'Matriculando ' + progreso.hechos + ' de ' + progreso.total">
+      <div class="progreso-barra"><div [style.width.%]="porcentaje"></div></div>
+      <span>Matriculando {{ progreso.hechos | number }} de {{ progreso.total | number }}…</span>
+    </div>
+    <button type="button" class="btn-secundario" (click)="cerrar()" [disabled]="promoviendo">Cancelar</button>
+    <button type="button" class="btn-primario" (click)="promover()" [disabled]="promoviendo || !vista || aMatricular === 0">
+      <mat-spinner *ngIf="promoviendo" diameter="16"></mat-spinner>
+      {{ promoviendo ? 'Matriculando...' : 'Matricular ' + (aMatricular | number) + ' alumno' + (aMatricular === 1 ? '' : 's') }}
+    </button>
+  </div>
+</div>

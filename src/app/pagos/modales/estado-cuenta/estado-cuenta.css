@@ -1,0 +1,157 @@
+.modal-container {
+  display: flex;
+  flex-direction: column;
+  max-height: calc(100dvh - 24px);
+  background: #fff;
+  border-radius: 18px;
+  overflow: hidden;
+  font-family: Inter, sans-serif;
+}
+
+.modal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 20px 24px;
+  border-bottom: 1px solid #e2e8f0;
+}
+.alumno { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.avatar {
+  flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center;
+  width: 44px; height: 44px; border-radius: 50%;
+  background: #dbeafe; color: #1e40af; font-weight: 700; font-size: 18px; overflow: hidden;
+}
+.avatar img { width: 100%; height: 100%; object-fit: cover; }
+.modal-header h2 { margin: 0; color: #0f172a; font-size: 19px; }
+.modal-header p { margin: 2px 0 0; color: #64748b; font-size: 13.5px; }
+.chip-matricula { margin-left: 6px; padding: 2px 8px; border-radius: 999px; background: #fef3c7; color: #92400e; font-size: 12px; font-weight: 600; }
+
+.btn-close {
+  flex-shrink: 0;
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 34px; height: 34px; border: none; border-radius: 50%;
+  background: #f1f5f9; color: #475569; cursor: pointer;
+}
+.btn-close:hover { background: #e2e8f0; }
+
+.contenido { display: flex; flex-direction: column; gap: 16px; padding: 18px 24px; overflow-y: auto; }
+
+/* ===== Totales ===== */
+.totales { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+.total { display: flex; flex-direction: column; gap: 2px; padding: 10px 12px; border-radius: 10px; background: #f8fafc; }
+.total span { font-size: 12px; color: #64748b; }
+.total strong { font-size: 16px; color: #0f172a; }
+.total-ok strong { color: #166534; }
+.total-alerta { background: #fef2f2; }
+.total-alerta strong { color: #b91c1c; }
+
+.avance { height: 6px; border-radius: 999px; background: #e2e8f0; overflow: hidden; margin-top: -6px; }
+.avance-barra { height: 100%; background: #16a34a; transition: width .3s; }
+
+/* ===== Descuento ===== */
+.descuento { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 12px;
+             padding: 14px 16px; border: 1px solid #e2e8f0; border-radius: 12px; }
+.descuento h3 { margin: 0; font-size: 15px; color: #0f172a; }
+.descuento p { margin: 2px 0 0; font-size: 13px; color: #64748b; }
+.descuento-form { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+.descuento-form label { font-size: 13px; font-weight: 600; color: #334155; }
+.input-sufijo { display: flex; align-items: center; border: 1px solid #cbd5e1; border-radius: 8px; overflow: hidden; }
+.input-sufijo input { width: 72px; padding: 8px 10px; border: none; font: inherit; font-size: 14px; }
+.input-sufijo input[aria-invalid='true'] { background: #fef2f2; }
+.input-sufijo span { padding: 0 10px; color: #475569; background: #f1f5f9; align-self: stretch; display: flex; align-items: center; }
+.vista { font-size: 13px; color: #334155; }
+.vista-error { color: #b91c1c; }
+.descuento .error { flex-basis: 100%; margin: 0; }
+
+.aviso-sin-plan { display: flex; align-items: center; gap: 8px; margin: 0; padding: 10px 12px; border-radius: 10px;
+                  background: #eff6ff; color: #1e40af; font-size: 13px; }
+
+/* ===== Cobros ===== */
+.cobros-cabecera { display: flex; align-items: center; gap: 8px; }
+.cobros-cabecera h3 { margin: 0 auto 0 0; font-size: 15px; color: #0f172a; }
+
+.form-otro { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 12px; padding: 12px 14px; border-radius: 10px; background: #f8fafc; }
+.campo { display: flex; flex-direction: column; gap: 4px; }
+.campo label { font-size: 13px; font-weight: 600; color: #334155; }
+.campo input { padding: 8px 10px; border: 1px solid #cbd5e1; border-radius: 8px; font: inherit; font-size: 14px; }
+.campo input[aria-invalid='true'] { border-color: #b91c1c; }
+.form-otro-acciones { display: flex; gap: 8px; margin-left: auto; }
+.form-otro .error[role='alert'] { flex-basis: 100%; margin: 0; }
+
+.tabla-wrapper { overflow-x: auto; }
+.tabla-cobros { width: 100%; border-collapse: collapse; font-size: 14px; }
+.tabla-cobros th { text-align: left; padding: 8px 10px; font-size: 12px; font-weight: 600; color: #475569;
+                   text-transform: uppercase; border-bottom: 1px solid #e2e8f0; }
+.tabla-cobros td { padding: 9px 10px; border-bottom: 1px solid #f1f5f9; color: #0f172a; }
+.tabla-cobros .num { text-align: right; white-space: nowrap; }
+.fila-anulada td { color: #94a3b8; text-decoration: line-through; }
+.fila-anulada td:nth-child(4), .fila-anulada td:last-child { text-decoration: none; }
+.acciones { display: flex; justify-content: flex-end; align-items: center; gap: 6px; }
+
+.badge { padding: 3px 9px; border-radius: 999px; font-size: 12px; font-weight: 600; white-space: nowrap; }
+.badge-pagado { background: #dcfce7; color: #166534; }
+.badge-pendiente { background: #fef3c7; color: #92400e; }
+.badge-vencido { background: #fee2e2; color: #991b1b; }
+.badge-anulado { background: #f1f5f9; color: #475569; }
+
+.btn-cobrar { padding: 5px 12px; border: none; border-radius: 7px; background: #16a34a; color: #fff;
+              font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; }
+.btn-cobrar:hover:not(:disabled) { background: #15803d; }
+.btn-icono { display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px;
+             border: none; border-radius: 7px; background: transparent; color: #64748b; cursor: pointer; }
+.btn-icono:hover:not(:disabled) { background: #fef2f2; color: #b91c1c; }
+.btn-icono mat-icon { font-size: 19px; width: 19px; height: 19px; }
+
+.vacio { margin: 0; color: #64748b; font-size: 14px; }
+.error { color: #b91c1c; font-size: 12.5px; }
+
+.btn-primario, .btn-secundario {
+  display: inline-flex; align-items: center; gap: 6px; padding: 8px 14px; border-radius: 8px;
+  font: inherit; font-size: 14px; font-weight: 600; cursor: pointer;
+}
+.btn-primario { border: none; background: #2563eb; color: #fff; }
+.btn-primario:hover:not(:disabled) { background: #1d4ed8; }
+.btn-secundario { border: 1px solid #cbd5e1; background: #fff; color: #334155; }
+.btn-secundario mat-icon { font-size: 18px; width: 18px; height: 18px; }
+button:disabled { opacity: .6; cursor: not-allowed; }
+
+.modal-footer { display: flex; justify-content: flex-end; padding: 12px 24px; border-top: 1px solid #e2e8f0; }
+
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); border: 0; }
+
+@media (max-width: 640px) {
+  .totales { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .modal-header, .contenido { padding-left: 16px; padding-right: 16px; }
+}
+
+/* Contabilidad: el descuento se pide (lo aprueba un administrador en Solicitudes) */
+.solicitud-en-curso { display: flex; align-items: center; gap: 6px; flex-basis: 100%; margin: 0; padding: 8px 12px;
+                      border-radius: 8px; background: #fef3c7; color: #92400e; font-size: 13px; font-weight: 600; }
+.motivo-descuento { flex-basis: 100%; }
+.motivo-descuento textarea { padding: 8px 10px; border: 1px solid #cbd5e1; border-radius: 8px; font: inherit; font-size: 14px; resize: vertical; }
+.motivo-descuento .btn-primario { align-self: flex-end; }
+
+/* Cobro recién cobrado / anulado: destello breve */
+.fila-actualizada td { animation: destello 2.4s ease-out; }
+@keyframes destello { 0%, 30% { background-color: #dcfce7; } 100% { background-color: transparent; } }
+@media (prefers-reduced-motion: reduce) { .fila-actualizada td { animation: none; background-color: #f0fdf4; } }
+
+.btn-pago-total { display: inline-flex; align-items: center; gap: 6px; padding: 8px 14px; border: none; border-radius: 8px;
+                  background: #15803d; color: #fff; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; }
+.btn-pago-total:hover { background: #166534; }
+.btn-pago-total mat-icon { font-size: 18px; width: 18px; height: 18px; }
+
+.tabla-cobros .sub { display: block; font-size: 12px; color: #15803d; }
+.btn-detalle:hover:not(:disabled) { background: #eff6ff; color: #1d4ed8; }
+.campo-concepto { flex: 1 1 220px; }
+
+/* Hermanos (comparten apoderado): acceso directo a su cuenta */
+.hermanos { padding: 10px 14px; border-radius: 10px; background: #fdf2f8; border: 1px solid #fbcfe8; }
+.hermanos h3 { display: flex; align-items: center; gap: 6px; margin: 0 0 6px; font-size: 13.5px; color: #831843; }
+.hermanos h3 mat-icon { font-size: 18px; width: 18px; height: 18px; }
+.hermanos ul { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 4px; }
+.hermanos li { display: flex; justify-content: space-between; align-items: center; gap: 10px; font-size: 13.5px; color: #3f3f46; }
+.hermanos small { color: #64748b; }
+.link-hermano { padding: 0; border: none; background: none; color: #9d174d; font: inherit; font-weight: 700; text-decoration: underline; cursor: pointer; }

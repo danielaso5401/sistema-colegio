@@ -93,7 +93,7 @@ export class HorarioModal implements OnInit {
   cargarCatalogo(): void {
     this.cargando = true;
     this.errorCatalogo = '';
-    this.cdr.detectChanges();
+    this.cdr.markForCheck(); // seguro también si se llama desde el constructor
     forkJoin({
       asignaciones: this.horarioService.listarAsignaciones(),
       aulas: this.horarioService.listarAulas(),

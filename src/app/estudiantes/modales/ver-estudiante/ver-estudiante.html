@@ -192,6 +192,36 @@
       </div>
     </mat-tab>
 
+    <!-- ===================================== -->
+    <!-- TAB 3: HERMANOS (comparten apoderado) -->
+    <!-- ===================================== -->
+    <mat-tab>
+      <ng-template mat-tab-label>
+        <mat-icon class="tab-icon">diversity_3</mat-icon>
+        Hermanos
+        <span class="tab-count" *ngIf="hermanos.length">{{ hermanos.length }}</span>
+      </ng-template>
+
+      <div class="profile-body apoderados-body">
+        <ul class="lista-hermanos" *ngIf="hermanos.length; else sinHermanos">
+          <li *ngFor="let h of hermanos">
+            <div class="apoderado-avatar">{{ (h.nombres || '?').charAt(0) }}</div>
+            <div>
+              <strong>{{ nombreHermano(h) }}</strong>
+              <span>{{ h.codigo || 'Sin código' }} · {{ ubicacionHermano(h) }}</span>
+              <small>Apoderado en común: {{ h.apoderado }}</small>
+            </div>
+          </li>
+        </ul>
+        <ng-template #sinHermanos>
+          <div class="empty-apoderados">
+            <mat-icon>diversity_3</mat-icon>
+            <p>No tiene hermanos registrados en el colegio. Se reconocen cuando comparten apoderado (mismo DNI).</p>
+          </div>
+        </ng-template>
+      </div>
+    </mat-tab>
+
   </mat-tab-group>
 
   <div class="profile-footer">

@@ -72,4 +72,11 @@ describe('Home (inicio de quienes no son administradores)', () => {
     expect(fixture.componentInstance.esDocente).toBe(false);
     expect((fixture.nativeElement.textContent as string)).not.toContain('Tu día a día');
   });
+
+  it('muestra el escudo del colegio en la bienvenida', () => {
+    const fixture = crear(AlcanceFiltros.sinRestriccion(), []);
+    const escudo = fixture.nativeElement.querySelector('.bienvenida .escudo img');
+    expect(escudo?.getAttribute('src')).toContain('logo_colegio');
+    expect(escudo?.getAttribute('alt')).toBe('Escudo del colegio');
+  });
 });

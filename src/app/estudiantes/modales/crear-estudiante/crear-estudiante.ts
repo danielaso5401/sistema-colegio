@@ -10,7 +10,8 @@ import Swal from 'sweetalert2';
 
 import { AcademicoService } from '../../../services/academico';
 import { StudentService } from '../../../services/student';
-import { EnrollmentService } from '../../../services/enrollment';
+import { ApoderadosPorDni } from '../../apoderados-por-dni';
+import { EnrollmentService, avisoCobrosGenerados } from '../../../services/enrollment';
 import { CatalogoGrado, CatalogoNivel, CatalogoPeriodo, CatalogoSeccion } from '../../../models/academico.model';
 import { EstadoMatricula, MatriculaPayload } from '../../../models/enrollment.model';
 import { mensajeErrorHttp, notificarErrorCarga } from '../../../shared/notificar-error';
@@ -38,6 +39,8 @@ export class CrearEstudiante implements OnInit {
 
   private academicoService = inject(AcademicoService);
   private studentService = inject(StudentService);
+  /** DNI de apoderado ya registrado: se avisa y se reutiliza (quedan como hermanos). */
+  readonly apoderadosPorDni = new ApoderadosPorDni(this.studentService, () => this.cdr.markForCheck(), undefined);
   private enrollmentService = inject(EnrollmentService);
   private cdr = inject(ChangeDetectorRef);
 
@@ -136,7 +139,7 @@ export class CrearEstudiante implements OnInit {
   cargarCatalogo(): void {
     this.cargandoCatalogo = true;
     this.errorCatalogo = '';
-    this.cdr.detectChanges();
+    this.cdr.markForCheck(); // seguro también si se llama desde el constructor
     forkJoin({
       niveles: this.academicoService.getNiveles(),
       periodos: this.academicoService.getPeriodos(),
@@ -425,15 +428,17 @@ export class CrearEstudiante implements OnInit {
     }
 
     this.enrollmentService.crear(matricula).subscribe({
-      next: () => {
+      next: (resp) => {
         this.guardando = false;
         this.cdr.detectChanges();
+        // Si quedó MATRICULADO se avisa qué cobros se le generaron (o que falta el plan de costos).
+        const cobros = avisoCobrosGenerados(resp);
         Swal.fire({
-          icon: 'success',
-          title: 'Estudiante registrado y matriculado',
-          text: 'El estudiante, sus apoderados y su matrícula se guardaron correctamente.',
-          timer: 2500,
-          showConfirmButton: false
+          icon: cobros?.sinPlan ? 'warning' : 'success',
+          title: matricula.estado === 'MATRICULADO' ? 'Estudiante registrado y matriculado' : 'Estudiante registrado',
+          text: ['El estudiante, sus apoderados y su matrícula se guardaron correctamente.', cobros?.texto].filter(Boolean).join(' '),
+          timer: cobros ? undefined : 2500,
+          showConfirmButton: !!cobros
         });
         this.dialogRef.close(true);
       },

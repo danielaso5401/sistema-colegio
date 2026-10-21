@@ -16,6 +16,7 @@ import { MatDialog } from '@angular/material/dialog';
 import Swal from 'sweetalert2';
 import { CambiarPassword } from '../cambiar-password/cambiar-password';
 import { MENU_ITEMS } from '../menu-items';
+import { SolicitudService } from '../../services/solicitud';
 
 @Component({
   selector: 'app-navbar',
@@ -53,10 +54,14 @@ export class Navbar implements OnInit {
     private cdr: ChangeDetectorRef,
     private destroyRef: DestroyRef,
     private configuracionService: ConfiguracionService,
-    private dialog: MatDialog
+    private dialog: MatDialog,
+    private solicitudService: SolicitudService
   ) {}
 
-  // ===== Usuario en sesión (parte inferior del menú) =====
+  /** Solicitudes por resolver (solo ADMIN): contador junto a «Solicitudes» en el menú. */
+  solicitudesPendientes = 0;
+
+  // ===== Usuario en sesión (tarjeta arriba del menú) =====
   nombreUsuario = '';
   username = '';
   rolUsuario = '';
@@ -100,7 +105,15 @@ export class Navbar implements OnInit {
     // Cambio de pantalla (no la primera carga): el foco pasa al contenido nuevo.
     this.router.events
       .pipe(filter((e): e is NavigationEnd => e instanceof NavigationEnd), skip(1), takeUntilDestroyed(this.destroyRef))
-      .subscribe(() => setTimeout(() => this.enfocarContenido()));
+      .subscribe(() => {
+        setTimeout(() => this.enfocarContenido());
+        if (this.accesoService.esAdmin) this.solicitudService.actualizarPendientes();
+      });
+
+    this.solicitudService.pendientes$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(n => {
+      this.solicitudesPendientes = n;
+      this.cdr.markForCheck();
+    });
 
     this.breakpointObserver.observe('(max-width: 1023.98px)')
       .pipe(takeUntilDestroyed(this.destroyRef))
@@ -114,6 +127,7 @@ export class Navbar implements OnInit {
       next: (data) => {
         this.modulosPermitidos = data.sin_restricciones ? null : (data.modulos_permitidos ?? []);
         this.modulosBloqueados = data.modulos_bloqueados ?? [];
+        if (this.accesoService.esAdmin) this.solicitudService.actualizarPendientes();
       },
       error: (err) => console.error('No se pudieron cargar los permisos del menú', err)
     });

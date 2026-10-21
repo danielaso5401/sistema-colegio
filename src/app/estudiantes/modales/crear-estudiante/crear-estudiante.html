@@ -160,7 +160,7 @@
 
                 <div class="form-group-modern full-width">
                   <label class="section-divider-label">Matrícula (opcional)</label>
-                  <p class="field-hint">Si completas Nivel, Grado, Sección y Período, el estudiante quedará matriculado automáticamente al guardar.</p>
+                  <p class="field-hint">Si completas Nivel, Grado, Sección y Período, el estudiante quedará matriculado al guardar y se generarán sus cobros de matrícula y pensiones según el plan de costos del período.</p>
                 </div>
 
                 <div class="form-group-modern">
@@ -262,11 +262,21 @@
 
                 <div class="form-group">
                   <label [for]="'f-crear-estudiante-16-' + i">DNI *</label>
-                  <input [id]="'f-crear-estudiante-16-' + i" type="text" maxlength="8" [(ngModel)]="padre.dni" name="dni{{i}}" required pattern="[0-9]{8}"
+                  <input [id]="'f-crear-estudiante-16-' + i" type="text" maxlength="8" [(ngModel)]="padre.dni" name="dni{{i}}" required pattern="[0-9]{8}" (ngModelChange)="apoderadosPorDni.buscar(padre)"
                          #dniCtrl="ngModel" [class.input-invalid]="dniCtrl.invalid && dniCtrl.touched">
                   <span class="field-error" *ngIf="dniCtrl.invalid && dniCtrl.touched">
                     {{ dniCtrl.errors?.['required'] ? 'El DNI es obligatorio.' : 'Debe tener 8 dígitos numéricos.' }}
                   </span>
+                </div>
+
+                <div class="form-group full-width aviso-apoderado" *ngIf="apoderadosPorDni.de(padre) as encontrado" role="status">
+                  <mat-icon aria-hidden="true">family_restroom</mat-icon>
+                  <div>
+                    <strong>Este DNI ya está registrado: {{ encontrado.apoderado?.nombres }} {{ encontrado.apoderado?.apellidos }}</strong>
+                    <span *ngIf="encontrado.alumnos.length">Es apoderado de {{ apoderadosPorDni.alumnos(padre) }}.</span>
+                    <span>Al guardar se usará el mismo apoderado{{ encontrado.alumnos.length ? ' y quedarán registrados como hermanos' : '' }}.</span>
+                  </div>
+                  <button type="button" class="link-completar" (click)="apoderadosPorDni.completar(padre)">Completar con sus datos</button>
                 </div>
 
                 <div class="form-group">

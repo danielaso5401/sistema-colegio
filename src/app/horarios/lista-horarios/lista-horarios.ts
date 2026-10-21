@@ -1,4 +1,4 @@
-import { ChangeDetectorRef, Component, HostListener, OnInit, inject } from '@angular/core';
+import { ChangeDetectorRef, Component, DestroyRef, HostListener, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { MatIconModule } from '@angular/material/icon';
@@ -175,6 +175,7 @@ export class ListaHorarios implements OnInit {
 
   ngOnInit(): void {
     this.filasIndices = Array.from({ length: this.totalFilas }, (_, i) => i);
+    this.iniciarReloj();
     this.cargarCatalogo();
     this.cargarDatos();
     this.accesoService.cargar().subscribe(() => this.cdr.detectChanges());
@@ -377,13 +378,79 @@ export class ListaHorarios implements OnInit {
     return `${h.toString().padStart(2, '0')}:${m.toString().padStart(2, '0')}`;
   }
 
-  // Línea de "ahora" (como en Google Calendar), solo si hoy es un día visible y está en rango
-  get lineaAhora(): { top: number; diaIndex: number } | null {
-    const ahora = new Date();
+  // ===== Ahora: línea, columna de hoy y clase en curso =====
+
+  private destroyRef = inject(DestroyRef);
+  /** Hora de referencia. Sin zone.js la vista no se refresca sola: el reloj la avanza cada 30 s. */
+  ahora = new Date();
+
+  private iniciarReloj(): void {
+    const timer = setInterval(() => {
+      this.ahora = new Date();
+      this.cdr.markForCheck();
+    }, 30_000);
+    this.destroyRef.onDestroy(() => clearInterval(timer));
+  }
+
+  /** Día de la semana de hoy en la grilla (null el domingo). */
+  get diaHoy(): DiaSemana | null {
     const mapaDias: Record<number, DiaSemana> = {
       1: 'LUNES', 2: 'MARTES', 3: 'MIERCOLES', 4: 'JUEVES', 5: 'VIERNES', 6: 'SABADO'
     };
-    const diaActual = mapaDias[ahora.getDay()];
+    return mapaDias[this.ahora.getDay()] ?? null;
+  }
+
+  /** "HH:MM" de ahora, comparable con hora_inicio / hora_fin. */
+  private get horaAhora(): string {
+    return `${String(this.ahora.getHours()).padStart(2, '0')}:${String(this.ahora.getMinutes()).padStart(2, '0')}`;
+  }
+
+  /** Solo en la vista por profesor: la clase que está dando en este momento. */
+  esClaseEnCurso(b: BloqueHorario): boolean {
+    if (this.modoVista !== 'profesor' || b.dia_semana !== this.diaHoy) return false;
+    const hora = this.horaAhora;
+    return this.formatearHora(b.hora_inicio) <= hora && hora < this.formatearHora(b.hora_fin);
+  }
+
+  get claseEnCurso(): BloqueHorario | null {
+    return this.bloquesVisibles.find(b => this.esClaseEnCurso(b)) ?? null;
+  }
+
+  /** La siguiente clase de hoy (si no hay una en curso o para mostrar qué sigue). */
+  get proximaClase(): BloqueHorario | null {
+    if (this.modoVista !== 'profesor' || !this.diaHoy) return null;
+    const hora = this.horaAhora;
+    return this.bloquesVisibles
+      .filter(b => b.dia_semana === this.diaHoy && this.formatearHora(b.hora_inicio) > hora)
+      .sort((a, b) => a.hora_inicio.localeCompare(b.hora_inicio))[0] ?? null;
+  }
+
+  /** Clases que tuvo o tiene hoy (para decir "hoy no tiene clases" vs "ya terminó"). */
+  get clasesDeHoy(): number {
+    return this.bloquesVisibles.filter(b => b.dia_semana === this.diaHoy).length;
+  }
+
+  minutosParaFin(b: BloqueHorario): number {
+    const [h, m] = this.formatearHora(b.hora_fin).split(':').map(Number);
+    return h * 60 + m - (this.ahora.getHours() * 60 + this.ahora.getMinutes());
+  }
+
+  minutosParaInicio(b: BloqueHorario): number {
+    const [h, m] = this.formatearHora(b.hora_inicio).split(':').map(Number);
+    return h * 60 + m - (this.ahora.getHours() * 60 + this.ahora.getMinutes());
+  }
+
+  /** "25 min" o "1 h 10 min". */
+  duracion(minutos: number): string {
+    const h = Math.floor(minutos / 60);
+    const m = minutos % 60;
+    return h ? `${h} h${m ? ` ${m} min` : ''}` : `${m} min`;
+  }
+
+  // Línea de "ahora" (como en Google Calendar), solo si hoy es un día visible y está en rango
+  get lineaAhora(): { top: number; diaIndex: number } | null {
+    const ahora = this.ahora;
+    const diaActual = this.diaHoy;
     if (!diaActual) return null;
 
     const minutos = (ahora.getHours() - this.HORA_INICIO) * 60 + ahora.getMinutes();

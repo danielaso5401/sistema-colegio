@@ -45,6 +45,9 @@ import { Paginador } from '../../shared/paginador/paginador';
 import { EstadoGrilla } from '../../shared/estado-grilla/estado-grilla';
 import { mensajeErrorHttp, notificarErrorAccion, notificarErrorCarga } from '../../shared/notificar-error';
 import { AlcanceDocenteService, AlcanceFiltros } from '../../services/alcance-docente';
+import { AccesoService } from '../../services/acceso';
+import { SolicitudService } from '../../services/solicitud';
+import { Solicitud } from '../../models/solicitud.model';
 
 const NOTA_APROBATORIA = 11;
 
@@ -81,6 +84,8 @@ export class ListaNotas implements OnInit {
   private realtime = inject(NotaRealtimeService);
   private dialog = inject(MatDialog);
   private alcanceDocente = inject(AlcanceDocenteService);
+  private accesoService = inject(AccesoService);
+  private solicitudService = inject(SolicitudService);
 
   // Un DOCENTE solo ve en los filtros sus grados / secciones / cursos (y las secciones que tutorea,
   // para consultar notas en solo lectura). Otros roles: sin restricción.
@@ -105,6 +110,9 @@ export class ListaNotas implements OnInit {
   // true si el acta de este grupo ya está cerrada: las notas quedan de solo lectura
   actaCerrada = false;
   cerrandoActa = false;
+  /** Última solicitud de reapertura del docente para este grupo (null si nunca pidió). */
+  solicitudReapertura: Solicitud | null = null;
+  enviandoSolicitud = false;
 
   // Tiempo real (WebSocket): estado de la conexión y filas recién actualizadas por otro cliente
   estadoConexion: EstadoConexion = 'desconectado';
@@ -625,6 +633,7 @@ export class ListaNotas implements OnInit {
         registros.forEach(r => this.filasForm.push(this.crearFilaForm(r)));
 
         this.cdr.detectChanges();
+        this.cargarSolicitudReapertura();
       },
       error: (err) => {
         this.cargandoGrupo = false;
@@ -698,14 +707,120 @@ export class ListaNotas implements OnInit {
     };
   }
 
+  // ===== Reabrir un acta cerrada: lo pide el docente del curso y lo aprueba un ADMIN =====
+
+  /** Solo el docente que dicta el curso en esta sección (no el tutor en solo lectura). */
+  get puedeSolicitarReapertura(): boolean {
+    return this.actaCerrada && this.seccionEsUnica && !this.todoSoloLectura && this.accesoService.esDocente;
+  }
+
+  get reaperturaPendiente(): boolean {
+    return this.solicitudReapertura?.estado === 'PENDIENTE';
+  }
+
+  private esDeEsteGrupo(s: Solicitud): boolean {
+    const p = this.parametrosActa();
+    const d = s.datos;
+    return d['id_curso'] === p.id_curso && d['id_periodo'] === p.id_periodo && d['id_grado'] === p.id_grado
+      && d['id_seccion'] === p.id_seccion && d['bimestre'] === p.bimestre;
+  }
+
+  private cargarSolicitudReapertura(): void {
+    this.solicitudReapertura = null;
+    if (!this.puedeSolicitarReapertura) return;
+    this.solicitudService.mias({ tipo: 'REABRIR_ACTA' }).subscribe({
+      next: (resp) => {
+        // Vienen de la más reciente a la más antigua: la primera del grupo es la vigente.
+        this.solicitudReapertura = (resp.data ?? []).find(s => this.esDeEsteGrupo(s)) ?? null;
+        this.cdr.detectChanges();
+      },
+      error: () => {}, // sin el historial igual se puede pedir; el backend evita duplicados
+    });
+  }
+
+  solicitarReapertura(): void {
+    if (!this.puedeSolicitarReapertura || this.enviandoSolicitud) return;
+    Swal.fire({
+      icon: 'question',
+      title: '¿Pedir que se reabra el acta?',
+      text: `${this.cursoSeleccionadoNombre} · ${this.bimestreSeleccionadoNombre}. Un administrador revisará el pedido; si lo aprueba podrás corregir las notas y volver a cerrar el acta.`,
+      input: 'textarea',
+      inputLabel: 'Motivo (qué necesitas corregir)',
+      inputPlaceholder: 'Ej.: Registré mal la nota del examen de dos alumnos.',
+      inputAttributes: { maxlength: '500' },
+      inputValidator: (valor) => (valor ?? '').trim().length >= 10 ? null : 'Explica el motivo (al menos 10 caracteres).',
+      showCancelButton: true,
+      confirmButtonText: 'Enviar solicitud',
+      cancelButtonText: 'Cancelar',
+    }).then(r => {
+      if (!r.isConfirmed) return;
+      this.enviandoSolicitud = true;
+      this.cdr.detectChanges();
+      this.solicitudService.solicitarReapertura(this.parametrosActa(), r.value).subscribe({
+        next: (resp) => {
+          this.enviandoSolicitud = false;
+          this.solicitudReapertura = resp.data;
+          this.cdr.detectChanges();
+          Swal.fire({ icon: 'success', title: 'Solicitud enviada', text: 'Te avisaremos aquí cuando un administrador la resuelva.', timer: 2600, showConfirmButton: false });
+        },
+        error: (err) => {
+          this.enviandoSolicitud = false;
+          this.cdr.detectChanges();
+          notificarErrorAccion(err, 'No se pudo enviar la solicitud');
+        },
+      });
+    });
+  }
+
+  cancelarSolicitudReapertura(): void {
+    const s = this.solicitudReapertura;
+    if (!s || !this.reaperturaPendiente || this.enviandoSolicitud) return;
+    this.enviandoSolicitud = true;
+    this.cdr.detectChanges();
+    this.solicitudService.cancelar(s.id_solicitud).subscribe({
+      next: (resp) => {
+        this.enviandoSolicitud = false;
+        this.solicitudReapertura = resp.data;
+        this.cdr.detectChanges();
+      },
+      error: (err) => {
+        this.enviandoSolicitud = false;
+        this.cdr.detectChanges();
+        notificarErrorAccion(err, 'No se pudo cancelar la solicitud');
+      },
+    });
+  }
+
   // Cerrar solo tiene sentido si el grupo está completo: el backend lo vuelve a validar
   get puedeCerrarActa(): boolean {
-    return this.seccionEsUnica
-      && this.configurada
-      && !this.actaCerrada
-      && !this.todoSoloLectura
-      && this.filasForm.length > 0
-      && this.filasForm.controls.every(f => this.promedioFila(f) !== null);
+    return !this.actaCerrada && !this.todoSoloLectura && this.motivoSinCierre === null;
+  }
+
+  /** Tiene nota en todas las evaluaciones del esquema (las configuradas o, si no hay, EC1, EC2 y EXAMEN). */
+  filaCompleta(fila: AbstractControl): boolean {
+    return this.componentesActuales.every(c => {
+      const nota = this.notaCtrl(fila, c.codigo)?.value?.nota;
+      return nota !== null && nota !== undefined && nota !== '';
+    });
+  }
+
+  /** Alumnos (de las secciones que dicta) a los que les falta alguna nota del esquema. */
+  get alumnosSinNotaCompleta(): number {
+    return this.filasForm.controls.filter(f => !f.value.solo_lectura && !this.filaCompleta(f)).length;
+  }
+
+  /**
+   * Por qué todavía no se puede cerrar el acta (null si ya se puede). Se muestra escrito junto al
+   * botón: un botón deshabilitado no muestra su tooltip, así que el motivo no se veía.
+   */
+  get motivoSinCierre(): string | null {
+    if (!this.seccionEsUnica) return 'Elige una sola sección para cerrar su acta.';
+    if (this.filasForm.length === 0) return 'No hay alumnos matriculados en esta sección.';
+    const faltan = this.alumnosSinNotaCompleta;
+    if (faltan > 0) return `Faltan notas de ${faltan} alumno${faltan === 1 ? '' : 's'}.`;
+    // El backend cierra con las notas guardadas: lo escrito y no guardado no contaría.
+    if (this.filasForm.dirty) return 'Guarda las notas antes de cerrar el acta.';
+    return null;
   }
 
   cerrarActa(): void {
@@ -714,7 +829,10 @@ export class ListaNotas implements OnInit {
     Swal.fire({
       icon: 'warning',
       title: '¿Cerrar el acta?',
-      text: 'Una vez cerrada, las notas de este grupo no podrán modificarse ni eliminarse.',
+      text: this.configurada
+        ? 'Una vez cerrada, las notas de este grupo no podrán modificarse ni eliminarse.'
+        : 'Se cerrará con las evaluaciones por defecto (promedio simple de EC1, EC2 y Examen). Una vez cerrada, las notas '
+          + 'no podrán modificarse y ya no se podrán configurar pesos para este curso y bimestre.',
       showCancelButton: true,
       confirmButtonText: 'Sí, cerrar acta',
       cancelButtonText: 'Cancelar'

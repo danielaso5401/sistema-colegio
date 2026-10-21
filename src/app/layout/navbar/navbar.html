@@ -4,9 +4,23 @@
 <mat-sidenav-container class="container">
 
   <mat-sidenav #menu [mode]="esMovil ? 'over' : 'side'" [(opened)]="isOpen" class="sidenav">
-    <div class="logo-container">
-      <img src="assets/images/logo_colegio.png" alt="Escudo del colegio" class="logo">
-    </div>
+    <!-- Usuario en sesión: arriba del menú, a la vista -->
+    <section class="perfil" aria-label="Usuario en sesión">
+      <div class="perfil-avatar" aria-hidden="true">{{ iniciales }}</div>
+      <div class="perfil-datos">
+        <span class="perfil-nombre" [attr.title]="nombreUsuario || username">{{ nombreUsuario || username }}</span>
+        <span class="perfil-usuario">&#64;{{ username }}</span>
+        <span class="perfil-rol" *ngIf="rolUsuario">{{ rolUsuario }}</span>
+      </div>
+      <div class="perfil-acciones">
+        <button type="button" class="perfil-accion" (click)="cambiarPassword()" aria-label="Cambiar contraseña" title="Cambiar contraseña">
+          <mat-icon>lock_reset</mat-icon>
+        </button>
+        <button type="button" class="perfil-accion perfil-salir" (click)="logout()" aria-label="Cerrar sesión" title="Cerrar sesión">
+          <mat-icon>logout</mat-icon>
+        </button>
+      </div>
+    </section>
 
     <nav class="menu-nav" aria-label="Menú principal">
     
@@ -21,31 +35,9 @@
             (click)="cerrarSiMovil()">
       <mat-icon>{{ item.icon }}</mat-icon>
       <span>{{ item.label }}</span>
+      <span class="menu-contador" *ngIf="item.id === 'solicitudes' && solicitudesPendientes > 0"
+            [attr.aria-label]="solicitudesPendientes + ' pendientes'">{{ solicitudesPendientes }}</span>
     </button>
-
-    <!-- Parte inferior: usuario en sesión y cerrar sesión -->
-    <div class="menu-pie">
-      <div class="menu-separador menu-item" [style.--i]="menuItemsVisibles.length"></div>
-
-      <div class="usuario-sesion menu-item" [style.--i]="menuItemsVisibles.length + 1"
-           [attr.title]="(nombreUsuario || username) + ' (@' + username + ')'">
-        <div class="usuario-avatar" aria-hidden="true">{{ iniciales }}</div>
-        <div class="usuario-datos">
-          <span class="usuario-nombre">{{ nombreUsuario || username }}</span>
-          <span class="usuario-username">&#64;{{ username }}<ng-container *ngIf="rolUsuario"> · {{ rolUsuario }}</ng-container></span>
-        </div>
-      </div>
-
-      <button mat-button class="menu-item" [style.--i]="menuItemsVisibles.length + 2" (click)="cambiarPassword()">
-        <mat-icon>lock_reset</mat-icon>
-        <span>Cambiar contraseña</span>
-      </button>
-
-      <button mat-button class="menu-logout menu-item" [style.--i]="menuItemsVisibles.length + 3" (click)="logout()">
-        <mat-icon>logout</mat-icon>
-        <span>Cerrar sesión</span>
-      </button>
-    </div>
     </nav>
   </mat-sidenav>
 
@@ -60,7 +52,11 @@
         <mat-icon class="menu-icon icono-cerrar">close</mat-icon>
       </button>
 
-      <span class="title">Sistema Escolar</span>
+      <!-- Marca de la aplicación (el escudo del colegio va en la cabecera del inicio / dashboard) -->
+      <a class="marca" [routerLink]="rutaInicio" aria-label="EduSistem, ir al inicio">
+        <span class="marca-icono" aria-hidden="true"><mat-icon>school</mat-icon></span>
+        <span class="title">EduSistem</span>
+      </a>
     </mat-toolbar>
     </header>
 

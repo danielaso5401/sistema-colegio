@@ -3,6 +3,7 @@ import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 
 import { environment } from '../../environments/environment';
+import { ApoderadoPorDni, Hermano } from '../models/hermano.model';
 
 @Injectable({
   providedIn: 'root'
@@ -44,6 +45,17 @@ export class StudentService {
   // POST /academic/students/with-guardians/ -> crea el estudiante junto con sus apoderados (mismo patrón que teachers/with-assignments/)
   crearConApoderados(payload: any): Observable<any> {
     return this.http.post(`${this.api}with-guardians/`, payload);
+  }
+
+  // GET /academic/students/siblings/ -> {id_estudiante: hermanos}: alumnos que comparten apoderado
+  // (o DNI de apoderado). Solo vienen los que tienen hermanos.
+  hermanos(): Observable<Record<string, Hermano[]>> {
+    return this.http.get<Record<string, Hermano[]>>(`${this.api}siblings/`);
+  }
+
+  // GET /academic/students/guardian-by-dni/?dni= -> si ese DNI ya es de un apoderado: sus datos y alumnos
+  apoderadoPorDni(dni: string): Observable<ApoderadoPorDni> {
+    return this.http.get<ApoderadoPorDni>(`${this.api}guardian-by-dni/`, { params: { dni } });
   }
 
   // GET /academic/students/{id}/guardians/ -> apoderados de un estudiante ya creado

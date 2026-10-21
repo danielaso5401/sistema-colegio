@@ -1,0 +1,194 @@
+<div class="modal-container">
+
+  <div class="modal-header">
+    <div class="alumno">
+      <div class="avatar" aria-hidden="true">
+        <img *ngIf="cuenta?.foto; else iniciales" [src]="cuenta!.foto" alt="">
+        <ng-template #iniciales>{{ (cuenta?.apellidos || '?').charAt(0) }}</ng-template>
+      </div>
+      <div>
+        <h2 id="titulo-dialogo">{{ cuenta ? nombre : 'Estado de cuenta' }}</h2>
+        <p *ngIf="cuenta">
+          {{ cuenta.codigo || 'Sin código' }} · {{ data.gradoSeccion }}
+          <span class="chip-matricula" *ngIf="cuenta.estado_matricula !== 'MATRICULADO'">{{ cuenta.estado_matricula | titlecase }}</span>
+        </p>
+      </div>
+    </div>
+    <button class="btn-close" type="button" aria-label="Cerrar" (click)="cerrar()">
+      <mat-icon>close</mat-icon>
+    </button>
+  </div>
+
+  <div class="contenido">
+    <app-estado-formulario [cargando]="cargando && !cuenta" [error]="error" texto="Cargando estado de cuenta..."
+                           (reintentar)="cargar()"></app-estado-formulario>
+
+    <ng-container *ngIf="cuenta">
+      <!-- Totales -->
+      <div class="totales">
+        <div class="total"><span>Total del año</span><strong>S/ {{ cuenta.total | number:'1.2-2' }}</strong></div>
+        <div class="total total-ok"><span>Pagado</span><strong>S/ {{ cuenta.pagado | number:'1.2-2' }}</strong></div>
+        <div class="total"><span>Pendiente</span><strong>S/ {{ cuenta.pendiente | number:'1.2-2' }}</strong></div>
+        <div class="total" [class.total-alerta]="cuenta.vencido > 0">
+          <span>Vencido</span><strong>S/ {{ cuenta.vencido | number:'1.2-2' }}</strong>
+        </div>
+      </div>
+      <div class="avance" role="progressbar" [attr.aria-valuenow]="avance" aria-valuemin="0" aria-valuemax="100"
+           [attr.aria-label]="'Pagado ' + avance + '% del total'">
+        <div class="avance-barra" [style.width.%]="avance"></div>
+      </div>
+
+      <section class="hermanos" *ngIf="cuenta.hermanos?.length" aria-labelledby="titulo-hermanos">
+        <h3 id="titulo-hermanos"><mat-icon aria-hidden="true">family_restroom</mat-icon> Hermanos en el colegio</h3>
+        <ul>
+          <li *ngFor="let h of cuenta.hermanos">
+            <span><strong>{{ h.nombre }}</strong> · {{ h.grado_seccion || 'Sin matrícula' }}</span>
+            <button type="button" class="link-hermano" *ngIf="h.id_matricula && data.verHermano; else sinCuenta" (click)="verCuentaDeHermano(h)"
+                    [attr.aria-label]="'Ver estado de cuenta de ' + h.nombre">Ver su cuenta</button>
+            <ng-template #sinCuenta><small>Sin matrícula en este período</small></ng-template>
+          </li>
+        </ul>
+      </section>
+
+      <!-- Descuento especial (rango del plan de costos) -->
+      <section class="descuento" *ngIf="cuenta.plan && hayPensionesPendientes" aria-labelledby="titulo-descuento">
+        <div class="descuento-texto">
+          <h3 id="titulo-descuento">Descuento especial</h3>
+          <p *ngIf="esAdmin">
+            Permitido entre {{ cuenta.plan.descuento_minimo }}% y {{ cuenta.plan.descuento_maximo }}% (0 lo quita).
+            Se aplica a las pensiones pendientes.
+          </p>
+          <p *ngIf="!esAdmin">
+            Permitido entre {{ cuenta.plan.descuento_minimo }}% y {{ cuenta.plan.descuento_maximo }}%. Se envía como
+            solicitud: lo aprueba un administrador y entonces se aplica a las pensiones pendientes.
+          </p>
+        </div>
+        <p class="solicitud-en-curso" *ngIf="!esAdmin && solicitudDescuento" role="status">
+          <mat-icon aria-hidden="true">hourglass_top</mat-icon>
+          Pediste {{ solicitudDescuento.datos['porcentaje'] | number:'1.0-2' }}% el {{ solicitudDescuento.created_at | date:'dd/MM/yyyy' }}:
+          espera la aprobación de un administrador.
+        </p>
+        <div class="descuento-form" *ngIf="esAdmin || !solicitudDescuento">
+          <label for="pct-descuento">Porcentaje</label>
+          <div class="input-sufijo">
+            <input id="pct-descuento" type="number" min="0" [max]="cuenta.plan.descuento_maximo" step="0.5"
+                   [(ngModel)]="porcentaje" [disabled]="aplicandoDescuento"
+                   [attr.aria-invalid]="!porcentajeValido"
+                   aria-describedby="vista-descuento">
+            <span>%</span>
+          </div>
+          <span id="vista-descuento" class="vista" [class.vista-error]="!porcentajeValido">
+            <ng-container *ngIf="porcentajeValido; else fueraRango">
+              Pensión S/ {{ cuenta.plan.monto_pension | number:'1.2-2' }} → <strong>S/ {{ pensionConDescuento | number:'1.2-2' }}</strong>
+            </ng-container>
+            <ng-template #fueraRango>Fuera del rango del plan</ng-template>
+          </span>
+          <button type="button" class="btn-primario" *ngIf="esAdmin" (click)="aplicarDescuento()"
+                  [disabled]="aplicandoDescuento || !porcentajeValido || descuentoSinCambios">
+            <mat-spinner *ngIf="aplicandoDescuento" diameter="16"></mat-spinner>
+            {{ aplicandoDescuento ? 'Aplicando...' : 'Aplicar' }}
+          </button>
+        </div>
+        <div class="campo motivo-descuento" *ngIf="!esAdmin && !solicitudDescuento">
+          <label for="motivo-descuento">Motivo del descuento</label>
+          <textarea id="motivo-descuento" rows="2" maxlength="500" [(ngModel)]="motivoDescuento" [disabled]="aplicandoDescuento"
+                    placeholder="Ej.: Tres hermanos estudian en el colegio."></textarea>
+          <button type="button" class="btn-primario" (click)="solicitarDescuento()"
+                  [disabled]="aplicandoDescuento || !puedeSolicitarDescuento">
+            <mat-spinner *ngIf="aplicandoDescuento" diameter="16"></mat-spinner>
+            {{ aplicandoDescuento ? 'Enviando...' : 'Solicitar descuento' }}
+          </button>
+        </div>
+        <p class="error" role="alert" *ngIf="errorDescuento">{{ errorDescuento }}</p>
+      </section>
+      <p class="aviso-sin-plan" *ngIf="!cuenta.plan">
+        <mat-icon aria-hidden="true">info</mat-icon>
+        El nivel de este alumno no tiene plan de costos en el período: defínelo en Períodos académicos para usar el descuento especial.
+      </p>
+
+      <!-- Cobros -->
+      <div class="cobros-cabecera">
+        <h3>Cobros</h3>
+        <button type="button" class="btn-pago-total" *ngIf="acceso.puedeCobrar && pendientes.length > 1" (click)="pagoTotal()">
+          <mat-icon aria-hidden="true">done_all</mat-icon> Pago total
+        </button>
+        <button type="button" class="btn-secundario" *ngIf="esAdmin && !agregando" (click)="agregando = true">
+          <mat-icon>add</mat-icon> Agregar cobro
+        </button>
+      </div>
+
+      <form class="form-otro" *ngIf="esAdmin && agregando" (ngSubmit)="guardarOtro()" aria-label="Agregar otro cobro">
+        <div class="campo campo-concepto">
+          <label for="otro-concepto">Concepto</label>
+          <input id="otro-concepto" name="descripcion" maxlength="150" [(ngModel)]="otro.descripcion" placeholder="Ej.: Uniforme, Paseo, Taller"
+                 [disabled]="guardandoOtro" [attr.aria-invalid]="!!erroresOtro['descripcion']">
+          <small class="error" *ngIf="erroresOtro['descripcion']">{{ erroresOtro['descripcion'] }}</small>
+        </div>
+        <div class="campo">
+          <label for="otro-monto">Monto (S/)</label>
+          <input id="otro-monto" name="monto" type="number" min="0.01" step="0.01" [(ngModel)]="otro.monto"
+                 [disabled]="guardandoOtro" [attr.aria-invalid]="!!erroresOtro['monto']">
+          <small class="error" *ngIf="erroresOtro['monto']">{{ erroresOtro['monto'] }}</small>
+        </div>
+        <div class="campo">
+          <label for="otro-fecha">Vence</label>
+          <input id="otro-fecha" name="fecha" type="date" [(ngModel)]="otro.fecha_pago"
+                 [disabled]="guardandoOtro" [attr.aria-invalid]="!!erroresOtro['fecha_pago']">
+          <small class="error" *ngIf="erroresOtro['fecha_pago']">{{ erroresOtro['fecha_pago'] }}</small>
+        </div>
+        <div class="form-otro-acciones">
+          <button type="button" class="btn-secundario" (click)="agregando = false; erroresOtro = {}" [disabled]="guardandoOtro">Cancelar</button>
+          <button type="submit" class="btn-primario" [disabled]="guardandoOtro">
+            <mat-spinner *ngIf="guardandoOtro" diameter="16"></mat-spinner>
+            Guardar
+          </button>
+        </div>
+        <p class="error" role="alert" *ngIf="erroresOtro['general']">{{ erroresOtro['general'] }}</p>
+      </form>
+
+      <p class="vacio" *ngIf="cuenta.cobros.length === 0">
+        Este alumno no tiene cobros. Si su nivel tiene plan de costos se generan al matricularlo.
+      </p>
+
+      <div class="tabla-wrapper" *ngIf="cuenta.cobros.length > 0">
+        <table class="tabla-cobros">
+          <caption class="sr-only">Cobros de {{ nombre }}</caption>
+          <thead>
+            <tr><th scope="col">Concepto</th><th scope="col">Vence</th><th scope="col" class="num">Monto</th><th scope="col">Estado</th><th scope="col"><span class="sr-only">Acciones</span></th></tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let c of cuenta.cobros; trackBy: porId" [class.fila-anulada]="c.estado === 'ANULADO'"
+                [class.fila-actualizada]="resaltados.has(c.id_pago)">
+              <td>{{ concepto(c) }}</td>
+              <td>
+                {{ c.fecha_vencimiento ? (c.fecha_vencimiento | date:'dd/MM/yyyy') : '—' }}
+                <span class="sub" *ngIf="c.estado === 'PAGADO' && c.fecha_pago">Pagado el {{ c.fecha_pago | date:'dd/MM/yyyy' }}</span>
+              </td>
+              <td class="num">S/ {{ (c.monto ?? 0) | number:'1.2-2' }}</td>
+              <td><span class="badge" [ngClass]="'badge-' + claseEstado(c)">{{ etiquetaEstado(c) }}</span></td>
+              <td class="acciones">
+                <button type="button" class="btn-cobrar" *ngIf="c.estado === 'PENDIENTE' && acceso.puedeCobrar" (click)="cobrar(c)"
+                        [disabled]="procesando === c.id_pago">
+                  Cobrar
+                </button>
+                <button type="button" class="btn-icono btn-detalle" (click)="verDetalle(c)" [attr.aria-label]="'Ver detalle de ' + concepto(c)"
+                        matTooltip="Ver detalle">
+                  <mat-icon>receipt_long</mat-icon>
+                </button>
+                <button type="button" class="btn-icono" *ngIf="esAdmin && c.estado !== 'ANULADO'" (click)="anular(c)"
+                        [disabled]="procesando === c.id_pago" [attr.aria-label]="'Anular ' + concepto(c)" matTooltip="Anular">
+                  <mat-spinner *ngIf="procesando === c.id_pago" diameter="16"></mat-spinner>
+                  <mat-icon *ngIf="procesando !== c.id_pago">block</mat-icon>
+                </button>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </ng-container>
+  </div>
+
+  <div class="modal-footer">
+    <button type="button" class="btn-secundario" (click)="cerrar()">Cerrar</button>
+  </div>
+</div>

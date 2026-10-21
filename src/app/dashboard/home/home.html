@@ -1,10 +1,11 @@
 <div class="inicio">
 
   <section class="bienvenida">
-    <div>
+    <div class="escudo"><img src="assets/images/logo_colegio.png" alt="Escudo del colegio"></div>
+    <div class="bienvenida-texto">
       <p class="fecha">{{ hoy | date:"EEEE d 'de' MMMM, y":undefined:'es-PE' }}</p>
       <h1>{{ saludo }}{{ nombre ? ', ' + nombre : '' }}</h1>
-      <p class="subtitulo">Bienvenido al Sistema Escolar. Elige a dónde quieres ir.</p>
+      <p class="subtitulo">Bienvenido a EduSistem. Elige a dónde quieres ir.</p>
     </div>
     <span class="chip-rol" *ngIf="rol"><mat-icon>badge</mat-icon> {{ rol }}</span>
   </section>

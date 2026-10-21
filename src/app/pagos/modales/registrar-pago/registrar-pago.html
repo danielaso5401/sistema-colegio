@@ -10,7 +10,7 @@
       <h2 id="titulo-dialogo">Registrar Pago</h2>
       <p>{{ data.alumno }}<span *ngIf="data.monto !== null"> · S/ {{ data.monto }}</span></p>
     </div>
-    <button class="btn-close" (click)="cancelar()">✕</button>
+    <button class="btn-close" type="button" aria-label="Cerrar" (click)="cancelar()">✕</button>
   </div>
 
   <div class="form-scroll">

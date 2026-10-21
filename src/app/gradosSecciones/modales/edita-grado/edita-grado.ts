@@ -59,7 +59,7 @@ export class EditaGrado implements OnInit {
     this.cargandoNiveles = true;
     this.errorNiveles = '';
     this.errorMensaje = '';
-    this.cdr.detectChanges();
+    this.cdr.markForCheck(); // seguro también si se llama desde el constructor
     this.academicoService.getNiveles().subscribe({
       next: (niveles) => {
         this.niveles = niveles;

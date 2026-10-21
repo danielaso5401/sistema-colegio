@@ -17,6 +17,7 @@ import { Usuarios } from './usuarios/usuarios';
 import { ListaAsistencia } from './asistencia/lista-asistencia/lista-asistencia';
 import { ListaNotas } from './notas/lista-notas/lista-notas';
 import { ListaPagos } from './pagos/lista-pagos/lista-pagos';
+import { ListaSolicitudes } from './solicitudes/lista-solicitudes/lista-solicitudes';
 import { ListaHorarios } from './horarios/lista-horarios/lista-horarios';
 import { ListaMensajes } from './mensajes/lista-mensajes/lista-mensajes';
 import { ListaReportes } from './reportes/lista-reportes/lista-reportes';
@@ -47,6 +48,7 @@ export const routes: Routes = [
       { path: 'asistencia', component: ListaAsistencia, title: 'Asistencia', canActivate: [moduloGuard], data: { modulo: 'asistencia' } },
       { path: 'notas', component: ListaNotas, title: 'Notas', canActivate: [moduloGuard], data: { modulo: 'notas' } },
       { path: 'pagos', component: ListaPagos, title: 'Pagos', canActivate: [moduloGuard], data: { modulo: 'pagos' } },
+      { path: 'solicitudes', component: ListaSolicitudes, title: 'Solicitudes', canActivate: [moduloGuard], data: { modulo: 'solicitudes' } },
       { path: 'horarios', component: ListaHorarios, title: 'Horarios', canActivate: [moduloGuard], data: { modulo: 'horarios' } },
       { path: 'mensajes', component: ListaMensajes, title: 'Mensajes', canActivate: [moduloGuard], data: { modulo: 'mensajes' } },
       { path: 'reportes', component: ListaReportes, title: 'Reportes', canActivate: [moduloGuard], data: { modulo: 'reportes' } },

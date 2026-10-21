@@ -8,6 +8,8 @@ import { PeriodoService } from '../../services/periodo';
 import { AccesoService } from '../../services/acceso';
 import { EstadoPeriodo, PeriodoAcademico } from '../../models/periodo.model';
 import { PeriodoModal, PeriodoModalData } from '../modales/periodo-modal/periodo-modal';
+import { PlanCostosModal, PlanCostosModalData } from '../modales/plan-costos-modal/plan-costos-modal';
+import { PromoverAlumnos, PromoverAlumnosData } from '../modales/promover-alumnos/promover-alumnos';
 
 import { Paginacion } from '../../shared/paginacion';
 import { Paginador } from '../../shared/paginador/paginador';
@@ -102,8 +104,17 @@ export class ListaPeriodos implements OnInit {
     this.abrirModal(p);
   }
 
+  /** Plan de costos anual del período (matrícula, pensión y descuento especial por nivel). Solo ADMIN. */
+  planCostos(p: PeriodoAcademico): void {
+    this.dialog.open<PlanCostosModal, PlanCostosModalData, boolean>(PlanCostosModal, {
+      width: '760px',
+      maxWidth: '95vw',
+      data: { periodo: p },
+    });
+  }
+
   private abrirModal(periodo: PeriodoAcademico | null): void {
-    const ref = this.dialog.open<PeriodoModal, PeriodoModalData, boolean>(PeriodoModal, {
+    const ref = this.dialog.open<PeriodoModal, PeriodoModalData, boolean | PeriodoAcademico>(PeriodoModal, {
       width: '520px',
       maxWidth: '95vw',
       disableClose: true,
@@ -112,13 +123,46 @@ export class ListaPeriodos implements OnInit {
 
     ref.afterClosed().subscribe(guardado => {
       if (!guardado) return;
+      this.cargar();
+      const creado = !periodo && typeof guardado === 'object' ? guardado : null;
+      // Período nuevo con uno anterior: se ofrece pasar a los alumnos al grado siguiente.
+      if (creado && this.puedePromover && this.periodos.some(p => p.fecha_inicio < creado.fecha_inicio)) {
+        Swal.fire({
+          icon: 'success',
+          title: 'Período creado',
+          text: `¿Quieres pasar ahora a los alumnos al siguiente grado en ${creado.anio}, conservando su sección? Podrás revisar la lista antes de confirmar.`,
+          showCancelButton: true,
+          confirmButtonText: 'Sí, promover alumnos',
+          cancelButtonText: 'Más tarde',
+        }).then(r => { if (r.isConfirmed) this.promover(creado); });
+        return;
+      }
       Swal.fire({
         icon: 'success',
         title: periodo ? 'Período actualizado' : 'Período creado',
         showConfirmButton: false,
         timer: 1500
       });
-      this.cargar();
+    });
+  }
+
+  tieneAnterior(p: PeriodoAcademico): boolean {
+    return this.periodos.some(x => x.fecha_inicio < p.fecha_inicio);
+  }
+
+  /** Promover crea matrículas: hace falta poder crear períodos y alumnos (el ADMIN siempre puede). */
+  get puedePromover(): boolean {
+    return this.accesoService.esAdmin
+      || (this.accesoService.puedeCrear('periodos') && this.accesoService.puedeCrear('estudiantes'));
+  }
+
+  /** Pasa a los alumnos del período anterior al grado siguiente de este período (misma sección). */
+  promover(p: PeriodoAcademico): void {
+    this.dialog.open<PromoverAlumnos, PromoverAlumnosData>(PromoverAlumnos, {
+      width: '860px',
+      maxWidth: '96vw',
+      disableClose: true,
+      data: { periodo: p, periodos: this.periodos },
     });
   }
 

@@ -169,12 +169,35 @@
       <span><strong>clic derecho</strong> para ver más opciones</span>
     </div>
 
+    <!-- Por profesor: qué clase está dando ahora (o cuál sigue hoy) -->
+    <div class="aviso-ahora" role="status" aria-live="polite"
+         *ngIf="!cargando && !error && hayContextoSeleccionado && modoVista === 'profesor'"
+         [class.aviso-ahora-activo]="claseEnCurso">
+      <ng-container *ngIf="claseEnCurso as c; else sinClase">
+        <span class="pulso" aria-hidden="true"></span>
+        <span><strong>En clase ahora:</strong> {{ c.curso }} · {{ c.grado }} "{{ c.seccion }}" · Aula {{ c.aula }}
+          · hasta {{ formatearHora(c.hora_fin) }} (quedan {{ duracion(minutosParaFin(c)) }})</span>
+        <span class="aviso-siguiente" *ngIf="proximaClase as p">Después: {{ p.curso }} a las {{ formatearHora(p.hora_inicio) }}</span>
+      </ng-container>
+      <ng-template #sinClase>
+        <mat-icon aria-hidden="true">schedule</mat-icon>
+        <span *ngIf="proximaClase as p; else sinMas"><strong>Sin clase en este momento.</strong> Próxima: {{ p.curso }} ·
+          {{ p.grado }} "{{ p.seccion }}" a las {{ formatearHora(p.hora_inicio) }} (en {{ duracion(minutosParaInicio(p)) }})</span>
+        <ng-template #sinMas>
+          <span>{{ !diaHoy ? 'Hoy es domingo: no hay clases.' : clasesDeHoy ? 'Ya terminó sus clases de hoy.' : 'Hoy no tiene clases.' }}</span>
+        </ng-template>
+      </ng-template>
+    </div>
+
     <!-- Grilla semanal -->
     <div class="horario-tablero" *ngIf="!cargando && !error && hayContextoSeleccionado">
 
       <div class="tablero-header">
         <div class="header-hora-col"></div>
-        <div class="header-dia" *ngFor="let d of dias">{{ d.corto }}</div>
+        <div class="header-dia" *ngFor="let d of dias" [class.header-dia-hoy]="d.value === diaHoy"
+             [attr.aria-current]="d.value === diaHoy ? 'date' : null">
+          {{ d.corto }}<span class="etiqueta-hoy" *ngIf="d.value === diaHoy">HOY</span>
+        </div>
       </div>
 
       <div class="tablero-body" [style.height.px]="totalFilas * ALTURA_FILA">
@@ -196,7 +219,7 @@
           <span class="linea-ahora-punto"></span>
         </div>
 
-        <div class="bloque-horario" *ngFor="let b of bloquesVisibles"
+        <div class="bloque-horario" *ngFor="let b of bloquesVisibles" [class.bloque-en-curso]="esClaseEnCurso(b)"
              [style.top.px]="filaDeHora(b.hora_inicio) * ALTURA_FILA"
              [style.height.px]="(filaDeHora(b.hora_fin) - filaDeHora(b.hora_inicio)) * ALTURA_FILA"
              [style.left]="'calc(64px + (100% - 64px) * ' + diaIndex(b.dia_semana) + ' / 6)'"
@@ -207,8 +230,9 @@
              [attr.role]="accesoService.puedeEditar('horarios') ? 'button' : null"
              [attr.tabindex]="accesoService.puedeEditar('horarios') ? 0 : null"
              (keydown.enter)="abrirEditar(b, $event)" (keydown.space)="$event.preventDefault(); abrirEditar(b, $event)"
-             [attr.aria-label]="b.curso + ', ' + b.docente + ', ' + b.grado + ' ' + b.seccion + ', aula ' + b.aula + ', ' + formatearHora(b.hora_inicio) + ' a ' + formatearHora(b.hora_fin) + (accesoService.puedeEditar('horarios') ? '. Editar' : '')"
+             [attr.aria-label]="(esClaseEnCurso(b) ? 'En curso: ' : '') + b.curso + ', ' + b.docente + ', ' + b.grado + ' ' + b.seccion + ', aula ' + b.aula + ', ' + formatearHora(b.hora_inicio) + ' a ' + formatearHora(b.hora_fin) + (accesoService.puedeEditar('horarios') ? '. Editar' : '')"
              [matTooltip]="'Clic para editar · clic derecho para más opciones — ' + b.curso + ' — ' + b.docente + ' — ' + b.grado + ' \'' + b.seccion + '\' — Aula ' + b.aula">
+          <span class="etiqueta-en-curso" *ngIf="esClaseEnCurso(b)" aria-hidden="true">EN CURSO</span>
           <span class="bloque-curso">{{ b.curso }}</span>
           <span class="bloque-meta" *ngIf="modoVista !== 'profesor'">{{ b.docente }}</span>
           <span class="bloque-meta" *ngIf="modoVista === 'profesor'">{{ b.grado }} "{{ b.seccion }}"</span>

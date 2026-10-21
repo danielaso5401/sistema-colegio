@@ -59,7 +59,7 @@ export class CreaSeccion implements OnInit {
     this.cargandoProfesores = true;
     this.errorProfesores = '';
     this.errorMensaje = '';
-    this.cdr.detectChanges();
+    this.cdr.markForCheck(); // seguro también si se llama desde el constructor
     this.profesoresService.getProfesores().subscribe({
       next: (profesores) => {
         this.profesores = profesores;

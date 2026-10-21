@@ -5,16 +5,20 @@ import { Observable } from 'rxjs';
 import { environment } from '../../environments/environment';
 import {
   ApiResponse,
-  FiltrosGrupoPagos,
+  CuentaAlumno,
+  CuentaDetalle,
+  DetallePago,
+  GrupoCobro,
   PagoGenerarGrupoPayload,
-  PagoGrupoBulkPayload,
   PagoItemPayload,
-  PagoRaw,
   RegistrarPagoPayload,
-  RegistroPagoGrupo,
-  ResumenPagos
 } from '../models/pago.model';
 
+/**
+ * Pagos (solo ADMIN). Los cobros de matrícula y pensiones los crea el backend al matricular
+ * según el plan de costos; aquí se consulta el estado de cuenta de cada alumno y se cobra,
+ * anula, aplica el descuento especial o se agrega un cobro suelto.
+ */
 @Injectable({
   providedIn: 'root'
 })
@@ -24,62 +28,42 @@ export class PagoService {
 
   private api = `${environment.apiUrl}/academic/payments/`;
 
-  private paramsDeGrupo(filtros: FiltrosGrupoPagos): HttpParams {
-    let params = new HttpParams()
-      .set('period_id', filtros.period_id)
-      .set('level_id', filtros.level_id)
-      .set('grade_id', filtros.grade_id)
-      .set('section_id', filtros.section_id)
-      .set('tipo', filtros.tipo);
+  // ===== Estado de cuenta por alumno =====
 
-    if (filtros.mes) params = params.set('mes', filtros.mes);
-
-    return params;
+  // GET /accounts/?id_periodo=&id_grado=&id_seccion= -> una fila por alumno con sus totales
+  cuentas(filtros: { id_periodo: number; id_grado?: number | null; id_seccion?: number | null }): Observable<ApiResponse<CuentaAlumno[]>> {
+    let params = new HttpParams().set('id_periodo', filtros.id_periodo);
+    if (filtros.id_grado) params = params.set('id_grado', filtros.id_grado);
+    if (filtros.id_seccion) params = params.set('id_seccion', filtros.id_seccion);
+    return this.http.get<ApiResponse<CuentaAlumno[]>>(`${this.api}accounts/`, { params });
   }
 
-  // GET /payments/ (sin parámetros obligatorios) -> todos los cobros de la organización, sin
-  // acotar a un grado/sección. Para mostrarlos se cruzan con /academic/student-list/ por
-  // id_matricula (ver ListaPagos.cargarPagos()).
-  listarTodos(): Observable<ApiResponse<PagoRaw[]>> {
-    return this.http.get<ApiResponse<PagoRaw[]>>(this.api);
+  // GET /accounts/{id_matricula}/ -> la cuenta con sus cobros y el plan de costos de su nivel
+  cuenta(idMatricula: number): Observable<ApiResponse<CuentaDetalle>> {
+    return this.http.get<ApiResponse<CuentaDetalle>>(`${this.api}accounts/${idMatricula}/`);
   }
 
-  // GET /group/ -> matriculados del grado/sección + su cobro de ese tipo/mes (si ya existe)
-  obtenerGrupo(filtros: FiltrosGrupoPagos): Observable<ApiResponse<RegistroPagoGrupo[]>> {
-    return this.http.get<ApiResponse<RegistroPagoGrupo[]>>(`${this.api}group/`, {
-      params: this.paramsDeGrupo(filtros)
-    });
+  // POST /accounts/{id_matricula}/discount/ -> descuento especial (%) en las pensiones pendientes; 0 lo quita
+  aplicarDescuento(idMatricula: number, porcentaje: number): Observable<ApiResponse<CuentaDetalle>> {
+    return this.http.post<ApiResponse<CuentaDetalle>>(`${this.api}accounts/${idMatricula}/discount/`, { porcentaje });
   }
 
-  // POST /group/generate/ -> asegura (idempotente) un cobro PENDIENTE por cada matriculado
-  // del grupo que aún no lo tenga, y devuelve el grupo ya armado
-  generarGrupo(
-    filtros: Pick<FiltrosGrupoPagos, 'period_id' | 'level_id' | 'grade_id' | 'section_id'>,
-    payload: PagoGenerarGrupoPayload
-  ): Observable<ApiResponse<{ total_matriculados: number; cobros_creados: number; grupo: RegistroPagoGrupo[] }>> {
-    const params = new HttpParams()
-      .set('period_id', filtros.period_id)
-      .set('level_id', filtros.level_id)
-      .set('grade_id', filtros.grade_id)
-      .set('section_id', filtros.section_id);
-
-    return this.http.post<ApiResponse<{ total_matriculados: number; cobros_creados: number; grupo: RegistroPagoGrupo[] }>>(
-      `${this.api}group/generate/`, payload, { params }
-    );
+  // POST /accounts/{id_matricula}/pay-all/ -> pago total: todos los pendientes (o ids_pago) con un
+  // solo comprobante, todo o nada. Devuelve la cuenta ya actualizada.
+  pagoTotal(idMatricula: number, payload: RegistrarPagoPayload & { ids_pago?: number[] }): Observable<ApiResponse<CuentaDetalle>> {
+    return this.http.post<ApiResponse<CuentaDetalle>>(`${this.api}accounts/${idMatricula}/pay-all/`, payload);
   }
 
-  // POST /bulk/ -> guarda el grupo completo devuelto por /group/: crea o actualiza cada
-  // fila según traiga o no id_pago (solo aplica a cobros aún PENDIENTES)
-  guardarGrupo(payload: PagoGrupoBulkPayload): Observable<ApiResponse<RegistroPagoGrupo[]>> {
-    return this.http.post<ApiResponse<RegistroPagoGrupo[]>>(`${this.api}bulk/`, payload);
+  // ===== Un cobro =====
+
+  // GET /{id}/detail/ -> concepto, fechas, comprobante, quién lo registró y los demás cobros del comprobante
+  detalle(id: number): Observable<ApiResponse<DetallePago>> {
+    return this.http.get<ApiResponse<DetallePago>>(`${this.api}${id}/detail/`);
   }
 
+  // POST / -> cobro suelto de una matrícula (p. ej. tipo OTRO)
   crear(payload: PagoItemPayload): Observable<ApiResponse<any>> {
     return this.http.post<ApiResponse<any>>(this.api, payload);
-  }
-
-  actualizar(id: number, payload: Partial<PagoItemPayload>): Observable<ApiResponse<any>> {
-    return this.http.put<ApiResponse<any>>(`${this.api}${id}/`, payload);
   }
 
   // POST /{id}/pagar/ -> marca un cobro PENDIENTE como PAGADO (con o sin comprobante)
@@ -92,17 +76,18 @@ export class PagoService {
     return this.http.post<ApiResponse<any>>(`${this.api}${id}/anular/`, {});
   }
 
-  eliminar(id: number): Observable<ApiResponse<null>> {
-    return this.http.delete<ApiResponse<null>>(`${this.api}${id}/`);
-  }
+  // ===== Por grupo =====
 
-  // GET /summary/ -> monto recaudado/pendiente, conteo por estado, vencidos
-  obtenerResumen(filtros: Partial<{ tipo: string; id_matricula: number; estado: string }>): Observable<ApiResponse<ResumenPagos>> {
-    let params = new HttpParams();
-    if (filtros.tipo) params = params.set('tipo', filtros.tipo);
-    if (filtros.estado) params = params.set('estado', filtros.estado);
-    if (filtros.id_matricula) params = params.set('id_matricula', filtros.id_matricula);
-
-    return this.http.get<ApiResponse<ResumenPagos>>(`${this.api}summary/`, { params });
+  // POST /group/generate/ -> asegura (idempotente) un mismo cobro PENDIENTE para cada matriculado
+  // del grado/sección que aún no lo tenga
+  generarGrupo(grupo: GrupoCobro, payload: PagoGenerarGrupoPayload): Observable<ApiResponse<{ total_matriculados: number; cobros_creados: number }>> {
+    const params = new HttpParams()
+      .set('period_id', grupo.period_id)
+      .set('level_id', grupo.level_id)
+      .set('grade_id', grupo.grade_id)
+      .set('section_id', grupo.section_id);
+    return this.http.post<ApiResponse<{ total_matriculados: number; cobros_creados: number }>>(
+      `${this.api}group/generate/`, payload, { params }
+    );
   }
 }

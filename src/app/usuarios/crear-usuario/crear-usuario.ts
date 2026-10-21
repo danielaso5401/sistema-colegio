@@ -35,6 +35,7 @@ export class CrearUsuario {
     USER: { icono: 'person', texto: 'Permisos que tú elijas' },
     DOCENTE: { icono: 'school', texto: 'Se crea desde la ficha de un profesor' },
     AUXILIAR: { icono: 'support_agent', texto: 'Apoyo administrativo' },
+    CONTABILIDAD: { icono: 'account_balance', texto: 'Ve pagos, registra cobros y pide descuentos' },
   };
 
   readonly roles = ROLES_USUARIO;

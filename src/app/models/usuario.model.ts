@@ -1,4 +1,4 @@
-export type RolUsuario = 'ADMIN' | 'USER' | 'DOCENTE' | 'AUXILIAR';
+export type RolUsuario = 'ADMIN' | 'USER' | 'DOCENTE' | 'AUXILIAR' | 'CONTABILIDAD';
 
 // Nombres visibles de los roles (mismo catálogo que security/roles.py en el backend; los
 // permisos predeterminados de cada rol se piden a /api/security/roles/).
@@ -7,6 +7,7 @@ export const ROLES_USUARIO: { valor: RolUsuario; nombre: string }[] = [
   { valor: 'USER', nombre: 'Usuario' },
   { valor: 'DOCENTE', nombre: 'Docente' },
   { valor: 'AUXILIAR', nombre: 'Auxiliar' },
+  { valor: 'CONTABILIDAD', nombre: 'Contabilidad' },
 ];
 
 export function nombreRol(rol: string | null | undefined): string {

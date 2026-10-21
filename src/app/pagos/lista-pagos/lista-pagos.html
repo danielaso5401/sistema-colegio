@@ -3,258 +3,198 @@
   <div class="header-row">
     <div class="title-section">
       <h1>Pagos</h1>
-      <p>Deudores, pagos por vencer y pagos completos de toda la institución</p>
+      <p>Estado de cuenta de cada alumno: los cobros se generan al matricular según el plan de costos del período</p>
     </div>
     <div class="header-acciones">
       <span class="pill-vivo" [class.pill-vivo-on]="estadoConexion === 'conectado'"
             [class.pill-vivo-conectando]="estadoConexion === 'conectando'"
-            matTooltip="Los cambios de pagos hechos desde otros dispositivos se reflejan aquí automáticamente">
+            matTooltip="Los pagos registrados desde otros dispositivos se reflejan aquí automáticamente">
         <span class="pill-vivo-punto"></span>{{ etiquetaConexion }}
       </span>
-      <button class="btn-primary" (click)="abrirGenerarCobros()">
-        <mat-icon>add_circle</mat-icon>
-        Generar Cobros
+      <button class="btn-secundario" type="button" *ngIf="acceso.esAdmin" (click)="abrirCobrosPorGrupo()"
+              matTooltip="Un mismo cobro para todo un grado y sección (por ejemplo, un concepto «Otro»)">
+        <mat-icon>group_add</mat-icon>
+        Cobro por grupo
       </button>
     </div>
   </div>
 
-  <div class="estado-tablero" *ngIf="cargandoPagos || errorPagos">
-    <app-estado-grilla [cargando]="cargandoPagos" [error]="errorPagos" texto="Cargando pagos..." (reintentar)="cargarPagos()"></app-estado-grilla>
-  </div>
-
-  <!-- KPIs -->
-  <div class="kpi-grid-v2" *ngIf="!cargandoPagos && !errorPagos">
-    <div class="kpi-card-v2">
-      <div class="kpi-card-v2-header">
-        <div class="kpi-icon-circle kpi-icon-verde"><mat-icon>payments</mat-icon></div>
-        <span class="kpi-label-v2">Recaudado</span>
+  <!-- Filtros -->
+  <div class="filtros-card">
+    <div class="campo-box">
+      <label for="f-pagos-periodo">Período</label>
+      <div class="campo-select-wrapper">
+        <select id="f-pagos-periodo" [(ngModel)]="idPeriodo" (ngModelChange)="cambiarPeriodo()" [disabled]="!periodos.length">
+          <option *ngFor="let p of periodos" [ngValue]="p.id">{{ p.nombre }}</option>
+        </select>
+        <mat-icon class="campo-chevron">expand_more</mat-icon>
       </div>
-      <div class="kpi-number-v2 kpi-numero-verde">S/ {{ montoRecaudado == null ? 0 : montoRecaudado }}</div>
     </div>
-
-    <div class="kpi-card-v2">
-      <div class="kpi-card-v2-header">
-        <div class="kpi-icon-circle kpi-icon-ambar"><mat-icon>schedule</mat-icon></div>
-        <span class="kpi-label-v2">Pendiente</span>
+    <div class="campo-box">
+      <label for="f-pagos-nivel">Nivel</label>
+      <div class="campo-select-wrapper">
+        <select id="f-pagos-nivel" [(ngModel)]="idNivel" (ngModelChange)="cambiarNivel()">
+          <option [ngValue]="null">Todos</option>
+          <option *ngFor="let n of niveles" [ngValue]="n.id">{{ n.nombre }}</option>
+        </select>
+        <mat-icon class="campo-chevron">expand_more</mat-icon>
       </div>
-      <div class="kpi-number-v2 kpi-numero-ambar">S/ {{ montoPendiente == null ? 0 : montoPendiente }}</div>
     </div>
-
-    <div class="kpi-card-v2">
-      <div class="kpi-card-v2-header">
-        <div class="kpi-icon-circle kpi-icon-rojo"><mat-icon>error</mat-icon></div>
-        <span class="kpi-label-v2">Deudores</span>
+    <div class="campo-box">
+      <label for="f-pagos-grado">Grado</label>
+      <div class="campo-select-wrapper">
+        <select id="f-pagos-grado" [(ngModel)]="idGrado" (ngModelChange)="cambiarGrado()" [disabled]="!idNivel">
+          <option [ngValue]="null">Todos</option>
+          <option *ngFor="let g of gradosDelNivel" [ngValue]="g.id">{{ g.nombre }}</option>
+        </select>
+        <mat-icon class="campo-chevron">expand_more</mat-icon>
       </div>
-      <div class="kpi-number-v2 kpi-numero-rojo">{{ filasDeudores.length == null ? 0 : filasDeudores.length }}</div>
     </div>
-
-    <div class="kpi-card-v2">
-      <div class="kpi-card-v2-header">
-        <div class="kpi-icon-circle kpi-icon-gris"><mat-icon>receipt_long</mat-icon></div>
-        <span class="kpi-label-v2">Total Cobros</span>
+    <div class="campo-box">
+      <label for="f-pagos-seccion">Sección</label>
+      <div class="campo-select-wrapper">
+        <select id="f-pagos-seccion" [(ngModel)]="idSeccion" (ngModelChange)="pag.reiniciar()" [disabled]="!idGrado">
+          <option [ngValue]="null">Todas</option>
+          <option *ngFor="let s of seccionesDelGrado" [ngValue]="s.id">{{ s.nombre }}</option>
+        </select>
+        <mat-icon class="campo-chevron">expand_more</mat-icon>
       </div>
-      <div class="kpi-number-v2 kpi-numero-gris">{{ totalCobros == null ? 0 : totalCobros }}</div>
     </div>
-  </div>
-
-  <!-- PESTAÑAS: cargan directo, sin necesidad de filtrar antes -->
-  <div class="tabs-nav" *ngIf="!cargandoPagos && !errorPagos">
-    <button type="button" class="tab-nav-btn" *ngFor="let p of pestanas"
-            [class.active]="pestanaActiva === p.value" (click)="cambiarPestana(p.value)">
-      <mat-icon>{{ p.icono }}</mat-icon>
-      {{ p.label }}
-      <span class="tab-nav-badge">{{ totalPorPestana(p.value) == null ? 0 : totalPorPestana(p.value) }}</span>
+    <div class="campo-box campo-busqueda">
+      <label for="f-pagos-buscar">Buscar alumno</label>
+      <div class="search-input-wrapper">
+        <mat-icon class="search-icon" aria-hidden="true">search</mat-icon>
+        <input id="f-pagos-buscar" type="text" [(ngModel)]="busqueda" (ngModelChange)="pag.reiniciar()"
+               placeholder="Nombre o código">
+      </div>
+    </div>
+    <button type="button" class="link-limpiar" *ngIf="hayFiltros" (click)="limpiarFiltros()">
+      <mat-icon>close</mat-icon> Limpiar
     </button>
   </div>
 
-  <!-- FILTRO OPCIONAL: se aplica después, sobre lo ya cargado -->
-  <div class="filtro-opcional-card" *ngIf="!cargandoPagos && !errorPagos" [formGroup]="filtrosForm">
-    <div class="filtro-opcional-titulo-row">
-      <span class="filtro-opcional-titulo"><mat-icon>filter_alt</mat-icon> Filtrar (opcional)</span>
-      <button type="button" class="link-limpiar" *ngIf="hayFiltrosActivos" (click)="limpiarFiltros()">
-        <mat-icon>close</mat-icon> Limpiar filtros
-      </button>
-    </div>
-
-    <div class="filtro-opcional-campos">
-      <div class="campo-box">
-        <label for="f-lista-pagos-1">Período</label>
-        <div class="campo-select-wrapper">
-          <select id="f-lista-pagos-1" formControlName="periodo">
-            <option [ngValue]="null">Todos</option>
-            <option *ngFor="let p of periodosDisponibles" [ngValue]="p.id">{{ p.nombre }}</option>
-          </select>
-          <mat-icon class="campo-chevron">expand_more</mat-icon>
-        </div>
-      </div>
-
-      <div class="campo-box">
-        <label for="f-lista-pagos-2">Nivel</label>
-        <div class="campo-select-wrapper">
-          <select id="f-lista-pagos-2" formControlName="nivel">
-            <option [ngValue]="null">Todos</option>
-            <option *ngFor="let n of nivelesDisponibles" [ngValue]="n.id">{{ n.nombre }}</option>
-          </select>
-          <mat-icon class="campo-chevron">expand_more</mat-icon>
-        </div>
-      </div>
-
-      <div class="campo-box" [class.campo-bloqueado]="filtrosForm.get('grado')?.disabled"
-           [matTooltip]="tooltipBloqueo('grado')" [matTooltipDisabled]="!filtrosForm.get('grado')?.disabled">
-        <label for="f-lista-pagos-3">Grado</label>
-        <div class="campo-select-wrapper">
-          <select id="f-lista-pagos-3" formControlName="grado">
-            <option [ngValue]="null">Todos</option>
-            <option *ngFor="let g of gradosDisponibles" [ngValue]="g.id">{{ g.nombre }}</option>
-          </select>
-          <mat-icon class="campo-chevron" *ngIf="!filtrosForm.get('grado')?.disabled">expand_more</mat-icon>
-          <mat-icon class="campo-candado" *ngIf="filtrosForm.get('grado')?.disabled">lock</mat-icon>
-        </div>
-      </div>
-
-      <div class="campo-box" [class.campo-bloqueado]="filtrosForm.get('seccion')?.disabled"
-           [matTooltip]="tooltipBloqueo('seccion')" [matTooltipDisabled]="!filtrosForm.get('seccion')?.disabled">
-        <label for="f-lista-pagos-4">Sección</label>
-        <div class="campo-select-wrapper">
-          <select id="f-lista-pagos-4" formControlName="seccion">
-            <option [ngValue]="null">Todas</option>
-            <option *ngFor="let s of seccionesDisponibles" [ngValue]="s.id">{{ s.nombre }}</option>
-          </select>
-          <mat-icon class="campo-chevron" *ngIf="!filtrosForm.get('seccion')?.disabled">expand_more</mat-icon>
-          <mat-icon class="campo-candado" *ngIf="filtrosForm.get('seccion')?.disabled">lock</mat-icon>
-        </div>
-      </div>
-
-      <div class="campo-box">
-        <label for="f-lista-pagos-5">Tipo de Pago</label>
-        <div class="campo-select-wrapper">
-          <select id="f-lista-pagos-5" formControlName="tipo">
-            <option [ngValue]="null">Todos</option>
-            <option *ngFor="let t of tiposDisponibles" [ngValue]="t.value">{{ t.label }}</option>
-          </select>
-          <mat-icon class="campo-chevron">expand_more</mat-icon>
-        </div>
-      </div>
-    </div>
-
-    <div class="breadcrumb-linea" *ngIf="hayFiltrosActivos">
-      <mat-icon class="breadcrumb-sep">filter_alt</mat-icon>
-      <span *ngIf="periodoSeleccionadoNombre">{{ periodoSeleccionadoNombre }}</span>
-      <span *ngIf="nivelSeleccionadoNombre">{{ nivelSeleccionadoNombre }}</span>
-      <span class="breadcrumb-destacado" *ngIf="gradoSeleccionadoNombre">
-        {{ gradoSeleccionadoNombre }}<ng-container *ngIf="seccionSeleccionadaNombre"> "{{ seccionSeleccionadaNombre }}"</ng-container>
-      </span>
-      <span *ngIf="tipoSeleccionadoNombre">{{ tipoSeleccionadoNombre }}</span>
-      <span class="breadcrumb-punto">·</span>
-      <span>{{ totalCobros }} cobro{{ totalCobros === 1 ? '' : 's' }}</span>
-    </div>
+  <div class="estado-tablero" *ngIf="cargando || error">
+    <app-estado-grilla [cargando]="cargando" [error]="error" texto="Cargando estado de cuenta..." (reintentar)="reintentar()"></app-estado-grilla>
   </div>
 
-  <ng-container *ngIf="!cargandoPagos && !errorPagos">
-
-    <div class="toolbar-tabla">
-      <span class="toolbar-titulo-pestana">{{ tituloPestanaActiva }}</span>
-      <div class="search-input-wrapper">
-        <mat-icon class="search-icon">search</mat-icon>
-        <input aria-label="Buscar en la lista por nombre o código" type="text" [(ngModel)]="busquedaLocal" [ngModelOptions]="{standalone: true}"
-               placeholder="Buscar en la lista por nombre o código...">
+  <ng-container *ngIf="!cargando && !error">
+    <!-- KPIs del período (con los filtros aplicados) -->
+    <div class="kpi-grid-v2">
+      <div class="kpi-card-v2">
+        <div class="kpi-card-v2-header">
+          <div class="kpi-icon-circle kpi-icon-verde"><mat-icon>payments</mat-icon></div>
+          <span class="kpi-label-v2">Recaudado</span>
+        </div>
+        <div class="kpi-number-v2 kpi-numero-verde">S/ {{ recaudado | number:'1.2-2' }}</div>
+        <div class="kpi-avance" role="progressbar" [attr.aria-valuenow]="avanceRecaudacion" aria-valuemin="0" aria-valuemax="100"
+             [attr.aria-label]="avanceRecaudacion + '% del total del año recaudado'">
+          <div class="kpi-avance-barra" [style.width.%]="avanceRecaudacion"></div>
+        </div>
+        <span class="kpi-nota">{{ avanceRecaudacion }}% del total del año</span>
       </div>
-      <button class="btn-primary" [disabled]="guardando" (click)="guardarCambios()">
-        <mat-spinner *ngIf="guardando" diameter="18"></mat-spinner>
-        <mat-icon *ngIf="!guardando">save</mat-icon>
-        Guardar Cambios
+      <div class="kpi-card-v2">
+        <div class="kpi-card-v2-header">
+          <div class="kpi-icon-circle kpi-icon-rojo"><mat-icon>error</mat-icon></div>
+          <span class="kpi-label-v2">Vencido</span>
+        </div>
+        <div class="kpi-number-v2 kpi-numero-rojo">S/ {{ vencido | number:'1.2-2' }}</div>
+        <span class="kpi-nota">{{ alumnosConDeuda }} alumno{{ alumnosConDeuda === 1 ? '' : 's' }} con deuda</span>
+      </div>
+      <div class="kpi-card-v2">
+        <div class="kpi-card-v2-header">
+          <div class="kpi-icon-circle kpi-icon-ambar"><mat-icon>schedule</mat-icon></div>
+          <span class="kpi-label-v2">Por cobrar</span>
+        </div>
+        <div class="kpi-number-v2 kpi-numero-ambar">S/ {{ porCobrar | number:'1.2-2' }}</div>
+        <span class="kpi-nota">Pendiente del año, incluido lo vencido</span>
+      </div>
+      <div class="kpi-card-v2">
+        <div class="kpi-card-v2-header">
+          <div class="kpi-icon-circle kpi-icon-gris"><mat-icon>groups</mat-icon></div>
+          <span class="kpi-label-v2">Alumnos</span>
+        </div>
+        <div class="kpi-number-v2 kpi-numero-gris">{{ cuentasFiltradas.length }}</div>
+        <span class="kpi-nota">{{ totalVista('AL_DIA') }} al día</span>
+      </div>
+    </div>
+
+    <!-- Pestañas por situación -->
+    <div class="tabs-nav" role="tablist" aria-label="Situación de pago">
+      <button type="button" role="tab" class="tab-nav-btn" *ngFor="let v of vistas"
+              [class.active]="vista === v.value" [attr.aria-selected]="vista === v.value" (click)="cambiarVista(v.value)">
+        <mat-icon aria-hidden="true">{{ v.icono }}</mat-icon>
+        {{ v.label }}
+        <span class="tab-nav-badge">{{ totalVista(v.value) }}</span>
       </button>
     </div>
 
-    <div class="table-responsive" *ngIf="filasPestanaActiva.length > 0; else pestanaVacia">
-      <table mat-table [dataSource]="pag.pagina(filasFiltradas)" class="pagos-table">
-
-        <ng-container matColumnDef="numero">
-          <th mat-header-cell *matHeaderCellDef class="col-numero">#</th>
-          <td mat-cell *matCellDef="let fila; let i = index" class="col-numero">{{ pag.numero(i) }}</td>
-        </ng-container>
-
-        <ng-container matColumnDef="alumno">
-          <th mat-header-cell *matHeaderCellDef class="col-alumno">APELLIDOS Y NOMBRES</th>
-          <td mat-cell *matCellDef="let fila" class="col-alumno">
-            <span class="name-text">{{ nombreCompletoFila(fila) }}</span>
-          </td>
-        </ng-container>
-
-        <ng-container matColumnDef="codigo">
-          <th mat-header-cell *matHeaderCellDef>CÓDIGO</th>
-          <td mat-cell *matCellDef="let fila" class="font-medium">{{ fila.value.codigo }}</td>
-        </ng-container>
-
-        <ng-container matColumnDef="grado">
-          <th mat-header-cell *matHeaderCellDef>GRADO Y SECCIÓN</th>
-          <td mat-cell *matCellDef="let fila">
-            <span class="badge-seccion">{{ gradoSeccionFila(fila) }}</span>
-          </td>
-        </ng-container>
-
-        <ng-container matColumnDef="tipo">
-          <th mat-header-cell *matHeaderCellDef>TIPO</th>
-          <td mat-cell *matCellDef="let fila">{{ tipoLabel(fila.value.tipo) }}</td>
-        </ng-container>
-
-        <ng-container matColumnDef="monto">
-          <th mat-header-cell *matHeaderCellDef>MONTO (S/)</th>
-          <td mat-cell *matCellDef="let fila" [formGroup]="fila"
-              [class.fila-actualizada]="filasActualizadas.has(fila.value.id_pago)">
-            <input type="number" class="input-monto" min="0.01" step="0.01" formControlName="monto" placeholder="--" [attr.aria-label]="'Monto de ' + nombreCompletoFila(fila)">
-          </td>
-        </ng-container>
-
-        <ng-container matColumnDef="fecha">
-          <th mat-header-cell *matHeaderCellDef>FECHA</th>
-          <td mat-cell *matCellDef="let fila" [formGroup]="fila">
-            <input type="date" class="input-fecha" formControlName="fecha_pago" [attr.aria-label]="'Fecha de pago de ' + nombreCompletoFila(fila)">
-          </td>
-        </ng-container>
-
-        <ng-container matColumnDef="estado">
-          <th mat-header-cell *matHeaderCellDef>ESTADO</th>
-          <td mat-cell *matCellDef="let fila">
-            <span class="badge-estado" [ngClass]="'badge-' + claseEstado(fila)">
-              {{ etiquetaEstado(fila) }}
-            </span>
-          </td>
-        </ng-container>
-
-        <ng-container matColumnDef="acciones">
-          <th mat-header-cell *matHeaderCellDef class="text-center">ACCIONES</th>
-          <td mat-cell *matCellDef="let fila" class="text-center acciones-celda">
-            <button aria-label="Marcar como pagado" class="btn-action btn-pagar" *ngIf="claseEstado(fila) === 'pendiente' || claseEstado(fila) === 'vencido'"
-                    (click)="marcarComoPagado(fila)" matTooltip="Marcar como pagado">
-              <mat-icon>check_circle</mat-icon>
-            </button>
-            <button aria-label="Anular cobro" class="btn-action btn-anular" *ngIf="claseEstado(fila) === 'pendiente' || claseEstado(fila) === 'vencido' || claseEstado(fila) === 'pagado'"
-                    (click)="anularPago(fila)" matTooltip="Anular cobro">
-              <mat-icon>cancel</mat-icon>
-            </button>
-          </td>
-        </ng-container>
-
-        <tr mat-header-row *matHeaderRowDef="columnas"></tr>
-        <tr mat-row *matRowDef="let row; columns: columnas;"></tr>
+    <div class="table-responsive" *ngIf="cuentasVisibles.length > 0; else vacio">
+      <table class="pagos-table">
+        <caption class="sr-only">Estado de cuenta por alumno</caption>
+        <thead>
+          <tr>
+            <th scope="col" class="col-numero">#</th>
+            <th scope="col">Alumno</th>
+            <th scope="col">Grado y sección</th>
+            <th scope="col">Pagado</th>
+            <th scope="col" class="num">Vencido</th>
+            <th scope="col">Próximo cobro</th>
+            <th scope="col"><span class="sr-only">Acciones</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let c of pag.pagina(cuentasVisibles); let i = index" class="fila-cuenta">
+            <td class="col-numero">{{ pag.numero(i) }}</td>
+            <td>
+              <span class="name-text">{{ nombre(c) }}</span>
+              <span class="sub-texto">
+                {{ c.codigo || 'Sin código' }}
+                <span class="chip chip-salida" *ngIf="c.estado_matricula !== 'MATRICULADO'">{{ c.estado_matricula | titlecase }}</span>
+                <span class="chip chip-descuento" *ngIf="c.descuento">-{{ c.descuento }}%</span>
+                <span class="chip chip-hermanos" *ngIf="c.hermanos?.length" [attr.title]="textoHermanos(c)">
+                  <mat-icon aria-hidden="true">family_restroom</mat-icon>{{ c.hermanos!.length }}
+                  <span class="sr-only">{{ textoHermanos(c) }}</span>
+                </span>
+              </span>
+            </td>
+            <td><span class="badge-seccion">{{ gradoSeccion(c) }}</span></td>
+            <td class="col-avance">
+              <span class="avance-texto">S/ {{ c.pagado | number:'1.2-2' }} <small>de S/ {{ c.total | number:'1.2-2' }}</small></span>
+              <div class="avance" aria-hidden="true"><div class="avance-barra" [style.width.%]="avance(c)"></div></div>
+            </td>
+            <td class="num">
+              <ng-container *ngIf="c.vencido > 0; else sinVencido">
+                <span class="monto-vencido">S/ {{ c.vencido | number:'1.2-2' }}</span>
+                <span class="sub-texto">{{ c.cobros_vencidos }} cobro{{ c.cobros_vencidos === 1 ? '' : 's' }}</span>
+              </ng-container>
+              <ng-template #sinVencido><span class="badge-estado badge-pagado">{{ etiquetaSituacion(c.situacion) }}</span></ng-template>
+            </td>
+            <td>
+              <span>{{ proximoTexto(c) }}</span>
+              <span class="sub-texto" *ngIf="c.proximo">
+                S/ {{ c.proximo.monto | number:'1.2-2' }} · vence {{ c.proximo.fecha_pago | date:'dd/MM' }}
+              </span>
+            </td>
+            <td class="acciones-celda">
+              <button type="button" class="btn-ver" (click)="verCuenta(c)"
+                      [attr.aria-label]="'Ver estado de cuenta de ' + nombre(c)">
+                Ver cuenta <mat-icon aria-hidden="true">chevron_right</mat-icon>
+              </button>
+            </td>
+          </tr>
+        </tbody>
       </table>
-
-      <div class="no-results" *ngIf="filasFiltradas.length === 0">
-        No se encontraron alumnos con ese nombre o código.
-      </div>
     </div>
-    <app-paginador *ngIf="filasPestanaActiva.length > 0" [pag]="pag" [total]="filasFiltradas.length"></app-paginador>
+    <app-paginador *ngIf="cuentasVisibles.length > 0" [pag]="pag" [total]="cuentasVisibles.length"></app-paginador>
 
-    <ng-template #pestanaVacia>
+    <ng-template #vacio>
       <div class="empty-state empty-state-pestana">
-        <mat-icon>{{ pestanaActiva === 'deudores' ? 'error' : pestanaActiva === 'porVencer' ? 'schedule' : 'check_circle' }}</mat-icon>
-        <p *ngIf="pestanaActiva === 'deudores'">No hay cobros vencidos{{ hayFiltrosActivos ? ' con ese filtro' : '' }}.</p>
-        <p *ngIf="pestanaActiva === 'porVencer'">No hay cobros pendientes por vencer{{ hayFiltrosActivos ? ' con ese filtro' : '' }}.</p>
-        <p *ngIf="pestanaActiva === 'completos'">Todavía no hay pagos completados{{ hayFiltrosActivos ? ' con ese filtro' : '' }}.</p>
+        <mat-icon>{{ vista === 'CON_DEUDA' ? 'sentiment_satisfied' : 'groups' }}</mat-icon>
+        <p *ngIf="cuentas.length === 0">No hay alumnos matriculados con cobros en este período.</p>
+        <p *ngIf="cuentas.length > 0 && vista === 'CON_DEUDA'">Nadie tiene cobros vencidos{{ hayFiltros ? ' con estos filtros' : '' }}.</p>
+        <p *ngIf="cuentas.length > 0 && vista !== 'CON_DEUDA'">No hay alumnos{{ hayFiltros ? ' con estos filtros' : '' }}.</p>
       </div>
     </ng-template>
-
   </ng-container>
 
 </div>

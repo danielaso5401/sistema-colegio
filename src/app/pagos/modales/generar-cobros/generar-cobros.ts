@@ -4,10 +4,12 @@ import { FormBuilder, FormsModule, ReactiveFormsModule, Validators } from '@angu
 import { MatDialogRef } from '@angular/material/dialog';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatTooltipModule } from '@angular/material/tooltip';
-import { forkJoin } from 'rxjs';
+import { forkJoin, merge } from 'rxjs';
 
 import { AcademicoService } from '../../../services/academico';
 import { PagoService } from '../../../services/pago';
+import { PeriodoService } from '../../../services/periodo';
+import { MESES, PlanCostos } from '../../../models/periodo.model';
 import { CatalogoGrado, CatalogoSeccion } from '../../../models/academico.model';
 import { CatalogoItem, TipoPago } from '../../../models/pago.model';
 import { mensajeErrorHttp, notificarErrorCarga } from '../../../shared/notificar-error';
@@ -25,7 +27,16 @@ export class GenerarCobros {
   private fb = inject(FormBuilder);
   private academicoService = inject(AcademicoService);
   private pagoService = inject(PagoService);
+  private periodoService = inject(PeriodoService);
   private cdr = inject(ChangeDetectorRef);
+
+  /** Planes de costos ya consultados, por período (null = no se pudo leer: sin sugerencia). */
+  private planesPorPeriodo = new Map<number, PlanCostos[] | null>();
+  /** Último monto sugerido: si el usuario no lo cambió, se reemplaza al cambiar nivel/tipo. */
+  private montoSugerido: number | null = null;
+  /** Texto bajo el monto: de dónde salió la sugerencia o por qué no aplica. */
+  avisoPlan = '';
+  avisoFueraDePlan = false;
 
   readonly tiposDisponibles: { value: TipoPago; label: string }[] = [
     { value: 'MATRICULA', label: 'Matrícula' },
@@ -62,8 +73,29 @@ export class GenerarCobros {
     tipo: [null as TipoPago | null, Validators.required],
     mes: [this.mesActualISO],
     monto: [null as number | null, [Validators.required, Validators.min(0.01)]],
-    fecha: [this.mesActualISO + '-05', Validators.required]
+    fecha: [this.mesActualISO + '-05', Validators.required],
+    // Concepto: obligatorio en «Otro»; en matrícula/pensión, si queda vacío se arma solo.
+    descripcion: ['']
   });
+
+  /** Concepto que se usa si no se escribe uno («Pensión de marzo 2026», «Matrícula 2026»). */
+  get conceptoPorDefecto(): string {
+    const v = this.form.getRawValue();
+    if (v.tipo === 'PENSION' && v.mes) {
+      const [anio, mes] = v.mes.split('-').map(Number);
+      return `Pensión de ${MESES[mes - 1].toLowerCase()} ${anio}`;
+    }
+    if (v.tipo === 'MATRICULA') {
+      const periodo = this.periodosDisponibles.find(p => p.id === v.periodo)?.nombre ?? '';
+      const anio = periodo.match(/\d{4}/)?.[0];
+      return anio ? `Matrícula ${anio}` : 'Matrícula';
+    }
+    return '';
+  }
+
+  get conceptoObligatorio(): boolean {
+    return this.form.value.tipo === 'OTRO';
+  }
 
   get requiereMes(): boolean {
     return this.form.value.tipo === 'PENSION';
@@ -99,13 +131,76 @@ export class GenerarCobros {
       }
     });
 
+    const c = this.form.controls;
+    // Pensión: el vencimiento acompaña al mes elegido (día 5, como las que se generan al matricular).
+    c.mes.valueChanges.subscribe(mes => {
+      if (mes && !(c.fecha.value ?? '').startsWith(mes)) c.fecha.setValue(`${mes}-05`);
+    });
+    c.tipo.valueChanges.subscribe(tipo => {
+      const mes = c.mes.value;
+      if (tipo === 'PENSION' && mes && !(c.fecha.value ?? '').startsWith(mes)) c.fecha.setValue(`${mes}-05`);
+    });
+
+    merge(c.periodo.valueChanges, c.nivel.valueChanges, c.tipo.valueChanges, c.mes.valueChanges)
+      .subscribe(() => this.sugerirMontoDelPlan());
+
     this.cargarCatalogo();
   }
 
+  /**
+   * Toma la matrícula o la pensión del plan de costos del período para el nivel elegido.
+   * No pisa un monto escrito a mano; en pensiones avisa si el mes cae fuera de los meses del plan.
+   */
+  private sugerirMontoDelPlan(): void {
+    const { periodo, nivel, tipo } = this.form.getRawValue();
+    if (periodo == null || nivel == null || (tipo !== 'MATRICULA' && tipo !== 'PENSION')) {
+      this.aplicarSugerencia(null, '');
+      return;
+    }
+    if (!this.planesPorPeriodo.has(periodo)) {
+      this.planesPorPeriodo.set(periodo, null);
+      this.periodoService.obtenerPlanCostos(periodo).subscribe({
+        next: planes => { this.planesPorPeriodo.set(periodo, planes); this.sugerirMontoDelPlan(); },
+        // Sin plan legible se genera igual, con el monto que escriba el usuario.
+        error: () => this.planesPorPeriodo.delete(periodo),
+      });
+      return;
+    }
+    const plan = this.planesPorPeriodo.get(periodo)?.find(p => p.id_nivel === nivel);
+    const nombreNivel = this.nivelesDisponibles.find(n => n.id === nivel)?.nombre ?? 'este nivel';
+    if (!plan) {
+      this.aplicarSugerencia(null, `El período no tiene plan de costos para ${nombreNivel}: ingresa el monto.`);
+      return;
+    }
+    if (tipo === 'MATRICULA') {
+      this.aplicarSugerencia(Number(plan.monto_matricula), `Matrícula del plan de costos de ${nombreNivel}.`);
+      return;
+    }
+    const mes = Number((this.form.controls.mes.value ?? '').slice(5, 7));
+    const rango = `${MESES[plan.mes_primera_pension - 1]} a ${MESES[plan.mes_ultima_pension - 1]}`;
+    const fuera = !!mes && (mes < plan.mes_primera_pension || mes > plan.mes_ultima_pension);
+    this.aplicarSugerencia(Number(plan.monto_pension), fuera
+      ? `Según el plan de costos, en ${MESES[mes - 1]} no se cobra pensión (${rango}).`
+      : `Pensión del plan de costos de ${nombreNivel} (${rango}).`, fuera);
+  }
+
+  private aplicarSugerencia(monto: number | null, aviso: string, fuera = false): void {
+    const actual = this.form.controls.monto.value;
+    if (monto != null && (actual == null || actual === this.montoSugerido)) {
+      this.form.controls.monto.setValue(monto, { emitEvent: false });
+    }
+    this.montoSugerido = monto;
+    this.avisoPlan = aviso;
+    this.avisoFueraDePlan = fuera;
+    this.cdr.markForCheck();
+  }
+
+  // Se llama desde el constructor: solo markForCheck (detectChanges antes de que exista la vista
+  // lanza "Should be run in update mode"). Sin zone.js, markForCheck igual agenda el redibujado.
   cargarCatalogo(): void {
     this.cargandoCatalogo = true;
     this.errorCatalogo = '';
-    this.cdr.detectChanges();
+    this.cdr.markForCheck();
     forkJoin({
       niveles: this.academicoService.getNiveles(),
       periodos: this.academicoService.getPeriodos(),
@@ -121,12 +216,12 @@ export class GenerarCobros {
           this.form.controls.periodo.setValue(this.academicoService.periodoActual(periodos)?.id ?? null);
         }
         this.cargandoCatalogo = false;
-        this.cdr.detectChanges();
+        this.cdr.markForCheck();
       },
       error: (err) => {
         this.cargandoCatalogo = false;
         this.errorCatalogo = notificarErrorCarga(err, 'No se pudo cargar el catálogo académico.');
-        this.cdr.detectChanges();
+        this.cdr.markForCheck();
       }
     });
   }
@@ -150,6 +245,15 @@ export class GenerarCobros {
       this.errorMensaje = 'Completa todos los campos obligatorios.';
       return;
     }
+    if (this.conceptoObligatorio && !(this.form.value.descripcion ?? '').trim()) {
+      this.errorMensaje = 'Indica el concepto del cobro (p. ej. Uniforme, Paseo).';
+      return;
+    }
+    // La pensión es la del mes elegido: su vencimiento tiene que caer en ese mes.
+    if (this.requiereMes && !(this.form.value.fecha ?? '').startsWith(this.form.value.mes!)) {
+      this.errorMensaje = 'La fecha de vencimiento debe estar dentro del mes de la pensión.';
+      return;
+    }
 
     const v = this.form.value;
     const seccion = v.seccion!;
@@ -165,7 +269,8 @@ export class GenerarCobros {
     const payload = {
       tipo: v.tipo!,
       monto: v.monto!,
-      fecha_pago: v.fecha!
+      fecha_pago: v.fecha!,
+      descripcion: (v.descripcion ?? '').trim() || this.conceptoPorDefecto || undefined
     };
 
     const peticiones = secciones.map(idSeccion =>

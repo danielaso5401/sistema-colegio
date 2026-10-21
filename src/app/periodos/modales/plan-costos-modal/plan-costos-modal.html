@@ -1,0 +1,124 @@
+<div class="modal-container">
+
+  <div class="modal-header">
+    <div>
+      <h2 id="titulo-dialogo">Plan de costos · {{ data.periodo.descripcion || data.periodo.anio }}</h2>
+      <p>Matrícula, pensión mensual y descuento especial de cada nivel para este año escolar.</p>
+    </div>
+    <button class="btn-close" type="button" aria-label="Cerrar" (click)="cerrar()">
+      <mat-icon>close</mat-icon>
+    </button>
+  </div>
+
+  <div class="contenido">
+    <app-estado-formulario [cargando]="cargando" [error]="error" texto="Cargando niveles y plan de costos..."
+                           (reintentar)="cargar()"></app-estado-formulario>
+
+    <p class="vacio" *ngIf="!cargando && !error && filas.length === 0">
+      No hay niveles registrados. Crea los niveles (Inicial, Primaria, Secundaria) antes de definir el plan.
+    </p>
+
+    <section class="tarjeta-nivel" *ngFor="let f of filas" [attr.aria-labelledby]="'nivel-' + f.id_nivel"
+             [class.configurado]="f.existe">
+      <header class="tarjeta-cabecera">
+        <h3 [id]="'nivel-' + f.id_nivel">{{ f.nivel }}</h3>
+        <span class="chip" [class.chip-ok]="f.existe">{{ f.existe ? 'Configurado' : 'Sin plan' }}</span>
+      </header>
+
+      <div class="campos">
+        <div class="campo">
+          <label [for]="'matricula-' + f.id_nivel">Matrícula (S/)</label>
+          <input [id]="'matricula-' + f.id_nivel" type="number" min="0" step="0.01" inputmode="decimal"
+                 [(ngModel)]="f.form.monto_matricula" [disabled]="f.guardando" placeholder="0.00"
+                 [attr.aria-invalid]="!!f.errores['monto_matricula']"
+                 [attr.aria-describedby]="f.errores['monto_matricula'] ? 'err-matricula-' + f.id_nivel : null">
+          <small class="error" *ngIf="f.errores['monto_matricula']" [id]="'err-matricula-' + f.id_nivel">{{ f.errores['monto_matricula'] }}</small>
+        </div>
+
+        <div class="campo">
+          <label [for]="'pension-' + f.id_nivel">Pensión mensual (S/)</label>
+          <input [id]="'pension-' + f.id_nivel" type="number" min="0" step="0.01" inputmode="decimal"
+                 [(ngModel)]="f.form.monto_pension" [disabled]="f.guardando" placeholder="0.00"
+                 [attr.aria-invalid]="!!f.errores['monto_pension']"
+                 [attr.aria-describedby]="f.errores['monto_pension'] ? 'err-pension-' + f.id_nivel : null">
+          <small class="error" *ngIf="f.errores['monto_pension']" [id]="'err-pension-' + f.id_nivel">{{ f.errores['monto_pension'] }}</small>
+        </div>
+
+        <div class="campo">
+          <label [for]="'desde-' + f.id_nivel">Primera pensión</label>
+          <select [id]="'desde-' + f.id_nivel" [(ngModel)]="f.form.mes_primera_pension" [disabled]="f.guardando"
+                  [attr.aria-invalid]="!!f.errores['mes_primera_pension']"
+                  [attr.aria-describedby]="f.errores['mes_primera_pension'] ? 'err-desde-' + f.id_nivel : null">
+            <option *ngFor="let m of mesesDelPeriodo" [ngValue]="m">{{ MESES[m - 1] }}</option>
+          </select>
+          <small class="error" *ngIf="f.errores['mes_primera_pension']" [id]="'err-desde-' + f.id_nivel">{{ f.errores['mes_primera_pension'] }}</small>
+        </div>
+
+        <div class="campo">
+          <label [for]="'hasta-' + f.id_nivel">Última pensión</label>
+          <select [id]="'hasta-' + f.id_nivel" [(ngModel)]="f.form.mes_ultima_pension" [disabled]="f.guardando"
+                  [attr.aria-invalid]="!!f.errores['mes_ultima_pension']"
+                  [attr.aria-describedby]="f.errores['mes_ultima_pension'] ? 'err-hasta-' + f.id_nivel : null">
+            <option *ngFor="let m of mesesDelPeriodo" [ngValue]="m">{{ MESES[m - 1] }}</option>
+          </select>
+          <small class="error" *ngIf="f.errores['mes_ultima_pension']" [id]="'err-hasta-' + f.id_nivel">{{ f.errores['mes_ultima_pension'] }}</small>
+        </div>
+
+        <div class="campo">
+          <label [for]="'dmin-' + f.id_nivel">Descuento especial mínimo (%)</label>
+          <input [id]="'dmin-' + f.id_nivel" type="number" min="0" max="100" step="0.5" inputmode="decimal"
+                 [(ngModel)]="f.form.descuento_minimo" [disabled]="f.guardando"
+                 [attr.aria-invalid]="!!f.errores['descuento_minimo']"
+                 [attr.aria-describedby]="f.errores['descuento_minimo'] ? 'err-dmin-' + f.id_nivel : null">
+          <small class="error" *ngIf="f.errores['descuento_minimo']" [id]="'err-dmin-' + f.id_nivel">{{ f.errores['descuento_minimo'] }}</small>
+        </div>
+
+        <div class="campo">
+          <label [for]="'dmax-' + f.id_nivel">Descuento especial máximo (%)</label>
+          <input [id]="'dmax-' + f.id_nivel" type="number" min="0" max="100" step="0.5" inputmode="decimal"
+                 [(ngModel)]="f.form.descuento_maximo" [disabled]="f.guardando"
+                 [attr.aria-invalid]="!!f.errores['descuento_maximo']"
+                 [attr.aria-describedby]="f.errores['descuento_maximo'] ? 'err-dmax-' + f.id_nivel : null">
+          <small class="error" *ngIf="f.errores['descuento_maximo']" [id]="'err-dmax-' + f.id_nivel">{{ f.errores['descuento_maximo'] }}</small>
+        </div>
+      </div>
+
+      <!-- Resumen calculado al momento -->
+      <dl class="resumen" aria-live="polite">
+        <div>
+          <dt>Pensiones</dt>
+          <dd>{{ numeroPensiones(f) }}<ng-container *ngIf="numeroPensiones(f)"> ({{ MESES[f.form.mes_primera_pension! - 1] }} a {{ MESES[f.form.mes_ultima_pension! - 1] }})</ng-container></dd>
+        </div>
+        <div>
+          <dt>Costo anual</dt>
+          <dd class="destacado">{{ costoAnual(f) !== null ? 'S/ ' + (costoAnual(f) | number:'1.2-2') : '—' }}</dd>
+        </div>
+        <div>
+          <dt>Pensión con descuento</dt>
+          <dd>
+            <ng-container *ngIf="pensionConDescuento(f, f.form.descuento_maximo) !== null && f.form.descuento_maximo; else sinDescuento">
+              S/ {{ pensionConDescuento(f, f.form.descuento_minimo) | number:'1.2-2' }} a S/ {{ pensionConDescuento(f, f.form.descuento_maximo) | number:'1.2-2' }}
+            </ng-container>
+            <ng-template #sinDescuento>Sin descuento especial</ng-template>
+          </dd>
+        </div>
+      </dl>
+
+      <p class="error error-general" role="alert" *ngIf="f.errores['general']">{{ f.errores['general'] }}</p>
+
+      <div class="acciones">
+        <button type="button" class="btn-secundario" *ngIf="f.existe" [disabled]="f.guardando" (click)="quitar(f)">
+          Quitar plan
+        </button>
+        <button type="button" class="btn-primario" [disabled]="f.guardando" (click)="guardar(f)">
+          <mat-spinner *ngIf="f.guardando" diameter="16"></mat-spinner>
+          {{ f.guardando ? 'Guardando...' : (f.existe ? 'Guardar cambios' : 'Guardar plan de ' + f.nivel) }}
+        </button>
+      </div>
+    </section>
+  </div>
+
+  <div class="modal-footer">
+    <button type="button" class="btn-secundario" (click)="cerrar()">Cerrar</button>
+  </div>
+</div>

@@ -53,7 +53,7 @@ export class EditarCursos implements OnInit {
   cargarNiveles(): void {
     this.cargandoNiveles = true;
     this.errorNiveles = '';
-    this.cdr.detectChanges();
+    this.cdr.markForCheck(); // seguro también si se llama desde el constructor
     this.academicoService.getNiveles().subscribe({
       next: (niveles) => {
         this.niveles = niveles;
