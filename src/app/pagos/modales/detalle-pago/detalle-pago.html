@@ -1,0 +1,61 @@
+<div class="modal-container">
+  <div class="modal-header">
+    <div>
+      <h2 id="titulo-dialogo">{{ detalle ? nombreDeCobro(detalle) : 'Detalle del pago' }}</h2>
+      <p *ngIf="detalle">{{ detalle.alumno }}<ng-container *ngIf="detalle.codigo_alumno"> · {{ detalle.codigo_alumno }}</ng-container></p>
+    </div>
+    <button class="btn-close" type="button" aria-label="Cerrar" (click)="cerrar()"><mat-icon>close</mat-icon></button>
+  </div>
+
+  <div class="contenido">
+    <app-estado-formulario [cargando]="cargando" [error]="error" texto="Cargando detalle..." (reintentar)="cargar()"></app-estado-formulario>
+
+    <ng-container *ngIf="detalle && !cargando">
+      <div class="resumen">
+        <div class="monto">S/ {{ (detalle.monto ?? 0) | number:'1.2-2' }}</div>
+        <span class="badge" [ngClass]="'badge-' + detalle.estado.toLowerCase()">{{ etiquetaEstado }}</span>
+      </div>
+
+      <dl class="datos">
+        <div><dt>Concepto</dt><dd>{{ nombreDeCobro(detalle) }}</dd></div>
+        <div><dt>Vencimiento</dt><dd>{{ detalle.fecha_vencimiento ? (detalle.fecha_vencimiento | date:'dd/MM/yyyy') : '—' }}</dd></div>
+        <div *ngIf="detalle.estado === 'PAGADO'"><dt>Fecha de pago</dt><dd>{{ detalle.fecha_pago | date:'dd/MM/yyyy' }}</dd></div>
+        <div *ngIf="detalle.registrado_por"><dt>Pago registrado por</dt><dd>{{ detalle.registrado_por }} · {{ detalle.actualizado_at | date:"dd/MM/yyyy HH:mm" }}</dd></div>
+        <div *ngIf="detalle.anulado_por"><dt>Anulado por</dt><dd>{{ detalle.anulado_por }} · {{ detalle.actualizado_at | date:"dd/MM/yyyy HH:mm" }}</dd></div>
+        <div><dt>Cobro creado</dt><dd>{{ detalle.creado_at | date:'dd/MM/yyyy' }}<ng-container *ngIf="detalle.creado_por"> por {{ detalle.creado_por }}</ng-container><ng-container *ngIf="!detalle.creado_por"> (automático)</ng-container></dd></div>
+      </dl>
+
+      <section class="comprobante" aria-labelledby="titulo-comprobante">
+        <h3 id="titulo-comprobante">Comprobante</h3>
+        <p class="vacio" *ngIf="!detalle.comprobante">{{ detalle.estado === 'PAGADO' ? 'Se registró sin comprobante.' : 'Aún no tiene comprobante.' }}</p>
+        <dl class="datos" *ngIf="detalle.comprobante as c">
+          <div><dt>Código de voucher</dt><dd>{{ c.codigo_voucher || '—' }}</dd></div>
+          <div><dt>Código de validación</dt><dd>{{ c.codigo_validacion || '—' }}</dd></div>
+          <div><dt>Fecha de emisión</dt><dd>{{ c.fecha_emision ? (c.fecha_emision | date:'dd/MM/yyyy') : '—' }}</dd></div>
+          <div *ngIf="c.archivo_pdf"><dt>Archivo</dt>
+            <dd>
+              <a *ngIf="enlaceComprobante; else textoArchivo" [href]="enlaceComprobante" target="_blank" rel="noopener noreferrer">
+                Ver comprobante <mat-icon aria-hidden="true">open_in_new</mat-icon><span class="sr-only">(se abre en otra pestaña)</span>
+              </a>
+              <ng-template #textoArchivo>{{ c.archivo_pdf }}</ng-template>
+            </dd>
+          </div>
+        </dl>
+
+        <div class="mismo" *ngIf="detalle.mismo_comprobante.length">
+          <p>Este comprobante también pagó {{ detalle.mismo_comprobante.length }} cobro{{ detalle.mismo_comprobante.length === 1 ? '' : 's' }}
+            (total del comprobante: <strong>S/ {{ totalComprobante | number:'1.2-2' }}</strong>):</p>
+          <ul>
+            <li *ngFor="let o of detalle.mismo_comprobante">
+              <span>{{ nombreDeCobro(o) }}</span><span>S/ {{ o.monto | number:'1.2-2' }}</span>
+            </li>
+          </ul>
+        </div>
+      </section>
+    </ng-container>
+  </div>
+
+  <div class="modal-footer">
+    <button type="button" class="btn-secundario" (click)="cerrar()">Cerrar</button>
+  </div>
+</div>

@@ -33,11 +33,21 @@ const ICONOS_MODULO: Record<string, string> = {
   usuarios: 'people',
 };
 
-// Módulos económicos reservados al ADMIN: no aparecen en la grilla (el backend los veta).
-const MODULOS_SOLO_ADMIN = ['pagos'];
+// Los da el rol, no la grilla (security.domain.modulos.MODULOS_POR_ROL): la bandeja de
+// Solicitudes es solo del ADMIN.
+const MODULOS_FUERA_DE_GRILLA = ['solicitudes'];
 
 type Accion ='puede_crear' | 'puede_editar' | 'puede_eliminar';
 const ACCIONES: Accion[] = ['puede_crear', 'puede_editar', 'puede_eliminar'];
+
+// Acciones que un módulo no permite asignar (security.domain.modulos.ACCIONES_NO_ASIGNABLES):
+// en Pagos, anular, editar cobros y aplicar descuentos quedan para el ADMIN.
+const ACCIONES_NO_ASIGNABLES: Record<string, Accion[]> = { pagos: ['puede_editar', 'puede_eliminar'] };
+
+// Qué significa cada acción en los módulos donde no es obvio.
+const AYUDA_MODULO: Record<string, string> = {
+  pagos: 'Ver: consultar el estado de cuenta · Crear: registrar pagos. Anular cobros y aplicar descuentos: solo administradores (los demás los solicitan). «Acceso completo» no lo incluye.',
+};
 
 @Component({
   selector: 'app-permisos-grid',
@@ -101,8 +111,7 @@ export class PermisosGrid implements OnInit, OnChanges {
     forkJoin({ modulos: this.permisoService.obtenerModulos(), roles: this.permisoService.obtenerRoles() }).subscribe({
       next: ({ modulos, roles }) => {
         this.roles = roles;
-        // Los módulos económicos no se asignan: son solo del ADMIN (el backend lo exige).
-        this.filas = (modulos.data ?? []).filter(m => !MODULOS_SOLO_ADMIN.includes(m.modulo)).map(m => ({
+        this.filas = (modulos.data ?? []).filter(m => !MODULOS_FUERA_DE_GRILLA.includes(m.modulo)).map(m => ({
           modulo: m.modulo, nombre: m.nombre, icono: ICONOS_MODULO[m.modulo] ?? 'apps',
           puede_ver: false, puede_crear: false, puede_editar: false, puede_eliminar: false
         }));
@@ -132,8 +141,27 @@ export class PermisosGrid implements OnInit, OnChanges {
   // Estado del checkbox "seleccionar todos" de cada columna (Ver/Crear/Editar/Eliminar):
   // true si todas las filas elegibles ya la tienen activa.
   columnaCompleta(campo: 'puede_ver' | Accion): boolean {
-    const elegibles = campo === 'puede_ver' ? this.filas : this.filas.filter(f => f.puede_ver);
+    const elegibles = campo === 'puede_ver' ? this.filas : this.filas.filter(f => f.puede_ver && this.asignable(f, campo));
     return elegibles.length > 0 && elegibles.every(f => f[campo]);
+  }
+
+  /** Si la acción se puede dar en ese módulo (en Pagos no se dan Editar ni Eliminar). */
+  asignable(fila: PermisoModulo, campo: Accion): boolean {
+    return !(ACCIONES_NO_ASIGNABLES[fila.modulo] ?? []).includes(campo);
+  }
+
+  ayuda(fila: PermisoModulo): string | null {
+    return AYUDA_MODULO[fila.modulo] ?? null;
+  }
+
+  /** Tiene todo lo que se puede dar en ese módulo. */
+  accesoTotal(fila: FilaPermisoUI): boolean {
+    return fila.puede_ver && ACCIONES.every(a => !this.asignable(fila, a) || fila[a]);
+  }
+
+  /** Quita las acciones que el módulo no permite (p. ej. si vienen de una grilla vieja). */
+  private limpiar(fila: FilaPermisoUI): void {
+    ACCIONES.forEach(a => { if (!this.asignable(fila, a)) fila[a] = false; });
   }
 
   toggleColumna(campo: 'puede_ver' | Accion): void {
@@ -147,7 +175,7 @@ export class PermisosGrid implements OnInit, OnChanges {
       return;
     }
 
-    this.filas.filter(f => f.puede_ver).forEach(f => { f[campo] = activar; });
+    this.filas.filter(f => f.puede_ver && this.asignable(f, campo)).forEach(f => { f[campo] = activar; });
   }
 
   // Preset rápido: deja el módulo solo con "Ver" (quita crear/editar/eliminar).
@@ -166,6 +194,7 @@ export class PermisosGrid implements OnInit, OnChanges {
       f.puede_crear = p?.puede_crear ?? false;
       f.puede_editar = p?.puede_editar ?? false;
       f.puede_eliminar = p?.puede_eliminar ?? false;
+      this.limpiar(f);
     });
   }
 
@@ -186,6 +215,7 @@ export class PermisosGrid implements OnInit, OnChanges {
       f.puede_crear = g?.puede_crear ?? false;
       f.puede_editar = g?.puede_editar ?? false;
       f.puede_eliminar = g?.puede_eliminar ?? false;
+      this.limpiar(f);
     });
   }
 
@@ -201,13 +231,14 @@ export class PermisosGrid implements OnInit, OnChanges {
   }
 
   toggleAccion(fila: FilaPermisoUI, campo: 'puede_crear' | 'puede_editar' | 'puede_eliminar'): void {
-    if (!fila.puede_ver) return; // no se puede crear/editar/eliminar sin poder ver
+    if (!fila.puede_ver || !this.asignable(fila, campo)) return; // sin "Ver" o no asignable en el módulo
     fila[campo] = !fila[campo];
   }
 
   marcarTodoElModulo(fila: FilaPermisoUI): void {
-    const total = fila.puede_ver && fila.puede_crear && fila.puede_editar && fila.puede_eliminar;
-    fila.puede_ver = fila.puede_crear = fila.puede_editar = fila.puede_eliminar = !total;
+    const activar = !this.accesoTotal(fila);
+    fila.puede_ver = fila.puede_crear = fila.puede_editar = fila.puede_eliminar = activar;
+    this.limpiar(fila);
   }
 
   // Lo llama el formulario padre (crear/editar usuario) al guardar.

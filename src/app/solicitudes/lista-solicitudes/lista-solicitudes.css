@@ -1,0 +1,84 @@
+.gestion-container { padding: 16px 20px; background-color: #f8fafc; font-family: Inter, system-ui, sans-serif; }
+
+.header-row { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; margin-bottom: 14px; }
+.title-section h1 { font-size: 20px; font-weight: 700; color: #0f172a; margin: 0 0 2px 0; }
+.title-section p { color: #64748b; margin: 0; font-size: 12px; }
+
+.btn-secundario {
+  display: flex; align-items: center; gap: 6px; padding: 9px 14px;
+  border: 1px solid #cbd5e1; border-radius: 8px; background: #fff; color: #334155;
+  font: inherit; font-size: 14px; font-weight: 600; cursor: pointer;
+}
+.btn-secundario:hover:not(:disabled) { background: #f1f5f9; }
+.btn-secundario mat-icon { font-size: 19px; width: 19px; height: 19px; }
+
+.barra { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; margin-bottom: 14px; }
+.tabs-nav { display: flex; gap: 4px; background: white; border: 1px solid #e2e8f0; border-radius: 12px; padding: 4px; }
+.tab-nav-btn {
+  display: flex; align-items: center; gap: 8px; background: none; border: none; padding: 9px 14px;
+  font-size: 14px; font-weight: 600; color: #64748b; cursor: pointer; border-radius: 8px;
+}
+.tab-nav-btn mat-icon { font-size: 18px; width: 18px; height: 18px; }
+.tab-nav-btn:hover { background-color: #f8fafc; color: #334155; }
+.tab-nav-btn.active { color: #1d4ed8; background-color: #eff6ff; }
+.tab-nav-badge { background: #f1f5f9; color: #475569; font-size: 11.5px; font-weight: 700; padding: 2px 8px; border-radius: 999px; }
+.tab-nav-badge.badge-alerta { background: #b91c1c; color: #fff; }
+
+.filtro-tipo { display: flex; gap: 6px; flex-wrap: wrap; }
+.chip-filtro {
+  padding: 6px 12px; border: 1px solid #cbd5e1; border-radius: 999px; background: #fff; color: #334155;
+  font: inherit; font-size: 13px; font-weight: 600; cursor: pointer;
+}
+.chip-filtro.activo { background: #1d4ed8; border-color: #1d4ed8; color: #fff; }
+
+.estado-tablero { background: white; border: 1px solid #e2e8f0; border-radius: 12px; }
+
+.lista { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 12px; }
+.tarjeta {
+  display: flex; gap: 14px; align-items: flex-start; padding: 16px 18px;
+  background: #fff; border: 1px solid #e2e8f0; border-left: 4px solid #f59e0b; border-radius: 12px;
+}
+.tarjeta-aprobada { border-left-color: #16a34a; }
+.tarjeta-rechazada { border-left-color: #dc2626; }
+.tarjeta-cancelada { border-left-color: #94a3b8; }
+
+.icono { flex-shrink: 0; display: flex; align-items: center; justify-content: center; width: 40px; height: 40px; border-radius: 10px; }
+.icono-reabrir_acta { background: #e0e7ff; color: #3730a3; }
+.icono-descuento { background: #ede9fe; color: #5b21b6; }
+
+.cuerpo { flex: 1; min-width: 0; }
+.cabecera { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.cabecera h2 { margin: 0; font-size: 15.5px; color: #0f172a; }
+.estado { padding: 2px 9px; border-radius: 999px; font-size: 12px; font-weight: 700; }
+.estado-pendiente { background: #fef3c7; color: #92400e; }
+.estado-aprobada { background: #dcfce7; color: #166534; }
+.estado-rechazada { background: #fee2e2; color: #991b1b; }
+.estado-cancelada { background: #f1f5f9; color: #475569; }
+
+.sub { margin: 3px 0 0; font-size: 13.5px; color: #334155; }
+.motivo { margin: 10px 0 0; padding: 8px 12px; border-left: 3px solid #cbd5e1; background: #f8fafc; color: #334155; font-size: 14px; border-radius: 0 8px 8px 0; }
+.meta { margin: 8px 0 0; font-size: 12.5px; color: #64748b; }
+.resolucion { display: flex; align-items: flex-start; gap: 6px; margin-top: 8px; font-size: 13px; color: #334155; }
+.resolucion mat-icon { font-size: 18px; width: 18px; height: 18px; color: #64748b; }
+
+.acciones { display: flex; flex-direction: column; gap: 8px; flex-shrink: 0; }
+.btn-aprobar, .btn-rechazar {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-width: 104px; padding: 8px 14px;
+  border-radius: 8px; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer;
+}
+.btn-aprobar { border: none; background: #15803d; color: #fff; }
+.btn-aprobar:hover:not(:disabled) { background: #166534; }
+.btn-rechazar { border: 1px solid #fecaca; background: #fff; color: #b91c1c; }
+.btn-rechazar:hover:not(:disabled) { background: #fef2f2; }
+button:disabled { opacity: .6; cursor: not-allowed; }
+
+.empty-state { background: white; border: 1px solid #e2e8f0; border-radius: 12px; padding: 56px 20px; text-align: center; color: #64748b; }
+.empty-state mat-icon { font-size: 40px; width: 40px; height: 40px; margin-bottom: 10px; }
+.empty-state p { margin: 0; font-size: 14px; }
+
+@media (max-width: 600px) {
+  .gestion-container { padding: 8px 0; }
+  .tarjeta { flex-wrap: wrap; }
+  .acciones { flex-direction: row; width: 100%; }
+  .acciones button { flex: 1; }
+}

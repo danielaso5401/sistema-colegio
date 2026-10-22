@@ -90,7 +90,7 @@ export class NotasPorAlumno implements OnInit {
   cargarCatalogo(): void {
     this.cargandoCatalogo = true;
     this.errorCatalogo = '';
-    this.cdr.detectChanges();
+    this.cdr.markForCheck(); // seguro también si se llama desde el constructor
     forkJoin({
       periodos: this.academicoService.getPeriodos(),
       grados: this.academicoService.getGrados(),

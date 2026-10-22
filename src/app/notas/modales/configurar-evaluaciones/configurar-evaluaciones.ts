@@ -58,7 +58,7 @@ export class ConfigurarEvaluaciones implements OnInit {
   cargarConfiguracion(): void {
     this.cargando = true;
     this.errorCarga = '';
-    this.cdr.detectChanges();
+    this.cdr.markForCheck(); // seguro también si se llama desde el constructor
     this.notaService.obtenerConfiguracion(this.data.idCurso, this.data.bimestre).subscribe({
       next: (resp) => {
         const existentes = resp.data ?? [];

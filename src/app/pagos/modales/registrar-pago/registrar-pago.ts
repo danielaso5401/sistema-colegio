@@ -1,4 +1,4 @@
-import { Component, Inject } from '@angular/core';
+import { ChangeDetectorRef, Component, Inject, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
@@ -7,6 +7,7 @@ import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 
 import { PagoService } from '../../../services/pago';
 import { mensajeErrorHttp } from '../../../shared/notificar-error';
+import { PagoRespuesta } from '../../cuenta-local';
 
 export interface RegistrarPagoData {
   idPago: number;
@@ -25,6 +26,8 @@ export class RegistrarPago {
 
   guardando = false;
   errorMensaje = '';
+  // Sin zone.js la vista no se entera sola de que terminó la petición (botón y error).
+  private cdr = inject(ChangeDetectorRef);
 
   form = {
     fecha_pago: new Date().toLocaleDateString('sv-SE'),
@@ -54,14 +57,15 @@ export class RegistrarPago {
       codigo_validacion: this.form.codigo_validacion || undefined,
       archivo_pdf: this.form.archivo_pdf || undefined
     }).subscribe({
-      next: () => {
+      // Cierra con el cobro como quedó en el servidor: quien abrió el modal lo muestra sin recargar.
+      next: (resp) => {
         this.guardando = false;
-        this.dialogRef.close(true);
+        this.dialogRef.close(resp.data as PagoRespuesta);
       },
       error: (err) => {
         this.guardando = false;
         this.errorMensaje = mensajeErrorHttp(err, 'No se pudo registrar el pago. Intenta de nuevo.');
-        console.error(err);
+        this.cdr.markForCheck();
       }
     });
   }

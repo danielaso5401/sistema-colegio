@@ -83,7 +83,7 @@ export class EditarProfesor implements OnInit {
   cargarDatos(): void {
     this.cargandoDatos = true;
     this.errorDatos = '';
-    this.cdr.detectChanges();
+    this.cdr.markForCheck(); // seguro también si se llama desde el constructor
     forkJoin({
       niveles: this.academicoService.getNiveles(),
       periodos: this.academicoService.getPeriodos(),

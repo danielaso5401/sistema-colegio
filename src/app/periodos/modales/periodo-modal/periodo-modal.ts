@@ -39,7 +39,7 @@ export class PeriodoModal {
   private fechasManuales = false;
 
   constructor(
-    private dialogRef: MatDialogRef<PeriodoModal, boolean>,
+    private dialogRef: MatDialogRef<PeriodoModal, boolean | PeriodoAcademico>,
     @Inject(MAT_DIALOG_DATA) public data: PeriodoModalData
   ) {
     this.esEdicion = !!data.periodo;
@@ -111,9 +111,10 @@ export class PeriodoModal {
       : this.periodoService.crear(payload);
 
     peticion.subscribe({
-      next: () => {
+      // Cierra con el período guardado: al crear uno, la lista ofrece promover a los alumnos.
+      next: (resp) => {
         this.loading = false;
-        this.dialogRef.close(true);
+        this.dialogRef.close(resp?.data ?? true);
       },
       error: (err) => {
         this.loading = false;

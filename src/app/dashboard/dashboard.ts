@@ -65,7 +65,7 @@ export class Dashboard implements OnInit, OnDestroy {
   cargar(): void {
     this.cargando = true;
     this.error = '';
-    this.cdr.detectChanges();
+    this.cdr.markForCheck(); // seguro también si se llama desde el constructor
 
     this.dashboardService.obtenerResumen().subscribe({
       next: (res) => {

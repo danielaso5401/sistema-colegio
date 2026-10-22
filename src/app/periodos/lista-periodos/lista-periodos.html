@@ -82,6 +82,13 @@
             <td><span class="badge" [ngClass]="'badge-' + estado(p)">{{ etiquetaEstado(p) }}</span></td>
             <td>
               <div class="action-buttons">
+                <button aria-label="Promover alumnos a este período" class="btn-action" title="Promover alumnos a este período"
+                        *ngIf="puedePromover && tieneAnterior(p)" (click)="promover(p)">
+                  <mat-icon>upgrade</mat-icon>
+                </button>
+                <button aria-label="Plan de costos" class="btn-action" title="Plan de costos" *ngIf="accesoService.esAdmin" (click)="planCostos(p)">
+                  <mat-icon>request_quote</mat-icon>
+                </button>
                 <button aria-label="Editar" class="btn-action" title="Editar" *ngIf="accesoService.puedeEditar('periodos')" (click)="editar(p)">
                   <mat-icon>edit</mat-icon>
                 </button>

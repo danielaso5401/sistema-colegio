@@ -59,6 +59,11 @@
       <option value="Todos">Todos los estados</option>
       <option *ngFor="let estado of estados" [value]="estado">{{ estado }}</option>
     </select>
+
+    <select aria-label="Filtrar por hermanos" [(ngModel)]="soloConHermanos" class="filter-select">
+      <option [ngValue]="false">Con y sin hermanos</option>
+      <option [ngValue]="true">Solo con hermanos ({{ hermanosDe.size }})</option>
+    </select>
   </div>
 
   <div class="table-responsive">
@@ -107,6 +112,11 @@
               <div class="student-profile-meta">
                 <span class="name-text">{{ student.nombre }}</span>
                 <span class="email-text">{{ student.email }}</span>
+                <span class="chip-hermanos" *ngIf="hermanosDe.get(student.id) as hermanos" [attr.title]="textoHermanos(student)">
+                  <mat-icon aria-hidden="true">family_restroom</mat-icon>
+                  {{ hermanos.length }} hermano{{ hermanos.length === 1 ? '' : 's' }}
+                  <span class="sr-only">: {{ textoHermanos(student) }}</span>
+                </span>
               </div>
             </div>
           </td>
@@ -130,6 +140,9 @@
             <div class="action-buttons">
               <button aria-label="Ver Ficha" class="btn-action btn-view" (click)="verEstudiante(student)" title="Ver Ficha">
                 <mat-icon>remove_red_eye</mat-icon>
+              </button>
+              <button aria-label="Solicitar descuento" class="btn-action btn-descuento" *ngIf="!accesoService.esAdmin" (click)="solicitarDescuento(student)" title="Solicitar descuento">
+                <mat-icon>percent</mat-icon>
               </button>
               <button aria-label="Editar Datos" class="btn-action btn-edit" *ngIf="accesoService.puedeEditar('estudiantes')" (click)="editarEstudiante(student)" title="Editar Datos">
                 <mat-icon>edit_square</mat-icon>

@@ -8,6 +8,8 @@ import { EventoPagoCambiado } from '../models/pago.model';
 
 // Código con el que el backend cierra el socket cuando el JWT falta o venció
 const CIERRE_NO_AUTORIZADO = 4401;
+// Sesión válida pero el rol no tiene acceso a Pagos: tampoco se reintenta.
+const CIERRE_SIN_ACCESO = 4403;
 const INTERVALO_PING_MS = 25_000;
 const REINTENTO_MAX_MS = 30_000;
 
@@ -80,7 +82,7 @@ export class PagoRealtimeService {
         socket = null;
         this.estadoSubject.next('desconectado');
 
-        if (cerrado || evento.code === CIERRE_NO_AUTORIZADO) return;
+        if (cerrado || evento.code === CIERRE_NO_AUTORIZADO || evento.code === CIERRE_SIN_ACCESO) return;
 
         const espera = Math.min(1000 * 2 ** reintentos, REINTENTO_MAX_MS);
         reintentos++;

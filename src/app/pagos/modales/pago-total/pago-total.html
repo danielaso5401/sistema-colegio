@@ -1,0 +1,63 @@
+<div class="modal-container">
+  <div class="modal-header">
+    <div>
+      <h2 id="titulo-dialogo">Pago total</h2>
+      <p>{{ data.nombre }}</p>
+    </div>
+    <button class="btn-close" type="button" aria-label="Cerrar" (click)="cancelar()" [disabled]="guardando"><mat-icon>close</mat-icon></button>
+  </div>
+
+  <div class="contenido">
+    <div class="atajos" role="group" aria-label="Qué cobros pagar">
+      <button type="button" class="chip" [class.activo]="todos" [attr.aria-pressed]="todos" (click)="elegirTodo()" [disabled]="guardando">
+        Todo lo pendiente ({{ pendientes.length }})
+      </button>
+      <button type="button" class="chip" *ngIf="hayVencidos" (click)="elegirVencidos()" [disabled]="guardando">Solo lo vencido</button>
+    </div>
+
+    <fieldset class="cobros" [disabled]="guardando">
+      <legend class="sr-only">Cobros pendientes a pagar</legend>
+      <label class="cobro" *ngFor="let c of pendientes" [class.marcado]="seleccion.has(c.id_pago)">
+        <input type="checkbox" [checked]="seleccion.has(c.id_pago)" (change)="alternar(c)">
+        <span class="concepto">{{ data.concepto(c) }}</span>
+        <span class="vence" [class.vencido]="c.vencido">{{ c.vencido ? 'Vencido' : 'Vence' }} {{ (c.fecha_vencimiento ?? c.fecha_pago) | date:'dd/MM/yyyy' }}</span>
+        <span class="monto">S/ {{ (c.monto ?? 0) | number:'1.2-2' }}</span>
+      </label>
+    </fieldset>
+
+    <div class="total" aria-live="polite">
+      <span>{{ seleccion.size }} cobro{{ seleccion.size === 1 ? '' : 's' }}</span>
+      <strong>Total a pagar: S/ {{ total | number:'1.2-2' }}</strong>
+    </div>
+
+    <div class="form-grid">
+      <div class="campo">
+        <label for="pt-fecha">Fecha de pago</label>
+        <input id="pt-fecha" type="date" [(ngModel)]="form.fecha_pago" [disabled]="guardando">
+      </div>
+      <div class="campo">
+        <label for="pt-voucher">Código de voucher (opcional)</label>
+        <input id="pt-voucher" [(ngModel)]="form.codigo_voucher" placeholder="Ej: VOU-2026-001" [disabled]="guardando">
+      </div>
+      <div class="campo">
+        <label for="pt-validacion">Código de validación (opcional)</label>
+        <input id="pt-validacion" [(ngModel)]="form.codigo_validacion" placeholder="Ej: banco/pasarela" [disabled]="guardando">
+      </div>
+      <div class="campo">
+        <label for="pt-archivo">Enlace del comprobante (opcional)</label>
+        <input id="pt-archivo" [(ngModel)]="form.archivo_pdf" placeholder="https://..." [disabled]="guardando">
+      </div>
+    </div>
+    <p class="nota">Un solo comprobante para todos los cobros elegidos. Si algo falla no se paga ninguno.</p>
+
+    <p class="error" role="alert" *ngIf="errorMensaje">{{ errorMensaje }}</p>
+  </div>
+
+  <div class="modal-footer">
+    <button type="button" class="btn-secundario" (click)="cancelar()" [disabled]="guardando">Cancelar</button>
+    <button type="button" class="btn-pagar" (click)="confirmar()" [disabled]="guardando || seleccion.size === 0">
+      <mat-spinner *ngIf="guardando" diameter="16"></mat-spinner>
+      {{ guardando ? 'Registrando...' : 'Pagar S/ ' + (total | number:'1.2-2') }}
+    </button>
+  </div>
+</div>

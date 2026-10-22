@@ -325,3 +325,7 @@ canvas {
     font-size: 20px;
   }
 }
+/* Escudo del colegio junto al título */
+.dashboard-header { display: flex; align-items: center; gap: 16px; }
+.dashboard-header .escudo { flex: none; width: 64px; height: 64px; object-fit: contain; filter: drop-shadow(0 2px 4px rgba(15, 23, 42, 0.15)); }
+@media (max-width: 600px) { .dashboard-header .escudo { width: 48px; height: 48px; } }

@@ -24,7 +24,7 @@
           <mat-icon>public</mat-icon>
           <div>
             <strong>Acceso completo</strong>
-            <span>Puede ver y usar todos los módulos, sin restricciones.</span>
+            <span>Puede ver y usar todos los módulos, sin restricciones (salvo Pagos, que se asigna en el acceso personalizado).</span>
           </div>
         </button>
         <button type="button" class="modo-opcion" [class.activo]="!sinRestricciones" (click)="sinRestricciones = false">
@@ -71,26 +71,34 @@
 
             <div class="info-modulo">
               <mat-icon class="icono-modulo">{{ f.icono }}</mat-icon>
-              <span class="nombre-modulo">{{ f.nombre }}</span>
+              <div>
+                <span class="nombre-modulo">{{ f.nombre }}</span>
+                <small class="ayuda-modulo" *ngIf="ayuda(f) as texto">{{ texto }}</small>
+              </div>
             </div>
 
             <div class="chips-acciones">
               <button type="button" class="chip chip-ver" [class.activo]="f.puede_ver" (click)="toggleVer(f)">
                 <mat-icon>visibility</mat-icon> Ver
               </button>
-              <button type="button" class="chip" [class.activo]="f.puede_crear" [disabled]="!f.puede_ver" (click)="toggleAccion(f, 'puede_crear')">
+              <button type="button" class="chip" [class.activo]="f.puede_crear" [disabled]="!f.puede_ver" (click)="toggleAccion(f, 'puede_crear')"
+                      [attr.aria-pressed]="f.puede_crear">
                 <mat-icon>add</mat-icon> Crear
               </button>
-              <button type="button" class="chip" [class.activo]="f.puede_editar" [disabled]="!f.puede_ver" (click)="toggleAccion(f, 'puede_editar')">
+              <button type="button" class="chip" [class.activo]="f.puede_editar" [disabled]="!f.puede_ver || !asignable(f, 'puede_editar')"
+                      (click)="toggleAccion(f, 'puede_editar')" [attr.aria-pressed]="f.puede_editar"
+                      [attr.title]="asignable(f, 'puede_editar') ? null : 'Solo administradores'">
                 <mat-icon>edit</mat-icon> Editar
               </button>
-              <button type="button" class="chip" [class.activo]="f.puede_eliminar" [disabled]="!f.puede_ver" (click)="toggleAccion(f, 'puede_eliminar')">
+              <button type="button" class="chip" [class.activo]="f.puede_eliminar" [disabled]="!f.puede_ver || !asignable(f, 'puede_eliminar')"
+                      (click)="toggleAccion(f, 'puede_eliminar')" [attr.aria-pressed]="f.puede_eliminar"
+                      [attr.title]="asignable(f, 'puede_eliminar') ? null : 'Solo administradores'">
                 <mat-icon>delete</mat-icon> Eliminar
               </button>
             </div>
 
             <div class="acciones-rapidas">
-              <button type="button" class="link-rapido" *ngIf="!(f.puede_ver && f.puede_crear && f.puede_editar && f.puede_eliminar)" (click)="marcarTodoElModulo(f)">Dar acceso total</button>
+              <button type="button" class="link-rapido" *ngIf="!accesoTotal(f)" (click)="marcarTodoElModulo(f)">Dar acceso total</button>
               <button type="button" class="link-rapido" *ngIf="f.puede_ver && (f.puede_crear || f.puede_editar || f.puede_eliminar)" (click)="soloVer(f)">Dejar solo en ver</button>
               <button type="button" class="link-rapido link-quitar" *ngIf="f.puede_ver" (click)="toggleVer(f)">Quitar acceso</button>
             </div>

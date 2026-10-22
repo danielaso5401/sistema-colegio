@@ -828,3 +828,22 @@ input[readonly] { background: #f1f5f9; cursor: not-allowed; }
 }
 .banner-lectura mat-icon { font-size: 18px; width: 18px; height: 18px; flex: none; }
 .input-solo-lectura { background: #f8fafc; cursor: default; }
+
+/* Pedido de reapertura del acta (lo aprueba un administrador en Solicitudes) */
+.banner-cerrada .banner-texto { flex: 1; }
+.reapertura-estado { display: block; margin-top: 4px; font-weight: 600; }
+.reapertura-rechazada { color: #991b1b; }
+.btn-reapertura {
+  display: inline-flex; align-items: center; gap: 6px; flex-shrink: 0;
+  padding: 7px 12px; border: 1px solid currentColor; border-radius: 8px; background: #fff;
+  color: #1e3a8a; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer;
+}
+.btn-reapertura mat-icon { font-size: 17px; width: 17px; height: 17px; }
+.btn-reapertura-cancelar { color: #475569; }
+.btn-reapertura:disabled { opacity: .6; cursor: not-allowed; }
+.banner-cerrada { flex-wrap: wrap; }
+
+/* Por qué aún no se puede cerrar el acta (el botón deshabilitado no muestra su tooltip) */
+.motivo-sin-cierre { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin: 0 0 12px; padding: 9px 14px;
+                     border-radius: 10px; background: #f8fafc; border: 1px dashed #cbd5e1; color: #334155; font-size: 13px; }
+.motivo-sin-cierre mat-icon { font-size: 18px; width: 18px; height: 18px; color: #64748b; }

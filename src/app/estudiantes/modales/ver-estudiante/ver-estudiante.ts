@@ -6,6 +6,7 @@ import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
 
 import { StudentService } from '../../../services/student';
+import { Hermano, nombreHermano, ubicacionHermano } from '../../../models/hermano.model';
 
 @Component({
   selector: 'app-ver-estudiante',
@@ -20,6 +21,13 @@ export class VerEstudiante implements OnInit {
   private cdr = inject(ChangeDetectorRef);
 
   apoderados: any[] = [];
+  readonly nombreHermano = nombreHermano;
+  readonly ubicacionHermano = ubicacionHermano;
+
+  /** Hermanos que ya resolvió la lista (comparten apoderado). */
+  get hermanos(): Hermano[] {
+    return this.data?.hermanos ?? [];
+  }
   cargandoApoderados = false;
   errorApoderados = '';
 

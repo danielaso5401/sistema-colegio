@@ -64,6 +64,16 @@
         </select>
       </div>
 
+      <div class="form-group full-width" *ngIf="form.value.tipo">
+        <label for="f-generar-cobros-concepto">Concepto{{ conceptoObligatorio ? ' *' : '' }}</label>
+        <input id="f-generar-cobros-concepto" formControlName="descripcion" maxlength="150"
+               [placeholder]="conceptoObligatorio ? 'Ej.: Uniforme, Paseo, Taller de robótica' : conceptoPorDefecto"
+               aria-describedby="ayuda-concepto">
+        <small id="ayuda-concepto" class="aviso-plan">
+          {{ conceptoObligatorio ? 'Qué se cobra: cada concepto se cobra una vez por alumno.' : 'Opcional: si lo dejas vacío se usa «' + conceptoPorDefecto + '».' }}
+        </small>
+      </div>
+
       <div class="form-group" *ngIf="requiereMes">
         <label for="f-generar-cobros-6">Mes *</label>
         <input id="f-generar-cobros-6" type="month" formControlName="mes">
@@ -71,11 +81,14 @@
 
       <div class="form-group">
         <label for="f-generar-cobros-7">Monto (S/) *</label>
-        <input id="f-generar-cobros-7" type="number" min="0.01" step="0.01" formControlName="monto" placeholder="Ej: 250">
+        <input id="f-generar-cobros-7" type="number" min="0.01" step="0.01" formControlName="monto" placeholder="Ej: 250"
+               [attr.aria-describedby]="avisoPlan ? 'aviso-plan-costos' : null">
+        <small id="aviso-plan-costos" class="aviso-plan" [class.aviso-fuera]="avisoFueraDePlan" *ngIf="avisoPlan"
+               aria-live="polite">{{ avisoPlan }}</small>
       </div>
 
       <div class="form-group">
-        <label for="f-generar-cobros-8">Fecha *</label>
+        <label for="f-generar-cobros-8">Vence *</label>
         <input id="f-generar-cobros-8" type="date" formControlName="fecha">
       </div>
 

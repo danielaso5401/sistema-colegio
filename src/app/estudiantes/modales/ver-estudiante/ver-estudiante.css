@@ -437,3 +437,8 @@
 .btn-action-close:hover {
   background-color: #1e293b;
 }
+.lista-hermanos { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+.lista-hermanos li { display: flex; align-items: center; gap: 12px; padding: 10px 12px; border: 1px solid #e2e8f0; border-radius: 12px; }
+.lista-hermanos strong { display: block; color: #0f172a; font-size: 14px; }
+.lista-hermanos span { display: block; color: #475569; font-size: 13px; }
+.lista-hermanos small { color: #64748b; font-size: 12px; }

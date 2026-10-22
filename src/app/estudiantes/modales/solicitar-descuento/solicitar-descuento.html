@@ -1,0 +1,77 @@
+<div class="modal-container">
+  <div class="modal-header">
+    <div>
+      <h2 id="titulo-dialogo">Solicitar descuento especial</h2>
+      <p>{{ data.nombre }}</p>
+    </div>
+    <button class="btn-close" type="button" aria-label="Cerrar" (click)="cerrar()"><mat-icon>close</mat-icon></button>
+  </div>
+
+  <div class="contenido">
+    <app-estado-formulario [cargando]="cargando" [error]="error" texto="Consultando el plan de costos..."
+                           (reintentar)="cargar()"></app-estado-formulario>
+
+    <ng-container *ngIf="contexto && !cargando">
+      <p class="aviso" *ngIf="!contexto.plan">
+        <mat-icon aria-hidden="true">info</mat-icon>
+        El nivel del alumno no tiene plan de costos en este período, así que no se puede pedir un descuento.
+      </p>
+      <p class="aviso" *ngIf="contexto.plan && contexto.pensiones_pendientes === 0">
+        <mat-icon aria-hidden="true">info</mat-icon>
+        El alumno no tiene pensiones pendientes a las que aplicar un descuento.
+      </p>
+
+      <div class="pendiente" *ngIf="contexto.solicitud_pendiente as p" role="status">
+        <mat-icon aria-hidden="true">hourglass_top</mat-icon>
+        <span>Ya hay un pedido de <strong>{{ p.porcentaje }}%</strong> esperando la aprobación de un administrador.</span>
+        <button type="button" class="btn-link" (click)="cancelarPendiente()" [disabled]="enviando">Cancelar pedido</button>
+      </div>
+
+      <form *ngIf="puedePedir" (ngSubmit)="enviar()" novalidate>
+        <div class="rango">
+          <span>Pensión del plan: <strong>S/ {{ contexto.plan!.monto_pension | number:'1.2-2' }}</strong></span>
+          <span>Descuento permitido: <strong>{{ contexto.plan!.descuento_minimo }}% a {{ contexto.plan!.descuento_maximo }}%</strong></span>
+          <span *ngIf="contexto.descuento_actual">Descuento actual: <strong>{{ contexto.descuento_actual }}%</strong></span>
+        </div>
+
+        <div class="campo">
+          <label for="sd-porcentaje">Porcentaje de descuento</label>
+          <div class="fila-porcentaje">
+            <div class="input-sufijo">
+              <input id="sd-porcentaje" name="porcentaje" type="number" step="0.5"
+                     [min]="contexto.plan!.descuento_minimo" [max]="contexto.plan!.descuento_maximo"
+                     [(ngModel)]="porcentaje" [disabled]="enviando" required
+                     [attr.aria-invalid]="!!errores['porcentaje'] || (porcentaje != null && !porcentajeValido)"
+                     aria-describedby="sd-vista">
+              <span>%</span>
+            </div>
+            <span id="sd-vista" class="vista" [class.vista-error]="porcentaje != null && !porcentajeValido">
+              <ng-container *ngIf="pensionConDescuento != null; else fuera">Pensión quedaría en <strong>S/ {{ pensionConDescuento | number:'1.2-2' }}</strong></ng-container>
+              <ng-template #fuera>Fuera del rango del plan</ng-template>
+            </span>
+          </div>
+          <small class="error" role="alert" *ngIf="errores['porcentaje']">{{ errores['porcentaje'] }}</small>
+        </div>
+
+        <div class="campo">
+          <label for="sd-motivo">Motivo</label>
+          <textarea id="sd-motivo" name="motivo" rows="4" maxlength="500" [(ngModel)]="motivo" [disabled]="enviando" required
+                    placeholder="Ej.: Tres hermanos estudian en el colegio y la familia pasa por una situación económica difícil."
+                    [attr.aria-invalid]="!!errores['motivo']" aria-describedby="sd-ayuda-motivo"></textarea>
+          <small id="sd-ayuda-motivo" class="ayuda">{{ motivo.trim().length }}/500 · mínimo {{ MOTIVO_MINIMO }} caracteres. Lo leerá el administrador.</small>
+          <small class="error" role="alert" *ngIf="errores['motivo']">{{ errores['motivo'] }}</small>
+        </div>
+
+        <p class="error" role="alert" *ngIf="errores['general']">{{ errores['general'] }}</p>
+
+        <div class="acciones">
+          <button type="button" class="btn-secundario" (click)="cerrar()" [disabled]="enviando">Cancelar</button>
+          <button type="submit" class="btn-primario" [disabled]="enviando">
+            <mat-spinner *ngIf="enviando" diameter="16"></mat-spinner>
+            {{ enviando ? 'Enviando...' : 'Enviar solicitud' }}
+          </button>
+        </div>
+      </form>
+    </ng-container>
+  </div>
+</div>

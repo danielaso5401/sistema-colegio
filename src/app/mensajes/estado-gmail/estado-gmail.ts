@@ -57,7 +57,7 @@ export class EstadoGmailPanel implements OnInit {
   cargar(): void {
     this.cargando = true;
     this.error = '';
-    this.cdr.detectChanges();
+    this.cdr.markForCheck(); // seguro también si se llama desde el constructor
     this.mensajesService.getEstadoGmail().subscribe({
       next: (resp) => {
         this.estado = resp.data;

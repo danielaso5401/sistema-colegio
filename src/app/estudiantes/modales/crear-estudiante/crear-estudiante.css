@@ -923,3 +923,10 @@
   }
 
 }
+/* El DNI del apoderado ya está registrado (se reutiliza: los alumnos quedan como hermanos) */
+.aviso-apoderado { flex-direction: row !important; align-items: flex-start; gap: 10px; padding: 10px 12px; border-radius: 10px;
+                   background: #fdf2f8; border: 1px solid #fbcfe8; color: #831843; font-size: 13px; }
+.aviso-apoderado mat-icon { flex-shrink: 0; color: #9d174d; }
+.aviso-apoderado strong, .aviso-apoderado span { display: block; }
+.link-completar { margin-left: auto; flex-shrink: 0; padding: 0; border: none; background: none; color: #9d174d; font: inherit;
+                  font-weight: 700; text-decoration: underline; cursor: pointer; }

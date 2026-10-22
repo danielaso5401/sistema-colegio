@@ -3,12 +3,13 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { MatIconModule } from '@angular/material/icon';
 import { MatDialog, MatDialogModule } from '@angular/material/dialog';
-import { forkJoin } from 'rxjs';
+import { catchError, forkJoin, of } from 'rxjs';
 import { CrearEstudiante } from '../modales/crear-estudiante/crear-estudiante';
 import { EliminarEstudiante } from '../modales/eliminar-estudiante/eliminar-estudiante';
 import { EditarEstudiante } from '../modales/editar-estudiante/editar-estudiante';
 import { VerEstudiante } from '../modales/ver-estudiante/ver-estudiante';
 import { QrEstudiante } from '../modales/qr-estudiante/qr-estudiante';
+import { SolicitarDescuento, SolicitarDescuentoData } from '../modales/solicitar-descuento/solicitar-descuento';
 import { StudentService } from '../../services/student';
 import { AcademicoService } from '../../services/academico';
 import { AccesoService } from '../../services/acceso';
@@ -17,6 +18,7 @@ import { Paginacion } from '../../shared/paginacion';
 import { Paginador } from '../../shared/paginador/paginador';
 import { EstadoGrilla } from '../../shared/estado-grilla/estado-grilla';
 import { notificarErrorCarga } from '../../shared/notificar-error';
+import { Hermano, nombreHermano, ubicacionHermano } from '../../models/hermano.model';
 interface Estudiante {
   id: number;
   codigo: string;
@@ -55,6 +57,10 @@ export class ListaEstudiantes implements OnInit {
   selectedGrado: string = 'Todos';
   selectedNivel: string = 'Todos';
   selectedEstado: string = 'Todos';
+  /** Filtro: todos o solo los que tienen hermanos en el colegio. */
+  soloConHermanos = false;
+  /** Hermanos de cada alumno (comparten apoderado o DNI de apoderado). */
+  hermanosDe = new Map<number, Hermano[]>();
 
   grados: string[] = [];
   niveles: string[] = [];
@@ -94,6 +100,7 @@ export class ListaEstudiantes implements OnInit {
       const matchGrado = this.selectedGrado === 'Todos' || estudiante.grado === this.selectedGrado;
       const matchNivel = this.selectedNivel === 'Todos' || estudiante.nivel === this.selectedNivel;
       const matchEstado = this.selectedEstado === 'Todos' || estudiante.estado === this.selectedEstado;
+      if (this.soloConHermanos && !this.hermanosDe.has(estudiante.id)) return false;
 
       return matchQuery && matchGrado && matchNivel && matchEstado;
     });
@@ -123,12 +130,27 @@ export class ListaEstudiantes implements OnInit {
     });
   }
 
+  /** "Hermano de: Quispe, Luis (3° "B")" para el título del indicador. */
+  textoHermanos(estudiante: Estudiante): string {
+    const lista = this.hermanosDe.get(estudiante.id) ?? [];
+    return 'Hermanos: ' + lista.map(h => `${nombreHermano(h)} (${ubicacionHermano(h)})`).join('; ');
+  }
+
   verEstudiante(estudiante: Estudiante): void {
   this.dialog.open(VerEstudiante, {
     width: '440px',
-    data: estudiante,
+    data: { ...estudiante, hermanos: this.hermanosDe.get(estudiante.id) ?? [] },
     panelClass: 'custom-profile-modal' // Por si deseas añadir estilos globales de Material luego
   });
+  }
+
+  /** Usuarios no admin: piden un descuento especial; lo aprueba un administrador en Solicitudes. */
+  solicitarDescuento(estudiante: Estudiante): void {
+    this.dialog.open<SolicitarDescuento, SolicitarDescuentoData>(SolicitarDescuento, {
+      width: '520px',
+      maxWidth: '95vw',
+      data: { idEstudiante: estudiante.id, nombre: estudiante.nombre },
+    });
   }
 
   verQr(estudiante: Estudiante): void {
@@ -183,10 +205,13 @@ export class ListaEstudiantes implements OnInit {
     forkJoin({
       estudiantesRaw: this.studentService.getAllView(),
       grados: this.academicoService.getGrados(),
-      niveles: this.academicoService.getNiveles()
+      niveles: this.academicoService.getNiveles(),
+      // Si fallan los hermanos, la lista se muestra igual (solo sin el indicador).
+      hermanos: this.studentService.hermanos().pipe(catchError(() => of({} as Record<string, Hermano[]>)))
     }).subscribe({
 
-      next: ({ estudiantesRaw, grados, niveles }) => {
+      next: ({ estudiantesRaw, grados, niveles, hermanos }) => {
+        this.hermanosDe = new Map(Object.entries(hermanos ?? {}).map(([id, lista]) => [Number(id), lista]));
 
         this.grados = grados.map(g => g.nombre);
         this.niveles = niveles.map(n => n.nombre);

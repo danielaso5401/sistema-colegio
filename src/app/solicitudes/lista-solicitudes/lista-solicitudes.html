@@ -1,0 +1,78 @@
+<div class="gestion-container">
+
+  <div class="header-row">
+    <div class="title-section">
+      <h1>Solicitudes</h1>
+      <p>Pedidos que necesitan la aprobación de un administrador: reabrir actas de notas y descuentos especiales</p>
+    </div>
+    <button type="button" class="btn-secundario" (click)="cargar()" [disabled]="cargando">
+      <mat-icon>refresh</mat-icon> Actualizar
+    </button>
+  </div>
+
+  <div class="barra">
+    <div class="tabs-nav" role="tablist" aria-label="Bandeja">
+      <button type="button" role="tab" class="tab-nav-btn" [class.active]="bandeja === 'pendientes'"
+              [attr.aria-selected]="bandeja === 'pendientes'" (click)="bandeja = 'pendientes'">
+        <mat-icon aria-hidden="true">inbox</mat-icon> Pendientes
+        <span class="tab-nav-badge" [class.badge-alerta]="pendientes.length > 0">{{ pendientes.length }}</span>
+      </button>
+      <button type="button" role="tab" class="tab-nav-btn" [class.active]="bandeja === 'resueltas'"
+              [attr.aria-selected]="bandeja === 'resueltas'" (click)="bandeja = 'resueltas'">
+        <mat-icon aria-hidden="true">task_alt</mat-icon> Resueltas
+        <span class="tab-nav-badge">{{ resueltas.length }}</span>
+      </button>
+    </div>
+    <div class="filtro-tipo" role="group" aria-label="Tipo de solicitud">
+      <button type="button" *ngFor="let t of tipos" class="chip-filtro" [class.activo]="tipo === t.value"
+              [attr.aria-pressed]="tipo === t.value" (click)="tipo = t.value">{{ t.label }}</button>
+    </div>
+  </div>
+
+  <div class="estado-tablero" *ngIf="cargando || error">
+    <app-estado-grilla [cargando]="cargando" [error]="error" texto="Cargando solicitudes..." (reintentar)="cargar()"></app-estado-grilla>
+  </div>
+
+  <ng-container *ngIf="!cargando && !error">
+    <ul class="lista" *ngIf="visibles.length > 0; else vacio" [attr.aria-label]="bandeja === 'pendientes' ? 'Solicitudes pendientes' : 'Solicitudes resueltas'">
+      <li class="tarjeta" *ngFor="let s of visibles" [ngClass]="'tarjeta-' + s.estado.toLowerCase()">
+        <div class="icono" [ngClass]="'icono-' + s.tipo.toLowerCase()" aria-hidden="true"><mat-icon>{{ icono(s) }}</mat-icon></div>
+
+        <div class="cuerpo">
+          <div class="cabecera">
+            <h2>{{ titulo(s) }}</h2>
+            <span class="estado" [ngClass]="'estado-' + s.estado.toLowerCase()">{{ etiquetaEstado(s) }}</span>
+          </div>
+          <p class="sub">{{ subtitulo(s) }}</p>
+          <blockquote class="motivo">{{ s.motivo }}</blockquote>
+          <p class="meta">
+            Pedido por <strong>{{ s.detalle.solicitante }}</strong> el {{ s.created_at | date:"dd/MM/yyyy 'a las' HH:mm" }}
+          </p>
+
+          <div class="resolucion" *ngIf="s.estado !== 'PENDIENTE'">
+            <mat-icon aria-hidden="true">{{ s.estado === 'APROBADA' ? 'check_circle' : s.estado === 'RECHAZADA' ? 'cancel' : 'undo' }}</mat-icon>
+            <span>
+              {{ etiquetaEstado(s) }}<ng-container *ngIf="s.detalle.resuelto_por_nombre && s.estado !== 'CANCELADA'"> por {{ s.detalle.resuelto_por_nombre }}</ng-container>
+              <ng-container *ngIf="s.resuelto_at"> el {{ s.resuelto_at | date:'dd/MM/yyyy' }}</ng-container><ng-container *ngIf="s.respuesta">: «{{ s.respuesta }}»</ng-container>
+            </span>
+          </div>
+        </div>
+
+        <div class="acciones" *ngIf="s.estado === 'PENDIENTE'">
+          <button type="button" class="btn-rechazar" (click)="rechazar(s)" [disabled]="procesando !== null">Rechazar</button>
+          <button type="button" class="btn-aprobar" (click)="aprobar(s)" [disabled]="procesando !== null">
+            <mat-spinner *ngIf="procesando === s.id_solicitud" diameter="16"></mat-spinner>
+            Aprobar
+          </button>
+        </div>
+      </li>
+    </ul>
+
+    <ng-template #vacio>
+      <div class="empty-state">
+        <mat-icon aria-hidden="true">{{ bandeja === 'pendientes' ? 'inbox' : 'history' }}</mat-icon>
+        <p>{{ bandeja === 'pendientes' ? 'No hay solicitudes pendientes.' : 'Todavía no hay solicitudes resueltas.' }}</p>
+      </div>
+    </ng-template>
+  </ng-container>
+</div>
