@@ -182,10 +182,10 @@
 
                 <div class="form-group-modern">
                   <label for="f-crear-estudiante-13">Grado</label>
-                  <select id="f-crear-estudiante-13" class="form-select-modern" [(ngModel)]="nuevoEstudiante.grado" name="grado"
-                          (ngModelChange)="onGradoSeleccionado()" [disabled]="!nuevoEstudiante.nivel">
-                    <option value="" disabled>Selecciona un grado</option>
-                    <option *ngFor="let grado of gradosDisponibles" [value]="grado.nombre">{{ grado.nombre }}</option>
+                  <select id="f-crear-estudiante-13" class="form-select-modern" [(ngModel)]="idGrado" name="grado"
+                          (ngModelChange)="onGradoSeleccionado()">
+                    <option [ngValue]="null" disabled>Selecciona un grado</option>
+                    <option *ngFor="let grado of gradosDisponibles" [ngValue]="grado.id">{{ grado.etiqueta }}</option>
                   </select>
                 </div>
 

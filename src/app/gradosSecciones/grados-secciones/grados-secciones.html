@@ -1,149 +1,186 @@
 <div class="view-container">
 
-  <div class="view-header">
+  <header class="view-header">
     <div class="header-titles">
-      <h1>Estructura Académica</h1>
-      <p>Gestión de grados y secciones del colegio</p>
+      <h1>Grados y secciones</h1>
+      <p>Estructura del colegio: niveles, grados, secciones, tutores y ocupación.</p>
     </div>
-    <button class="btn-primary" *ngIf="accesoService.puedeCrear('gradosSecciones')" (click)="agregarGrado()">
-      <mat-icon>add</mat-icon>
-      Nuevo Grado
-    </button>
-  </div>
+    @if (puede().crear) {
+      <button class="btn-primary" (click)="agregarGrado(filtroNivel())">
+        <mat-icon>add</mat-icon> Nuevo grado
+      </button>
+    }
+  </header>
 
-  <div class="kpi-grid">
+  <!-- Resumen -->
+  <section class="kpi-grid" aria-label="Resumen">
     <div class="kpi-card">
-      <div class="kpi-info">
-        <span class="kpi-label">Total Grados</span>
-        <span class="kpi-value">{{ totalGrados }}</span>
+      <div class="kpi-icon azul"><mat-icon>school</mat-icon></div>
+      <div><span class="kpi-value">{{ resumen().grados }}</span><span class="kpi-label">Grados</span></div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-icon morado"><mat-icon>meeting_room</mat-icon></div>
+      <div><span class="kpi-value">{{ resumen().secciones }}</span><span class="kpi-label">Secciones</span></div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-icon verde"><mat-icon>groups</mat-icon></div>
+      <div>
+        <span class="kpi-value">{{ resumen().matriculados }}<small> / {{ resumen().capacidad }}</small></span>
+        <span class="kpi-label">Matriculados / vacantes {{ nombrePeriodo() ? '· ' + nombrePeriodo() : '' }}</span>
       </div>
-      <div class="kpi-icon-box blue-box">
+    </div>
+    <div class="kpi-card" [class.kpi-alerta]="resumen().sinTutor > 0">
+      <div class="kpi-icon naranja"><mat-icon>person_off</mat-icon></div>
+      <div><span class="kpi-value">{{ resumen().sinTutor }}</span><span class="kpi-label">Secciones sin tutor</span></div>
+    </div>
+  </section>
+
+  <!-- Filtros -->
+  @if (!cargando() && !error()) {
+    <section class="toolbar" aria-label="Filtros">
+      <div class="chips" role="group" aria-label="Nivel">
+        <button class="chip" [class.activo]="filtroNivel() === null" [attr.aria-pressed]="filtroNivel() === null" (click)="filtroNivel.set(null)">
+          Todos <span class="chip-n">{{ resumen().grados }}</span>
+        </button>
+        @for (n of estructura(); track n.id) {
+          <button class="chip" [class.activo]="filtroNivel() === n.id" [attr.aria-pressed]="filtroNivel() === n.id" (click)="filtroNivel.set(n.id)">
+            {{ n.nombre }} <span class="chip-n">{{ totalGradosDe(n.id) }}</span>
+          </button>
+        }
+      </div>
+
+      <div class="toolbar-derecha">
+        <label class="buscador">
+          <mat-icon>search</mat-icon>
+          <input type="search" placeholder="Buscar grado, sección o tutor" aria-label="Buscar grado, sección o tutor"
+                 [ngModel]="busqueda()" (ngModelChange)="busqueda.set($event)">
+        </label>
+        <label class="selector-periodo" title="Período del que se cuentan los matriculados">
+          <mat-icon>event</mat-icon>
+          <select aria-label="Período para contar matriculados" [ngModel]="idPeriodo()" (ngModelChange)="cambiarPeriodo($event)">
+            @if (!periodos().length) { <option [ngValue]="null">Sin períodos</option> }
+            @for (p of periodos(); track p.id) {
+              <option [ngValue]="p.id">{{ p.nombre }}</option>
+            }
+          </select>
+        </label>
+      </div>
+    </section>
+  }
+
+  <app-estado-grilla [cargando]="cargando()" [error]="error()" texto="Cargando grados y secciones..." (reintentar)="cargarDatos()"></app-estado-grilla>
+
+  @if (!cargando() && !error()) {
+    @if (resumen().grados === 0) {
+      <div class="vacio">
         <mat-icon>school</mat-icon>
+        <p>Aún no hay grados. Empieza creando los grados de cada nivel.</p>
+        @if (puede().crear) {
+          <button class="btn-primary" (click)="agregarGrado()"><mat-icon>add</mat-icon> Crear el primer grado</button>
+        }
       </div>
-    </div>
-
-    <div class="kpi-card">
-      <div class="kpi-info">
-        <span class="kpi-label">Total Secciones</span>
-        <span class="kpi-value">{{ totalSecciones }}</span>
+    } @else if (visibles().length === 0) {
+      <div class="vacio">
+        <mat-icon>search_off</mat-icon>
+        <p>Ningún grado, sección o tutor coincide con «{{ busqueda() }}».</p>
+        <button class="btn-secundario" (click)="limpiarFiltros()">Limpiar filtros</button>
       </div>
-      <div class="kpi-icon-box purple-box">
-        <mat-icon>menu_book</mat-icon>
-      </div>
-    </div>
+    }
 
-    <div class="kpi-card">
-      <div class="kpi-info">
-        <span class="kpi-label">Total Estudiantes</span>
-        <span class="kpi-value">{{ totalEstudiantes }}</span>
-      </div>
-      <div class="kpi-icon-box green-box">
-        <mat-icon>groups</mat-icon>
-      </div>
-    </div>
-
-    <div class="kpi-card">
-      <div class="kpi-info">
-        <span class="kpi-label">Promedio por Sección</span>
-        <span class="kpi-value">{{ promedioPorSeccion }}</span>
-      </div>
-      <div class="kpi-icon-box orange-box">
-        <mat-icon>person</mat-icon>
-      </div>
-    </div>
-  </div>
-
-  <app-estado-grilla class="estado-grilla" [cargando]="cargando" [error]="error" texto="Cargando grados y secciones..." (reintentar)="cargarDatos()"></app-estado-grilla>
-
-  <div class="empty-state" *ngIf="!cargando && !error && grados.length === 0">
-    <mat-icon>school</mat-icon>
-    <p>Aún no has creado ningún grado.</p>
-    <button class="btn-primary" *ngIf="accesoService.puedeCrear('gradosSecciones')" (click)="agregarGrado()">
-      <mat-icon>add</mat-icon>
-      Crear el primer grado
-    </button>
-  </div>
-
-  <div class="accordion-container" *ngIf="!cargando && !error && grados.length > 0">
-    <mat-accordion multi="true">
-      <mat-expansion-panel *ngFor="let grado of grados; let primero = first" [expanded]="primero" class="grado-panel">
-
-        <mat-expansion-panel-header class="grado-panel-header">
-          <mat-panel-title class="grado-title-layout">
-            <mat-icon class="icon-header-panel">school</mat-icon>
-            <div class="grado-title-text">
-              <span class="text-grado-name">{{ grado.nombre }}</span>
-              <span class="badge-level">{{ grado.nivel }}</span>
-            </div>
-          </mat-panel-title>
-
-          <mat-panel-description class="grado-desc-layout" (click)="$event.stopPropagation()">
-            <span class="secciones-count-text">{{ grado.secciones.length }} sección(es)</span>
-            <div class="panel-action-buttons">
-              <button aria-label="Agregar Sección" class="btn-action-panel btn-add-sec" *ngIf="accesoService.puedeCrear('gradosSecciones')" (click)="agregarSeccion(grado)" title="Agregar Sección">
-                <mat-icon>add</mat-icon>
-              </button>
-              <button aria-label="Editar Grado" class="btn-action-panel btn-edit" *ngIf="accesoService.puedeEditar('gradosSecciones')" (click)="editarGrado(grado)" title="Editar Grado">
-                <mat-icon>edit</mat-icon>
-              </button>
-              <button aria-label="Eliminar Grado" class="btn-action-panel btn-delete" *ngIf="accesoService.puedeEliminar('gradosSecciones')" (click)="eliminarGrado(grado)" title="Eliminar Grado">
-                <mat-icon>delete</mat-icon>
-              </button>
-            </div>
-          </mat-panel-description>
-        </mat-expansion-panel-header>
-
-        <div class="secciones-grid" *ngIf="grado.secciones.length > 0; else sinSecciones">
-          <div class="seccion-card" *ngFor="let seccion of grado.secciones">
-
-            <div class="seccion-header-row">
-              <div class="seccion-avatar-badge">
-                {{ seccion.nombre }}
-              </div>
-              <div class="seccion-meta-info">
-                <h3>Sección {{ seccion.nombre }}</h3>
-                <span *ngIf="seccion.tutorNombre; else sinTutor">{{ seccion.tutorNombre }}</span>
-                <ng-template #sinTutor><span class="sin-tutor">Sin tutor asignado</span></ng-template>
-              </div>
-              <div class="seccion-actions">
-                <button aria-label="Editar sección" class="btn-sec-tool" *ngIf="accesoService.puedeEditar('gradosSecciones')" (click)="editarSeccion(grado, seccion)" title="Editar sección">
-                  <mat-icon>edit</mat-icon>
-                </button>
-                <button aria-label="Eliminar sección" class="btn-sec-tool" *ngIf="accesoService.puedeEliminar('gradosSecciones')" (click)="eliminarSeccion(grado, seccion)" title="Eliminar sección">
-                  <mat-icon>delete</mat-icon>
-                </button>
-              </div>
-            </div>
-
-            <div class="seccion-capacity-metrics">
-              <div class="metric-labels">
-                <span class="count-students">{{ seccion.estudiantesCount }} estudiantes</span>
-                <span class="max-students">Cap. {{ seccion.capacidad }}</span>
-              </div>
-
-              <div class="custom-progress-bar">
-                <div class="progress-bar-fill" [style.width.%]="(seccion.estudiantesCount / seccion.capacidad) * 100"></div>
-              </div>
-
-              <div class="percentage-footer">
-                <span>{{ Math.round((seccion.estudiantesCount / seccion.capacidad) * 100) }}% ocupado</span>
-              </div>
-            </div>
-
-          </div>
+    @for (nivel of visibles(); track nivel.id) {
+      <section class="nivel" [attr.aria-labelledby]="'nivel-' + nivel.id">
+        <div class="nivel-header">
+          <h2 [id]="'nivel-' + nivel.id">{{ nivel.nombre }}</h2>
+          <span class="nivel-meta">{{ nivel.grados.length }} {{ nivel.grados.length === 1 ? 'grado' : 'grados' }}</span>
+          @if (puede().crear) {
+            <button class="btn-link" (click)="agregarGrado(nivel.id)"><mat-icon>add</mat-icon> Grado en {{ nivel.nombre }}</button>
+          }
         </div>
 
-        <ng-template #sinSecciones>
-          <div class="sin-secciones">
-            <p>Este grado todavía no tiene secciones.</p>
-            <button class="btn-add-sec-inline" *ngIf="accesoService.puedeCrear('gradosSecciones')" (click)="agregarSeccion(grado)">
-              <mat-icon>add</mat-icon> Agregar sección
-            </button>
-          </div>
-        </ng-template>
+        @if (nivel.faltantes.length && !busqueda()) {
+          <p class="aviso-estructura">
+            <mat-icon>info</mat-icon>
+            Faltan grados para completar {{ nivel.nombre }}: <b>{{ nivel.faltantes.join(', ') }}</b>.
+            La promoción de alumnos al siguiente año los necesita.
+          </p>
+        }
 
-      </mat-expansion-panel>
-    </mat-accordion>
-  </div>
+        @if (nivel.grados.length === 0) {
+          <p class="nivel-vacio">Este nivel todavía no tiene grados.</p>
+        }
+
+        <div class="grados">
+          @for (grado of nivel.grados; track grado.id) {
+            <article class="grado">
+              <div class="grado-header">
+                <div class="grado-titulo">
+                  <h3>{{ grado.nombre }}</h3>
+                  <span class="grado-meta">
+                    {{ grado.secciones.length }} {{ grado.secciones.length === 1 ? 'sección' : 'secciones' }}
+                    @if (grado.capacidad) { · {{ grado.matriculados }}/{{ grado.capacidad }} alumnos }
+                  </span>
+                </div>
+                <div class="acciones">
+                  @if (puede().editar) {
+                    <button class="btn-icono" [attr.aria-label]="'Editar ' + grado.nombre" title="Editar grado" (click)="editarGrado(grado)"><mat-icon>edit</mat-icon></button>
+                  }
+                  @if (puede().eliminar) {
+                    <button class="btn-icono peligro" [attr.aria-label]="'Eliminar ' + grado.nombre" title="Eliminar grado" (click)="eliminarGrado(grado)"><mat-icon>delete</mat-icon></button>
+                  }
+                </div>
+              </div>
+
+              <div class="secciones">
+                @for (s of grado.secciones; track s.id) {
+                  <div class="seccion" [class.alta]="s.ocupacion === 'alta'" [class.llena]="s.ocupacion === 'llena'">
+                    <div class="seccion-top">
+                      <span class="seccion-letra">{{ s.nombre }}</span>
+                      <div class="seccion-info">
+                        @if (s.tutor) {
+                          <span class="tutor" [title]="'Tutor: ' + s.tutor"><mat-icon>person</mat-icon>{{ s.tutor }}</span>
+                        } @else {
+                          <span class="tutor sin-tutor"><mat-icon>person_off</mat-icon>Sin tutor</span>
+                        }
+                        <span class="cupo">{{ s.matriculados }} / {{ s.capacidad }} alumnos</span>
+                      </div>
+                      <div class="acciones">
+                        @if (puede().editar) {
+                          <button class="btn-icono" [attr.aria-label]="'Editar sección ' + grado.nombre + ' ' + s.nombre" title="Editar sección" (click)="editarSeccion(grado, s)"><mat-icon>edit</mat-icon></button>
+                        }
+                        @if (puede().eliminar) {
+                          <button class="btn-icono peligro" [attr.aria-label]="'Eliminar sección ' + grado.nombre + ' ' + s.nombre" title="Eliminar sección" (click)="eliminarSeccion(grado, s)"><mat-icon>delete</mat-icon></button>
+                        }
+                      </div>
+                    </div>
+                    <div class="barra" role="progressbar" [attr.aria-valuenow]="s.porcentaje" aria-valuemin="0" aria-valuemax="100"
+                         [attr.aria-label]="'Ocupación ' + s.porcentaje + '%'">
+                      <div class="barra-relleno" [style.width.%]="s.porcentaje > 100 ? 100 : s.porcentaje"></div>
+                    </div>
+                    <span class="porcentaje">
+                      {{ s.porcentaje }}% ocupado
+                      @if (s.ocupacion === 'llena') { · <b>sin vacantes</b> }
+                    </span>
+                  </div>
+                }
+
+                @if (puede().crear) {
+                  <button class="seccion-nueva" (click)="agregarSeccion(grado)">
+                    <mat-icon>add</mat-icon>
+                    <span>{{ grado.secciones.length ? 'Agregar sección' : 'Crear la primera sección' }}</span>
+                  </button>
+                } @else if (!grado.secciones.length) {
+                  <p class="sin-secciones">Sin secciones.</p>
+                }
+              </div>
+            </article>
+          }
+        </div>
+      </section>
+    }
+
+    @if (cargandoMatriculas()) {
+      <p class="nota-carga" role="status">Contando matriculados…</p>
+    }
+  }
 
 </div>

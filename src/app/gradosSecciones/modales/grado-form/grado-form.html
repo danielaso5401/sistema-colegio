@@ -1,0 +1,57 @@
+<div class="modal-container">
+
+  @if (guardando) {
+    <div class="loading-overlay">
+      <mat-spinner diameter="50"></mat-spinner>
+      <p>Guardando grado...</p>
+    </div>
+  }
+
+  <div class="modal-header">
+    <div>
+      <h2 id="titulo-dialogo">{{ edicion ? 'Editar grado' : 'Nuevo grado' }}</h2>
+      <p>{{ edicion ? 'Cambia el nombre o el nivel del grado.' : 'Registra un grado del colegio.' }}</p>
+    </div>
+    <button class="btn-close" aria-label="Cerrar" (click)="cancelar()">✕</button>
+  </div>
+
+  <div class="form-scroll">
+    <div class="form-grid">
+      <div class="form-group full-width">
+        <label for="f-grado-nivel">Nivel *</label>
+        <select id="f-grado-nivel" [(ngModel)]="grado.id_level" (ngModelChange)="actualizarSugerencias()" [disabled]="cargandoNiveles">
+          <option [ngValue]="null" disabled>{{ cargandoNiveles ? 'Cargando niveles...' : 'Selecciona un nivel' }}</option>
+          @for (nivel of niveles; track nivel.id) {
+            <option [ngValue]="nivel.id">{{ nivel.nombre }}</option>
+          }
+        </select>
+      </div>
+
+      <div class="form-group full-width">
+        <label for="f-grado-nombre">Nombre del grado *</label>
+        <input id="f-grado-nombre" [(ngModel)]="grado.nombre" placeholder="Ej: 1°, 2°, 4 años">
+        @if (sugerencias.length) {
+          <span class="campo-ayuda">Grados que faltan en este nivel:</span>
+          <div class="sugerencias">
+            @for (s of sugerencias; track s) {
+              <button type="button" (click)="usarSugerencia(s)">{{ s }}</button>
+            }
+          </div>
+        }
+      </div>
+    </div>
+
+    @if (errorMensaje) {
+      <p class="error-mensaje" role="alert">{{ errorMensaje }}</p>
+    }
+    <app-estado-formulario [cargando]="cargandoNiveles" [error]="errorNiveles" texto="Cargando niveles..." (reintentar)="cargarNiveles()"></app-estado-formulario>
+  </div>
+
+  <div class="modal-footer">
+    <button class="btn-secondary" [disabled]="guardando" (click)="cancelar()">Cancelar</button>
+    <button class="btn-primary" [disabled]="guardando || !datosListos" (click)="guardar()">
+      {{ edicion ? 'Guardar cambios' : 'Crear grado' }}
+    </button>
+  </div>
+
+</div>

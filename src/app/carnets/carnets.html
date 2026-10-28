@@ -1,0 +1,81 @@
+<div class="view-container">
+
+  <header class="view-header">
+    <h1>Carnets</h1>
+    <p>Elige el grado y la sección: se genera un solo PDF con los carnets de 9 × 6 cm de todos sus alumnos, 8 por hoja A4, listos para recortar.</p>
+  </header>
+
+  <app-estado-grilla [cargando]="cargando()" [error]="error()" texto="Cargando..." (reintentar)="cargarCatalogos()"></app-estado-grilla>
+
+  @if (!cargando() && !error()) {
+    <section class="panel filtros" aria-label="Qué carnets imprimir">
+      <div class="campo">
+        <label for="c-periodo">Período</label>
+        <select id="c-periodo" [ngModel]="idPeriodo()" (ngModelChange)="cambiarPeriodo($event)">
+          @if (!periodos().length) { <option [ngValue]="null">Sin períodos</option> }
+          @for (p of periodos(); track p.id) { <option [ngValue]="p.id">{{ p.nombre }}</option> }
+        </select>
+      </div>
+      <div class="campo">
+        <label for="c-grado">Grado</label>
+        <select id="c-grado" [ngModel]="idGrado()" (ngModelChange)="cambiarGrado($event)">
+          <option [ngValue]="null" disabled>Selecciona un grado</option>
+          @for (g of grados(); track g.id) { <option [ngValue]="g.id">{{ g.etiqueta }}</option> }
+        </select>
+      </div>
+      <div class="campo">
+        <label for="c-seccion">Sección</label>
+        <select id="c-seccion" [ngModel]="idSeccion()" (ngModelChange)="cambiarSeccion($event)" [disabled]="!idGrado()">
+          <option [ngValue]="null">Todas las secciones</option>
+          @for (s of seccionesDelGrado(); track s.id) { <option [ngValue]="s.id">{{ s.nombre }}</option> }
+        </select>
+      </div>
+      <button class="btn-primary" [disabled]="!alumnos().length || generando() || cargandoAlumnos()" (click)="generarPdf()">
+        @if (generando()) {
+          <mat-spinner diameter="18"></mat-spinner> Generando…
+        } @else {
+          <mat-icon>picture_as_pdf</mat-icon> Generar PDF
+        }
+      </button>
+    </section>
+
+    @if (!idGrado()) {
+      <div class="vacio">
+        <mat-icon>badge</mat-icon>
+        <p>Selecciona un grado para ver qué alumnos tendrán carnet.</p>
+      </div>
+    } @else if (cargandoAlumnos()) {
+      <div class="vacio" role="status"><mat-spinner diameter="32"></mat-spinner><p>Buscando alumnos…</p></div>
+    } @else if (!alumnos().length) {
+      <div class="vacio">
+        <mat-icon>person_off</mat-icon>
+        <p>No hay alumnos matriculados en esta selección.</p>
+      </div>
+    } @else {
+      <section class="panel">
+        <p class="resumen" role="status">
+          <b>{{ alumnos().length }}</b> {{ alumnos().length === 1 ? 'carnet' : 'carnets' }}
+          en <b>{{ hojas() }}</b> {{ hojas() === 1 ? 'hoja' : 'hojas' }} A4
+          @if (generando()) { · descargando las fotos, puede tardar unos segundos }
+        </p>
+        <table class="tabla">
+          <thead>
+            <tr><th>#</th><th>Código</th><th>Alumno</th><th>Grado</th><th>Sección</th></tr>
+          </thead>
+          <tbody>
+            @for (a of alumnos(); track a.id_estudiante; let i = $index) {
+              <tr>
+                <td>{{ i + 1 }}</td>
+                <td class="codigo">{{ a.codigo }}</td>
+                <td>{{ a.apellidos }}, {{ a.nombres }}</td>
+                <td>{{ a.grado }}</td>
+                <td>{{ a.seccion }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </section>
+    }
+  }
+
+</div>

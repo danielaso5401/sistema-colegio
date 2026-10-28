@@ -45,14 +45,14 @@
         placeholder="Buscar por nombre o código...">
     </div>
 
-    <select aria-label="Filtrar por nivel" [(ngModel)]="selectedNivel" class="filter-select">
-      <option value="Todos">Todos los niveles</option>
-      <option *ngFor="let nivel of niveles" [value]="nivel">{{ nivel }}</option>
+    <select aria-label="Filtrar por nivel" [ngModel]="selectedNivel" (ngModelChange)="cambiarNivel($event)" class="filter-select">
+      <option [ngValue]="null">Todos los niveles</option>
+      <option *ngFor="let nivel of niveles" [ngValue]="nivel.id">{{ nivel.nombre }}</option>
     </select>
 
     <select aria-label="Filtrar por grado" [(ngModel)]="selectedGrado" class="filter-select">
-      <option value="Todos">Todos los grados</option>
-      <option *ngFor="let grado of grados" [value]="grado">{{ grado }}</option>
+      <option [ngValue]="null">{{ selectedNivel == null ? 'Todos los grados' : 'Todos los grados del nivel' }}</option>
+      <option *ngFor="let grado of grados" [ngValue]="grado.id">{{ grado.etiqueta }}</option>
     </select>
 
     <select aria-label="Filtrar por estado" [(ngModel)]="selectedEstado" class="filter-select">

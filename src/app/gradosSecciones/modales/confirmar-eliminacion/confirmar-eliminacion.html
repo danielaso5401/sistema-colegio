@@ -1,0 +1,32 @@
+<div class="modal-container">
+
+  @if (eliminando) {
+    <div class="loading-overlay">
+      <mat-spinner diameter="50"></mat-spinner>
+      <p>Eliminando...</p>
+    </div>
+  }
+
+  <div class="modal-header">
+    <h2 id="titulo-dialogo">Eliminar {{ data.tipo === 'grado' ? 'grado' : 'sección' }}</h2>
+    <button class="btn-close" aria-label="Cerrar" (click)="cancelar()">✕</button>
+  </div>
+
+  <div class="confirm-body">
+    <div class="confirm-icon"><mat-icon>delete</mat-icon></div>
+    <p>¿Seguro que deseas eliminar {{ etiqueta }} <span class="confirm-nombre">{{ data.nombre }}</span>?</p>
+    <p>Esta acción no se puede deshacer.</p>
+    @if (data.advertencia) {
+      <p class="confirm-advertencia">{{ data.advertencia }}</p>
+    }
+    @if (errorMensaje) {
+      <p class="error-mensaje" role="alert">{{ errorMensaje }}</p>
+    }
+  </div>
+
+  <div class="modal-footer">
+    <button class="btn-secondary" [disabled]="eliminando" (click)="cancelar()">Cancelar</button>
+    <button class="btn-danger" [disabled]="eliminando" (click)="confirmar()">Sí, eliminar</button>
+  </div>
+
+</div>

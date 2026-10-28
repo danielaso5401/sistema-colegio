@@ -1,9 +1,6 @@
-import { ChangeDetectorRef, Component, OnInit, inject } from '@angular/core';
-import { CommonModule } from '@angular/common';
+import { Component, OnInit, computed, inject, signal } from '@angular/core';
+import { FormsModule } from '@angular/forms';
 import { MatIconModule } from '@angular/material/icon';
-import { MatButtonModule } from '@angular/material/button';
-import { MatExpansionModule } from '@angular/material/expansion';
-import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { MatDialog } from '@angular/material/dialog';
 import { forkJoin } from 'rxjs';
 import Swal from 'sweetalert2';
@@ -11,44 +8,58 @@ import Swal from 'sweetalert2';
 import { AcademicoService } from '../../services/academico';
 import { EnrollmentService } from '../../services/enrollment';
 import { ProfesoresService } from '../../services/profesores';
-import { CrearGrado } from '../modales/crear-grado/crear-grado';
-import { EditaGrado } from '../modales/edita-grado/edita-grado';
-import { EliminaGrado } from '../modales/elimina-grado/elimina-grado';
-import { CreaSeccion } from '../modales/crea-seccion/crea-seccion';
-import { EditaSeccion } from '../modales/edita-seccion/edita-seccion';
-import { EliminaSeccion } from '../modales/elimina-seccion/elimina-seccion';
 import { AccesoService } from '../../services/acceso';
+import { CatalogoGrado, CatalogoNivel, CatalogoPeriodo, CatalogoSeccion } from '../../models/academico.model';
 import { EstadoGrilla } from '../../shared/estado-grilla/estado-grilla';
 import { notificarErrorCarga } from '../../shared/notificar-error';
+import { compararGrados, gradosFaltantes, ordenDeNivel } from '../estructura';
+import { GradoForm, GradoFormData } from '../modales/grado-form/grado-form';
+import { SeccionForm, SeccionFormData } from '../modales/seccion-form/seccion-form';
+import { ConfirmarEliminacion, ConfirmarEliminacionData } from '../modales/confirmar-eliminacion/confirmar-eliminacion';
 
-interface Seccion {
+export type Ocupacion = 'libre' | 'alta' | 'llena';
+
+export interface SeccionVista {
   id: number;
   nombre: string;
   capacidad: number;
-  estudiantesCount: number;
+  matriculados: number;
+  porcentaje: number;
+  ocupacion: Ocupacion;
   id_tutor: number | null;
-  tutorNombre: string | null;
+  tutor: string | null;
 }
 
-interface Grado {
+export interface GradoVista {
   id: number;
   nombre: string;
   id_level: number;
-  nivel: string;
-  secciones: Seccion[];
+  secciones: SeccionVista[];
+  matriculados: number;
+  capacidad: number;
+}
+
+export interface NivelVista {
+  id: number;
+  nombre: string;
+  grados: GradoVista[];
+  /** Grados de la estructura escolar que este nivel aún no tiene ("6°"). */
+  faltantes: string[];
+}
+
+const MODAL = { width: '480px', maxWidth: '95vw', disableClose: true };
+
+/** Porcentaje de ocupación y su semáforo: libre < 85 %, alta hasta 99 %, llena desde 100 %. */
+export function ocupacionDe(matriculados: number, capacidad: number): { porcentaje: number; ocupacion: Ocupacion } {
+  const porcentaje = capacidad > 0 ? Math.round((matriculados / capacidad) * 100) : 0;
+  const ocupacion: Ocupacion = porcentaje >= 100 ? 'llena' : porcentaje >= 85 ? 'alta' : 'libre';
+  return { porcentaje, ocupacion };
 }
 
 @Component({
   selector: 'app-grados-secciones',
   standalone: true,
-  imports: [
-    CommonModule,
-    MatIconModule,
-    MatButtonModule,
-    MatExpansionModule,
-    MatProgressBarModule,
-    EstadoGrilla
-  ],
+  imports: [FormsModule, MatIconModule, EstadoGrilla],
   templateUrl: './grados-secciones.html',
   styleUrl: './grados-secciones.css',
 })
@@ -57,196 +68,233 @@ export class GradosSecciones implements OnInit {
   private academicoService = inject(AcademicoService);
   private enrollmentService = inject(EnrollmentService);
   private profesoresService = inject(ProfesoresService);
-  private cdr = inject(ChangeDetectorRef);
   private dialog = inject(MatDialog);
-  accesoService = inject(AccesoService);
+  private accesoService = inject(AccesoService);
 
-  protected readonly Math = Math;
+  // ===== Estado =====
+  readonly cargando = signal(true);
+  readonly error = signal('');
+  readonly cargandoMatriculas = signal(false);
+  /** Permisos del módulo; se actualizan al llegar los del usuario (sin zone.js no hay otro aviso). */
+  readonly puede = signal(this.permisos());
 
-  cargando = true;
-  error = '';
-  grados: Grado[] = [];
+  private readonly niveles = signal<CatalogoNivel[]>([]);
+  private readonly grados = signal<CatalogoGrado[]>([]);
+  private readonly secciones = signal<CatalogoSeccion[]>([]);
+  private readonly tutores = signal(new Map<number, string>());
+  /** Matriculados (estado MATRICULADO) por sección en el período elegido. */
+  private readonly matriculadosPorSeccion = signal(new Map<number, number>());
+
+  readonly periodos = signal<CatalogoPeriodo[]>([]);
+  readonly idPeriodo = signal<number | null>(null);
+
+  // ===== Filtros =====
+  readonly filtroNivel = signal<number | null>(null);
+  readonly busqueda = signal('');
+
+  // ===== Vista =====
+  /** Toda la estructura, agrupada por nivel en el orden escolar. */
+  readonly estructura = computed<NivelVista[]>(() => {
+    const conteo = this.matriculadosPorSeccion();
+    const tutores = this.tutores();
+    const seccionesPorGrado = new Map<number, SeccionVista[]>();
+    for (const s of this.secciones()) {
+      const matriculados = conteo.get(s.id) ?? 0;
+      const lista = seccionesPorGrado.get(s.id_grado) ?? [];
+      lista.push({
+        id: s.id, nombre: s.nombre, capacidad: s.capacidad, matriculados, ...ocupacionDe(matriculados, s.capacidad),
+        id_tutor: s.id_tutor, tutor: s.id_tutor != null ? tutores.get(s.id_tutor) ?? null : null,
+      });
+      seccionesPorGrado.set(s.id_grado, lista);
+    }
+
+    const grados: GradoVista[] = this.grados().map(g => {
+      const secciones = (seccionesPorGrado.get(g.id) ?? []).sort((a, b) => a.nombre.localeCompare(b.nombre, 'es'));
+      return {
+        id: g.id, nombre: g.nombre, id_level: g.id_level, secciones,
+        matriculados: secciones.reduce((t, s) => t + s.matriculados, 0),
+        capacidad: secciones.reduce((t, s) => t + s.capacidad, 0),
+      };
+    });
+
+    return [...this.niveles()]
+      .sort((a, b) => ordenDeNivel(a.nombre) - ordenDeNivel(b.nombre) || a.nombre.localeCompare(b.nombre, 'es'))
+      .map(n => {
+        const delNivel = grados.filter(g => g.id_level === n.id).sort((a, b) => compararGrados(a.nombre, b.nombre));
+        return { id: n.id, nombre: n.nombre, grados: delNivel, faltantes: gradosFaltantes(n.nombre, delNivel.map(g => g.nombre)) };
+      });
+  });
+
+  /** Lo que se muestra: nivel elegido y búsqueda por grado, sección o tutor. */
+  readonly visibles = computed<NivelVista[]>(() => {
+    const nivel = this.filtroNivel();
+    const texto = this.normalizar(this.busqueda());
+    return this.estructura()
+      .filter(n => nivel == null || n.id === nivel)
+      .map(n => {
+        if (!texto) return n;
+        const grados = n.grados
+          .map(g => this.normalizar(g.nombre).includes(texto)
+            ? g
+            : { ...g, secciones: g.secciones.filter(s => this.normalizar(`${g.nombre} ${s.nombre} ${s.tutor ?? ''}`).includes(texto)) })
+          .filter(g => g.secciones.length > 0 || this.normalizar(g.nombre).includes(texto));
+        return { ...n, grados };
+      })
+      .filter(n => !texto || n.grados.length > 0);
+  });
+
+  readonly resumen = computed(() => {
+    const grados = this.estructura().flatMap(n => n.grados);
+    const secciones = grados.flatMap(g => g.secciones);
+    return {
+      grados: grados.length,
+      secciones: secciones.length,
+      matriculados: secciones.reduce((t, s) => t + s.matriculados, 0),
+      capacidad: secciones.reduce((t, s) => t + s.capacidad, 0),
+      sinTutor: secciones.filter(s => s.id_tutor == null).length,
+      llenas: secciones.filter(s => s.ocupacion === 'llena').length,
+    };
+  });
+
+  readonly nombrePeriodo = computed(() => this.periodos().find(p => p.id === this.idPeriodo())?.nombre ?? '');
 
   ngOnInit(): void {
     this.cargarDatos();
-    this.accesoService.cargar().subscribe(() => this.cdr.detectChanges());
+    this.accesoService.cargar().subscribe(() => this.puede.set(this.permisos()));
   }
 
-  // Cuenta los matriculados activos por sección (independiente del período: no hay un
-  // concepto de "período vigente" expuesto por el backend para filtrar por ahí).
-  private contarEstudiantesPorSeccion(respuesta: any): Map<number, number> {
-    const lista = Array.isArray(respuesta) ? respuesta : (Array.isArray(respuesta?.data) ? respuesta.data : []);
-    const mapa = new Map<number, number>();
-
-    lista.forEach((matricula: any) => {
-      const idSeccion = matricula.id_seccion;
-      if (idSeccion == null) return;
-      mapa.set(idSeccion, (mapa.get(idSeccion) ?? 0) + 1);
-    });
-
-    return mapa;
+  private permisos() {
+    const modulo = 'gradosSecciones';
+    return {
+      crear: this.accesoService.puedeCrear(modulo),
+      editar: this.accesoService.puedeEditar(modulo),
+      eliminar: this.accesoService.puedeEliminar(modulo),
+    };
   }
 
   cargarDatos(): void {
-    this.cargando = true;
-    this.error = '';
-
+    this.cargando.set(true);
+    this.error.set('');
     forkJoin({
       niveles: this.academicoService.getNiveles(),
       grados: this.academicoService.getGrados(),
       secciones: this.academicoService.getSecciones(),
-      matriculas: this.enrollmentService.listar({ estado: 'MATRICULADO' }),
-      profesores: this.profesoresService.getProfesores()
+      profesores: this.profesoresService.getProfesores(),
+      periodos: this.academicoService.getPeriodos(),
     }).subscribe({
-      next: ({ niveles, grados, secciones, matriculas, profesores }) => {
-        const nivelPorId = new Map(niveles.map(n => [n.id, n.nombre]));
-        const conteoPorSeccion = this.contarEstudiantesPorSeccion(matriculas);
-        const profesorPorId = new Map(profesores.map(p => [p.id_docente, `${p.nombres} ${p.apellidos}`]));
-
-        this.grados = grados.map(g => ({
-          id: g.id,
-          nombre: g.nombre,
-          id_level: g.id_level,
-          nivel: nivelPorId.get(g.id_level) ?? '—',
-          secciones: secciones
-            .filter(s => s.id_grado === g.id)
-            .map(s => ({
-              id: s.id,
-              nombre: s.nombre,
-              capacidad: s.capacidad,
-              estudiantesCount: conteoPorSeccion.get(s.id) ?? 0,
-              id_tutor: s.id_tutor,
-              tutorNombre: s.id_tutor != null ? (profesorPorId.get(s.id_tutor) ?? null) : null
-            }))
-        }));
-
-        this.cargando = false;
-        this.cdr.detectChanges();
+      next: ({ niveles, grados, secciones, profesores, periodos }) => {
+        this.niveles.set(niveles);
+        this.grados.set(grados);
+        this.secciones.set(secciones);
+        this.tutores.set(new Map(profesores.map(p => [p.id_docente, `${p.nombres} ${p.apellidos}`])));
+        this.periodos.set([...periodos].sort((a, b) => (b.anio ?? 0) - (a.anio ?? 0)));
+        if (this.idPeriodo() == null || !periodos.some(p => p.id === this.idPeriodo())) {
+          this.idPeriodo.set(this.academicoService.periodoActual(periodos)?.id ?? null);
+        }
+        this.cargando.set(false);
+        this.cargarMatriculas();
       },
       error: (err) => {
-        this.cargando = false;
-        this.error = notificarErrorCarga(err, 'No se pudo cargar la estructura académica.');
-        this.cdr.detectChanges();
+        this.cargando.set(false);
+        this.error.set(notificarErrorCarga(err, 'No se pudo cargar la estructura académica.'));
       }
     });
   }
 
-  // Cálculos dinámicos automáticos para los KPIs analíticos superiores
-  get totalGrados(): number {
-    return this.grados.length;
+  /** Solo cuenta las matrículas activas del período elegido (un alumno tiene una por año). */
+  cargarMatriculas(): void {
+    const idPeriodo = this.idPeriodo();
+    if (idPeriodo == null) {
+      this.matriculadosPorSeccion.set(new Map());
+      return;
+    }
+    this.cargandoMatriculas.set(true);
+    this.enrollmentService.listar({ estado: 'MATRICULADO', id_periodo: idPeriodo }).subscribe({
+      next: (respuesta) => {
+        const lista: any[] = Array.isArray(respuesta) ? respuesta : (Array.isArray(respuesta?.data) ? respuesta.data : []);
+        const conteo = new Map<number, number>();
+        for (const m of lista) {
+          if (m.id_seccion != null) conteo.set(m.id_seccion, (conteo.get(m.id_seccion) ?? 0) + 1);
+        }
+        this.matriculadosPorSeccion.set(conteo);
+        this.cargandoMatriculas.set(false);
+      },
+      error: (err) => {
+        this.cargandoMatriculas.set(false);
+        this.matriculadosPorSeccion.set(new Map());
+        notificarErrorCarga(err, 'No se pudieron contar los alumnos matriculados.');
+      }
+    });
   }
 
-  get totalSecciones(): number {
-    return this.grados.reduce((acc, g) => acc + g.secciones.length, 0);
+  cambiarPeriodo(id: number | null): void {
+    this.idPeriodo.set(id);
+    this.cargarMatriculas();
   }
 
-  get totalEstudiantes(): number {
-    return this.grados.reduce((acc, g) =>
-      acc + g.secciones.reduce((sum, s) => sum + s.estudiantesCount, 0), 0
-    );
+  limpiarFiltros(): void {
+    this.filtroNivel.set(null);
+    this.busqueda.set('');
   }
 
-  get promedioPorSeccion(): number {
-    const totalSec = this.totalSecciones;
-    return totalSec ? Math.round(this.totalEstudiantes / totalSec) : 0;
+  totalGradosDe(idNivel: number): number {
+    return this.estructura().find(n => n.id === idNivel)?.grados.length ?? 0;
   }
 
   // ===== Grados =====
 
-  agregarGrado(): void {
-    const dialogRef = this.dialog.open(CrearGrado, {
-      width: '480px',
-      maxWidth: '95vw',
-      disableClose: true
-    });
-
-    dialogRef.afterClosed().subscribe((creado: boolean) => {
-      if (creado) {
-        this.cargarDatos();
-        Swal.fire({ icon: 'success', title: 'Grado creado', timer: 1800, showConfirmButton: false });
-      }
-    });
+  agregarGrado(idNivel: number | null = null): void {
+    const gradosPorNivel: Record<number, string[]> = {};
+    for (const n of this.estructura()) gradosPorNivel[n.id] = n.grados.map(g => g.nombre);
+    this.abrir(GradoForm, { id_level: idNivel, gradosPorNivel } satisfies GradoFormData, 'Grado creado');
   }
 
-  editarGrado(grado: Grado): void {
-    const dialogRef = this.dialog.open(EditaGrado, {
-      width: '480px',
-      maxWidth: '95vw',
-      disableClose: true,
-      data: { id_grado: grado.id, nombre: grado.nombre, id_level: grado.id_level }
-    });
-
-    dialogRef.afterClosed().subscribe((actualizado: boolean) => {
-      if (actualizado) {
-        this.cargarDatos();
-        Swal.fire({ icon: 'success', title: 'Grado actualizado', timer: 1800, showConfirmButton: false });
-      }
-    });
+  editarGrado(grado: GradoVista): void {
+    this.abrir(GradoForm, { id_grado: grado.id, nombre: grado.nombre, id_level: grado.id_level } satisfies GradoFormData, 'Grado actualizado');
   }
 
-  eliminarGrado(grado: Grado): void {
-    const dialogRef = this.dialog.open(EliminaGrado, {
-      width: '440px',
-      maxWidth: '95vw',
-      disableClose: true,
-      data: { id_grado: grado.id, nombre: grado.nombre, totalSecciones: grado.secciones.length }
-    });
-
-    dialogRef.afterClosed().subscribe((eliminado: boolean) => {
-      if (eliminado) {
-        this.cargarDatos();
-        Swal.fire({ icon: 'success', title: 'Grado eliminado', timer: 1800, showConfirmButton: false });
-      }
-    });
+  eliminarGrado(grado: GradoVista): void {
+    const n = grado.secciones.length;
+    this.abrir(ConfirmarEliminacion, {
+      tipo: 'grado', id: grado.id, nombre: grado.nombre,
+      advertencia: n ? `Este grado tiene ${n} ${n === 1 ? 'sección' : 'secciones'}.` : undefined,
+    } satisfies ConfirmarEliminacionData, 'Grado eliminado', '440px');
   }
 
   // ===== Secciones =====
 
-  agregarSeccion(grado: Grado): void {
-    const dialogRef = this.dialog.open(CreaSeccion, {
-      width: '480px',
-      maxWidth: '95vw',
-      disableClose: true,
-      data: { id_grado: grado.id, gradoNombre: grado.nombre }
-    });
+  agregarSeccion(grado: GradoVista): void {
+    this.abrir(SeccionForm, {
+      id_grado: grado.id, gradoNombre: grado.nombre, nombresUsados: grado.secciones.map(s => s.nombre),
+    } satisfies SeccionFormData, 'Sección creada');
+  }
 
-    dialogRef.afterClosed().subscribe((creada: boolean) => {
-      if (creada) {
-        this.cargarDatos();
-        Swal.fire({ icon: 'success', title: 'Sección creada', timer: 1800, showConfirmButton: false });
-      }
+  editarSeccion(grado: GradoVista, seccion: SeccionVista): void {
+    this.abrir(SeccionForm, {
+      id_grado: grado.id, gradoNombre: grado.nombre,
+      nombresUsados: grado.secciones.filter(s => s.id !== seccion.id).map(s => s.nombre),
+      id_seccion: seccion.id, nombre: seccion.nombre, capacidad: seccion.capacidad, id_tutor: seccion.id_tutor,
+      matriculados: seccion.matriculados,
+    } satisfies SeccionFormData, 'Sección actualizada');
+  }
+
+  eliminarSeccion(grado: GradoVista, seccion: SeccionVista): void {
+    const n = seccion.matriculados;
+    this.abrir(ConfirmarEliminacion, {
+      tipo: 'seccion', id: seccion.id, nombre: `${grado.nombre} «${seccion.nombre}»`,
+      advertencia: n ? `Tiene ${n} ${n === 1 ? 'alumno matriculado' : 'alumnos matriculados'} en ${this.nombrePeriodo()}.` : undefined,
+    } satisfies ConfirmarEliminacionData, 'Sección eliminada', '440px');
+  }
+
+  private abrir(componente: any, data: object, exito: string, width = MODAL.width): void {
+    this.dialog.open(componente, { ...MODAL, width, data }).afterClosed().subscribe((ok: boolean) => {
+      if (!ok) return;
+      this.cargarDatos();
+      Swal.fire({ icon: 'success', title: exito, timer: 1600, showConfirmButton: false });
     });
   }
 
-  editarSeccion(grado: Grado, seccion: Seccion): void {
-    const dialogRef = this.dialog.open(EditaSeccion, {
-      width: '480px',
-      maxWidth: '95vw',
-      disableClose: true,
-      data: { id_seccion: seccion.id, nombre: seccion.nombre, capacidad: seccion.capacidad, id_tutor: seccion.id_tutor, gradoNombre: grado.nombre }
-    });
-
-    dialogRef.afterClosed().subscribe((actualizada: boolean) => {
-      if (actualizada) {
-        this.cargarDatos();
-        Swal.fire({ icon: 'success', title: 'Sección actualizada', timer: 1800, showConfirmButton: false });
-      }
-    });
-  }
-
-  eliminarSeccion(grado: Grado, seccion: Seccion): void {
-    const dialogRef = this.dialog.open(EliminaSeccion, {
-      width: '440px',
-      maxWidth: '95vw',
-      disableClose: true,
-      data: { id_seccion: seccion.id, nombre: seccion.nombre, gradoNombre: grado.nombre, totalEstudiantes: seccion.estudiantesCount }
-    });
-
-    dialogRef.afterClosed().subscribe((eliminada: boolean) => {
-      if (eliminada) {
-        this.cargarDatos();
-        Swal.fire({ icon: 'success', title: 'Sección eliminada', timer: 1800, showConfirmButton: false });
-      }
-    });
+  private normalizar(texto: string): string {
+    return (texto ?? '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim();
   }
 }
