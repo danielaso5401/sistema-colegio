@@ -4,8 +4,9 @@ import { FormsModule } from '@angular/forms';
 import { MatIconModule } from '@angular/material/icon';
 import { MatDialog, MatDialogModule } from '@angular/material/dialog';
 import { catchError, forkJoin, of } from 'rxjs';
+import Swal from 'sweetalert2';
 import { CrearEstudiante } from '../modales/crear-estudiante/crear-estudiante';
-import { EliminarEstudiante } from '../modales/eliminar-estudiante/eliminar-estudiante';
+import { EliminarEstudiante, EliminarEstudianteData, ResultadoEliminacion } from '../modales/eliminar-estudiante/eliminar-estudiante';
 import { EditarEstudiante } from '../modales/editar-estudiante/editar-estudiante';
 import { VerEstudiante } from '../modales/ver-estudiante/ver-estudiante';
 import { QrEstudiante } from '../modales/qr-estudiante/qr-estudiante';
@@ -19,6 +20,9 @@ import { Paginador } from '../../shared/paginador/paginador';
 import { EstadoGrilla } from '../../shared/estado-grilla/estado-grilla';
 import { notificarErrorCarga } from '../../shared/notificar-error';
 import { Hermano, nombreHermano, ubicacionHermano } from '../../models/hermano.model';
+import { CatalogoGrado, CatalogoNivel } from '../../models/academico.model';
+import { OpcionGrado, opcionesDeGrado } from '../grados-por-nivel';
+import { ordenDeNivel } from '../../gradosSecciones/estructura';
 interface Estudiante {
   id: number;
   codigo: string;
@@ -27,6 +31,8 @@ interface Estudiante {
   grado: string;
   seccion: string;
   nivel: string;
+  idGrado: number | null;
+  idNivel: number | null;
   estado: 'Activo' | 'Inactivo';
   contacto: string;
   foto: string;
@@ -54,16 +60,19 @@ export class ListaEstudiantes implements OnInit {
 
   // Filtros vinculados mediante ngModel
   searchQuery: string = '';
-  selectedGrado: string = 'Todos';
-  selectedNivel: string = 'Todos';
+  /** Filtros por id: el nombre del grado se repite entre niveles («1°» de Primaria y de Secundaria). */
+  selectedGrado: number | null = null;
+  selectedNivel: number | null = null;
   selectedEstado: string = 'Todos';
   /** Filtro: todos o solo los que tienen hermanos en el colegio. */
   soloConHermanos = false;
   /** Hermanos de cada alumno (comparten apoderado o DNI de apoderado). */
   hermanosDe = new Map<number, Hermano[]>();
 
-  grados: string[] = [];
-  niveles: string[] = [];
+  /** Opciones del filtro de grado: solo las del nivel elegido (se recalcula al cambiar de nivel). */
+  grados: OpcionGrado[] = [];
+  niveles: CatalogoNivel[] = [];
+  private gradosCatalogo: CatalogoGrado[] = [];
   estados: string[] = ['Activo', 'Inactivo'];
 
   // Datos de los alumnos reflejados en tu tabla
@@ -97,14 +106,25 @@ export class ListaEstudiantes implements OnInit {
       const matchQuery = estudiante.nombre.toLowerCase().includes(this.searchQuery.toLowerCase()) ||
                          estudiante.codigo.toLowerCase().includes(this.searchQuery.toLowerCase());
       
-      const matchGrado = this.selectedGrado === 'Todos' || estudiante.grado === this.selectedGrado;
-      const matchNivel = this.selectedNivel === 'Todos' || estudiante.nivel === this.selectedNivel;
+      const matchGrado = this.selectedGrado == null || estudiante.idGrado === this.selectedGrado;
+      const matchNivel = this.selectedNivel == null || estudiante.idNivel === this.selectedNivel;
       const matchEstado = this.selectedEstado === 'Todos' || estudiante.estado === this.selectedEstado;
       if (this.soloConHermanos && !this.hermanosDe.has(estudiante.id)) return false;
 
       return matchQuery && matchGrado && matchNivel && matchEstado;
     });
   }
+  /** Al cambiar de nivel solo quedan sus grados; si el grado elegido era de otro nivel, se limpia. */
+  cambiarNivel(idNivel: number | null): void {
+    this.selectedNivel = idNivel;
+    this.actualizarOpcionesDeGrado();
+    if (this.selectedGrado != null && !this.grados.some(g => g.id === this.selectedGrado)) this.selectedGrado = null;
+  }
+
+  private actualizarOpcionesDeGrado(): void {
+    this.grados = opcionesDeGrado(this.gradosCatalogo, this.niveles, this.selectedNivel);
+  }
+
   agregarEstudiante(): void {
     const dialogRef = this.dialog.open(CrearEstudiante, {
       width: '1400px',
@@ -123,8 +143,9 @@ export class ListaEstudiantes implements OnInit {
 
         // Limpiamos los filtros
         this.searchQuery = '';
-        this.selectedGrado = 'Todos';
-        this.selectedNivel = 'Todos';
+        this.selectedGrado = null;
+        this.selectedNivel = null;
+        this.actualizarOpcionesDeGrado();
         this.selectedEstado = 'Todos';
       }
     });
@@ -184,19 +205,25 @@ export class ListaEstudiantes implements OnInit {
   }
 
   eliminarEstudiante(estudiante: Estudiante): void {
-  const dialogRef = this.dialog.open(EliminarEstudiante, {
-    width: '420px',
-    data: estudiante
-  });
+    const dialogRef = this.dialog.open(EliminarEstudiante, {
+      width: '460px',
+      maxWidth: '95vw',
+      disableClose: true,
+      data: { id: estudiante.id, nombre: estudiante.nombre, codigo: estudiante.codigo } satisfies EliminarEstudianteData
+    });
 
-  dialogRef.afterClosed().subscribe((confirmado: boolean) => {
-    if (confirmado) {
-      // Removemos al alumno de la lista rompiendo referencia para actualizar al instante
-      this.estudiantes = this.estudiantes.filter(e => e.codigo !== estudiante.codigo);
-      console.log('Registro eliminado correctamente.');
-      this.cdr.detectChanges(); 
-    }
-  });
+    dialogRef.afterClosed().subscribe((resultado: ResultadoEliminacion | null) => {
+      if (!resultado) return;
+      // Se recarga la lista real: con historial el alumno se dio de baja (y sus matrículas se retiraron).
+      this.obtenerEstudiantes();
+      Swal.fire({
+        icon: 'success',
+        title: 'Estudiante eliminado',
+        text: resultado.modo === 'BAJA' ? resultado.mensaje : undefined,
+        timer: resultado.modo === 'BAJA' ? undefined : 1800,
+        showConfirmButton: resultado.modo === 'BAJA'
+      });
+    });
   }
   obtenerEstudiantes(): void {
     this.cargando = true;
@@ -213,15 +240,12 @@ export class ListaEstudiantes implements OnInit {
       next: ({ estudiantesRaw, grados, niveles, hermanos }) => {
         this.hermanosDe = new Map(Object.entries(hermanos ?? {}).map(([id, lista]) => [Number(id), lista]));
 
-        this.grados = grados.map(g => g.nombre);
-        this.niveles = niveles.map(n => n.nombre);
+        this.gradosCatalogo = grados;
+        this.niveles = [...niveles].sort((a, b) => ordenDeNivel(a.nombre) - ordenDeNivel(b.nombre));
+        this.actualizarOpcionesDeGrado();
 
-        // Un grado trae su id_level (FK); con eso resolvemos a qué nivel pertenece cada grado por nombre
-        const nivelPorGrado = new Map<string, string>();
-        grados.forEach(g => {
-          const nivel = niveles.find(n => n.id === g.id_level);
-          if (nivel) nivelPorGrado.set(g.nombre, nivel.nombre);
-        });
+        // Nivel de cada alumno por el id de su grado (por nombre se confundía «1°» de Primaria con el de Secundaria).
+        const nivelDeGrado = new Map(grados.map(g => [g.id, niveles.find(n => n.id === g.id_level)]));
 
         this.estudiantes = (estudiantesRaw ?? []).map((item: any) => ({
           id: item.id ?? item.id_estudiante,
@@ -230,7 +254,9 @@ export class ListaEstudiantes implements OnInit {
           email: item.email,
           grado: item.grado,
           seccion: item.seccion,
-          nivel: nivelPorGrado.get(item.grado) ?? '—',
+          idGrado: item.id_grado ?? null,
+          idNivel: nivelDeGrado.get(item.id_grado)?.id ?? null,
+          nivel: nivelDeGrado.get(item.id_grado)?.nombre ?? '—',
           estado: item.estado === 'ACTIVO' ? 'Activo' : 'Inactivo',
           contacto: item.telefono,
           foto: item.photo_url

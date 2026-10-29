@@ -15,6 +15,7 @@ import { EnrollmentService, avisoCobrosGenerados } from '../../../services/enrol
 import { CatalogoGrado, CatalogoNivel, CatalogoPeriodo, CatalogoSeccion } from '../../../models/academico.model';
 import { EstadoMatricula, MatriculaPayload } from '../../../models/enrollment.model';
 import { mensajeErrorHttp, notificarErrorCarga } from '../../../shared/notificar-error';
+import { OpcionGrado, opcionesDeGrado } from '../../grados-por-nivel';
 import { EstadoFormulario } from '../../../shared/estado-formulario/estado-formulario';
 
 interface Apoderado {
@@ -58,7 +59,9 @@ export class CrearEstudiante implements OnInit {
   periodos: CatalogoPeriodo[] = [];
   private gradosRaw: CatalogoGrado[] = [];
   private seccionesRaw: CatalogoSeccion[] = [];
-  gradosDisponibles: CatalogoGrado[] = [];
+  gradosDisponibles: OpcionGrado[] = [];
+  /** Grado elegido por su id (el nombre se repite entre niveles). */
+  idGrado: number | null = null;
   seccionesDisponibles: CatalogoSeccion[] = [];
 
   estados: string[] = ['Activo', 'Inactivo'];
@@ -151,6 +154,7 @@ export class CrearEstudiante implements OnInit {
         this.periodos = periodos;
         this.gradosRaw = grados;
         this.seccionesRaw = secciones;
+        this.actualizarGradosDisponibles();
         // El select de período trabaja con el nombre (ver [value]="periodo.nombre" en el html).
         if (!this.nuevoEstudiante.periodo) {
           this.nuevoEstudiante.periodo = this.academicoService.periodoActual(periodos)?.nombre ?? '';
@@ -166,28 +170,38 @@ export class CrearEstudiante implements OnInit {
     });
   }
 
-  // Grado depende del Nivel elegido (por su id_level real, no por texto)
+  // El nivel acota los grados: si el grado elegido no es de ese nivel, se limpia.
   onNivelSeleccionado(): void {
-    this.nuevoEstudiante.grado = '';
+    const nivel = this.niveles.find(n => n.nombre === this.nuevoEstudiante.nivel);
+    const grado = this.gradosRaw.find(g => g.id === this.idGrado);
+    if (grado && grado.id_level !== nivel?.id) this.limpiarGrado();
+    this.actualizarGradosDisponibles();
+    this.actualizarSeccionesDisponibles();
+  }
+
+  // El grado se puede elegir sin nivel: el nivel se completa solo con el del grado.
+  onGradoSeleccionado(): void {
+    const grado = this.gradosRaw.find(g => g.id === this.idGrado);
+    this.nuevoEstudiante.grado = grado?.nombre ?? '';
+    this.nuevoEstudiante.nivel = this.niveles.find(n => n.id === grado?.id_level)?.nombre ?? this.nuevoEstudiante.nivel;
     this.nuevoEstudiante.seccion = '';
     this.actualizarGradosDisponibles();
     this.actualizarSeccionesDisponibles();
   }
 
-  // Sección depende del Grado elegido (por su id_grado real, no por texto)
-  onGradoSeleccionado(): void {
+  private limpiarGrado(): void {
+    this.idGrado = null;
+    this.nuevoEstudiante.grado = '';
     this.nuevoEstudiante.seccion = '';
-    this.actualizarSeccionesDisponibles();
   }
 
   private actualizarGradosDisponibles(): void {
     const nivel = this.niveles.find(n => n.nombre === this.nuevoEstudiante.nivel);
-    this.gradosDisponibles = nivel ? this.gradosRaw.filter(g => g.id_level === nivel.id) : [];
+    this.gradosDisponibles = opcionesDeGrado(this.gradosRaw, this.niveles, nivel?.id ?? null);
   }
 
   private actualizarSeccionesDisponibles(): void {
-    const grado = this.gradosDisponibles.find(g => g.nombre === this.nuevoEstudiante.grado);
-    this.seccionesDisponibles = grado ? this.seccionesRaw.filter(s => s.id_grado === grado.id) : [];
+    this.seccionesDisponibles = this.idGrado != null ? this.seccionesRaw.filter(s => s.id_grado === this.idGrado) : [];
   }
 
   // Para mostrar un aviso en la pestaña "Datos del Estudiante" si falta algo ahí
@@ -471,7 +485,7 @@ export class CrearEstudiante implements OnInit {
   private construirMatriculaPayload(idEstudiante: number | null): MatriculaPayload | null {
     if (!idEstudiante) return null;
 
-    const grado = this.gradosDisponibles.find(g => g.nombre === this.nuevoEstudiante.grado);
+    const grado = this.gradosRaw.find(g => g.id === this.idGrado);
     const seccion = this.seccionesDisponibles.find(s => s.nombre === this.nuevoEstudiante.seccion);
     const periodo = this.periodos.find(p => p.nombre === this.nuevoEstudiante.periodo);
 

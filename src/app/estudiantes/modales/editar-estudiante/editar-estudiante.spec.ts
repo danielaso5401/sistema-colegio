@@ -63,10 +63,9 @@ describe('EditarEstudiante: matrícula del período', () => {
 
   it('sin matrícula en el período, la registra', () => {
     const c = crear([]);
-    Object.assign(c.estudianteEditado, { nivel: 'Primaria', grado: '2°', seccion: 'A' });
-    c.onNivelSeleccionado();
-    c.estudianteEditado.grado = '2°';
+    c.idGrado = 12;
     c.onGradoSeleccionado();
+    expect(c.estudianteEditado.nivel).toBe('Primaria'); // el nivel se completa solo con el del grado
     c.estudianteEditado.seccion = 'A';
     (c as any).procesarMatriculaYCerrar();
     expect(enrollment.crear).toHaveBeenCalledWith(expect.objectContaining({ id_estudiante: 5, id_grado: 12, id_seccion: 22, id_periodo: 1, estado: 'MATRICULADO' }));

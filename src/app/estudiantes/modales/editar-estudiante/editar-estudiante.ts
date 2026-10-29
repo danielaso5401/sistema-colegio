@@ -15,6 +15,7 @@ import { EnrollmentService, avisoCobrosGenerados } from '../../../services/enrol
 import { CatalogoGrado, CatalogoNivel, CatalogoPeriodo, CatalogoSeccion } from '../../../models/academico.model';
 import { ESTADOS_DE_SALIDA, EstadoMatricula, Matricula, MatriculaEdicionPayload, MatriculaPayload } from '../../../models/enrollment.model';
 import { mensajeErrorHttp, notificarErrorCarga } from '../../../shared/notificar-error';
+import { OpcionGrado, opcionesDeGrado } from '../../grados-por-nivel';
 import { EstadoFormulario } from '../../../shared/estado-formulario/estado-formulario';
 
 interface Apoderado {
@@ -64,7 +65,9 @@ export class EditarEstudiante implements OnInit {
   periodos: CatalogoPeriodo[] = [];
   private gradosRaw: CatalogoGrado[] = [];
   private seccionesRaw: CatalogoSeccion[] = [];
-  gradosDisponibles: CatalogoGrado[] = [];
+  gradosDisponibles: OpcionGrado[] = [];
+  /** Grado elegido por su id (el nombre se repite entre niveles). */
+  idGrado: number | null = null;
   seccionesDisponibles: CatalogoSeccion[] = [];
   /** Matrículas que ya tiene el alumno: la del período elegido se edita en vez de crear otra. */
   private matriculas: Matricula[] = [];
@@ -191,9 +194,12 @@ export class EditarEstudiante implements OnInit {
 
         // El alumno ya tenía un grado asignado: se resuelve a qué nivel pertenece para
         // dejar la cascada Nivel -> Grado -> Sección pre-armada tal como estaba.
-        if (!this.estudianteEditado.nivel && this.estudianteEditado.grado) {
-          const gradoActual = this.gradosRaw.find(g => g.nombre === this.estudianteEditado.grado);
+        if (this.estudianteEditado.grado) {
+          // Por nombre y nivel: "1°" existe en Primaria y en Secundaria.
+          const nivelDado = this.niveles.find(n => n.nombre === this.estudianteEditado.nivel);
+          const gradoActual = this.gradosRaw.find(g => g.nombre === this.estudianteEditado.grado && (!nivelDado || g.id_level === nivelDado.id));
           const nivelActual = gradoActual ? this.niveles.find(n => n.id === gradoActual.id_level) : undefined;
+          this.idGrado = gradoActual?.id ?? null;
           if (nivelActual) this.estudianteEditado.nivel = nivelActual.nombre;
         }
 
@@ -264,26 +270,36 @@ export class EditarEstudiante implements OnInit {
     }
   }
 
+  // El nivel acota los grados: si el grado elegido no es de ese nivel, se limpia.
   onNivelSeleccionado(): void {
-    this.estudianteEditado.grado = '';
+    const nivel = this.niveles.find(n => n.nombre === this.estudianteEditado.nivel);
+    const grado = this.gradosRaw.find(g => g.id === this.idGrado);
+    if (grado && grado.id_level !== nivel?.id) {
+      this.idGrado = null;
+      this.estudianteEditado.grado = '';
+      this.estudianteEditado.seccion = '';
+    }
+    this.actualizarGradosDisponibles();
+    this.actualizarSeccionesDisponibles();
+  }
+
+  // El grado se puede elegir sin nivel: el nivel se completa solo con el del grado.
+  onGradoSeleccionado(): void {
+    const grado = this.gradosRaw.find(g => g.id === this.idGrado);
+    this.estudianteEditado.grado = grado?.nombre ?? '';
+    this.estudianteEditado.nivel = this.niveles.find(n => n.id === grado?.id_level)?.nombre ?? this.estudianteEditado.nivel;
     this.estudianteEditado.seccion = '';
     this.actualizarGradosDisponibles();
     this.actualizarSeccionesDisponibles();
   }
 
-  onGradoSeleccionado(): void {
-    this.estudianteEditado.seccion = '';
-    this.actualizarSeccionesDisponibles();
-  }
-
   private actualizarGradosDisponibles(): void {
     const nivel = this.niveles.find(n => n.nombre === this.estudianteEditado.nivel);
-    this.gradosDisponibles = nivel ? this.gradosRaw.filter(g => g.id_level === nivel.id) : [];
+    this.gradosDisponibles = opcionesDeGrado(this.gradosRaw, this.niveles, nivel?.id ?? null);
   }
 
   private actualizarSeccionesDisponibles(): void {
-    const grado = this.gradosDisponibles.find(g => g.nombre === this.estudianteEditado.grado);
-    this.seccionesDisponibles = grado ? this.seccionesRaw.filter(s => s.id_grado === grado.id) : [];
+    this.seccionesDisponibles = this.idGrado != null ? this.seccionesRaw.filter(s => s.id_grado === this.idGrado) : [];
   }
 
   get datosEstudianteInvalidos(): boolean {
@@ -553,6 +569,7 @@ export class EditarEstudiante implements OnInit {
     if (nivel && grado && seccion) {
       this.estudianteEditado.nivel = nivel.nombre;
       this.estudianteEditado.grado = grado.nombre;
+      this.idGrado = grado.id;
       this.estudianteEditado.seccion = seccion.nombre;
     }
     this.estudianteEditado.estadoMatricula = m.estado;
@@ -620,7 +637,7 @@ export class EditarEstudiante implements OnInit {
   private construirMatriculaPayload(): MatriculaPayload | null {
     if (!this.estudianteEditado.id) return null;
 
-    const grado = this.gradosDisponibles.find(g => g.nombre === this.estudianteEditado.grado);
+    const grado = this.gradosRaw.find(g => g.id === this.idGrado);
     const seccion = this.seccionesDisponibles.find(s => s.nombre === this.estudianteEditado.seccion);
     const periodo = this.periodos.find(p => p.nombre === this.estudianteEditado.periodo);
 

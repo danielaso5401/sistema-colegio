@@ -21,6 +21,7 @@ import { ListaSolicitudes } from './solicitudes/lista-solicitudes/lista-solicitu
 import { ListaHorarios } from './horarios/lista-horarios/lista-horarios';
 import { ListaMensajes } from './mensajes/lista-mensajes/lista-mensajes';
 import { ListaReportes } from './reportes/lista-reportes/lista-reportes';
+import { Carnets } from './carnets/carnets';
 import { ListaConfiguracion } from './configuracion/lista-configuracion/lista-configuracion';
 
 export const routes: Routes = [
@@ -51,6 +52,7 @@ export const routes: Routes = [
       { path: 'solicitudes', component: ListaSolicitudes, title: 'Solicitudes', canActivate: [moduloGuard], data: { modulo: 'solicitudes' } },
       { path: 'horarios', component: ListaHorarios, title: 'Horarios', canActivate: [moduloGuard], data: { modulo: 'horarios' } },
       { path: 'mensajes', component: ListaMensajes, title: 'Mensajes', canActivate: [moduloGuard], data: { modulo: 'mensajes' } },
+      { path: 'carnets', component: Carnets, title: 'Carnets', canActivate: [moduloGuard], data: { modulo: 'carnets' } },
       { path: 'reportes', component: ListaReportes, title: 'Reportes', canActivate: [moduloGuard], data: { modulo: 'reportes' } },
       { path: 'configuracion', component: ListaConfiguracion, title: 'Configuración', canActivate: [moduloGuard], data: { modulo: 'configuracion' } },
       { path: 'usuarios', component: Usuarios, title: 'Usuarios', canActivate: [moduloGuard], data: { modulo: 'usuarios' } }  // Asegúrate de importar UsuariosComponent al inicio del archivo

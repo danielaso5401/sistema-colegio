@@ -3,13 +3,22 @@
     <div class="icon-alert-wrapper">
       <mat-icon>delete_forever</mat-icon>
     </div>
-    <h2 id="titulo-dialogo">¿Eliminar Registro Académico?</h2>
+    <h2 id="titulo-dialogo">¿Eliminar estudiante?</h2>
     <p class="alert-description">
-      Estás a punto de eliminar permanentemente al estudiante <strong>{{ data.nombre }}</strong> con código <code>{{ data.codigo }}</code>. Esta acción no se puede deshacer.
+      Vas a eliminar a <strong>{{ data.nombre }}</strong> (código <code>{{ data.codigo }}</code>).
     </p>
+    <p class="alert-description detalle">
+      Si tiene matrículas, pagos, asistencias o notas, se conservan para los reportes y la contabilidad:
+      sus matrículas activas pasan a <b>Retirado</b> y se anulan sus cobros pendientes.
+      En ambos casos deja de aparecer en el sistema.
+    </p>
+    <p class="error-mensaje" role="alert" *ngIf="errorMensaje">{{ errorMensaje }}</p>
   </div>
   <div class="modal-footer flex-center">
-    <button class="btn-secondary" (click)="cancelar()">No, Cancelar</button>
-    <button class="btn-danger" (click)="confirmar()">Sí, Eliminar de todas formas</button>
+    <button class="btn-secondary" [disabled]="eliminando" (click)="cancelar()">No, cancelar</button>
+    <button class="btn-danger" [disabled]="eliminando" (click)="confirmar()">
+      <mat-spinner *ngIf="eliminando" diameter="16"></mat-spinner>
+      {{ eliminando ? 'Eliminando…' : 'Sí, eliminar' }}
+    </button>
   </div>
 </div>

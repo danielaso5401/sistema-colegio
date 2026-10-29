@@ -1,0 +1,58 @@
+<div class="modal-container">
+
+  @if (guardando) {
+    <div class="loading-overlay">
+      <mat-spinner diameter="50"></mat-spinner>
+      <p>Guardando sección...</p>
+    </div>
+  }
+
+  <div class="modal-header">
+    <div>
+      <h2 id="titulo-dialogo">{{ edicion ? 'Editar sección' : 'Nueva sección' }}</h2>
+      <p>{{ data.gradoNombre }}</p>
+    </div>
+    <button class="btn-close" aria-label="Cerrar" (click)="cancelar()">✕</button>
+  </div>
+
+  <div class="form-scroll">
+    <div class="form-grid">
+      <div class="form-group">
+        <label for="f-seccion-nombre">Sección *</label>
+        <input id="f-seccion-nombre" [(ngModel)]="seccion.nombre" maxlength="10" placeholder="Ej: A, B, C">
+      </div>
+
+      <div class="form-group">
+        <label for="f-seccion-capacidad">Capacidad (alumnos) *</label>
+        <input id="f-seccion-capacidad" type="number" min="1" [(ngModel)]="seccion.capacidad">
+        @if (data.matriculados) {
+          <span class="campo-ayuda">Matriculados ahora: {{ data.matriculados }}</span>
+        }
+      </div>
+
+      <div class="form-group full-width">
+        <label for="f-seccion-tutor">Tutor</label>
+        <select id="f-seccion-tutor" [(ngModel)]="seccion.id_tutor" [disabled]="cargandoProfesores">
+          <option [ngValue]="null">{{ cargandoProfesores ? 'Cargando profesores...' : 'Sin tutor asignado' }}</option>
+          @for (p of profesores; track p.id_docente) {
+            <option [ngValue]="p.id_docente">{{ p.apellidos }}, {{ p.nombres }}</option>
+          }
+        </select>
+        <span class="campo-ayuda">El tutor toma la asistencia de la sección desde la app.</span>
+      </div>
+    </div>
+
+    @if (errorMensaje) {
+      <p class="error-mensaje" role="alert">{{ errorMensaje }}</p>
+    }
+    <app-estado-formulario [cargando]="cargandoProfesores" [error]="errorProfesores" texto="Cargando profesores..." (reintentar)="cargarProfesores()"></app-estado-formulario>
+  </div>
+
+  <div class="modal-footer">
+    <button class="btn-secondary" [disabled]="guardando" (click)="cancelar()">Cancelar</button>
+    <button class="btn-primary" [disabled]="guardando || !datosListos" (click)="guardar()">
+      {{ edicion ? 'Guardar cambios' : 'Crear sección' }}
+    </button>
+  </div>
+
+</div>

@@ -19,6 +19,7 @@ export const MENU_ITEMS: ItemMenu[] = [
   { id: 'asistencia', label: 'Asistencia', icon: 'fact_check', route: '/app/asistencia', descripcion: 'Registro diario de asistencia' },
   { id: 'notas', label: 'Notas', icon: 'grade', route: '/app/notas', descripcion: 'Registro y consulta de notas' },
   { id: 'pagos', label: 'Pagos', icon: 'payments', route: '/app/pagos', descripcion: 'Pensiones y cobros' },
+  { id: 'carnets', label: 'Carnets', icon: 'badge', route: '/app/carnets', descripcion: 'Imprimir carnets por grado y sección' },
   { id: 'reportes', label: 'Reportes', icon: 'bar_chart', route: '/app/reportes', descripcion: 'Reportes y exportación a Excel' },
   { id: 'mensajes', label: 'Mensajes', icon: 'mail', route: '/app/mensajes', descripcion: 'Correos a apoderados' },
   { id: 'configuracion', label: 'Configuración', icon: 'settings', route: '/app/configuracion', descripcion: 'Institución y parámetros' },
