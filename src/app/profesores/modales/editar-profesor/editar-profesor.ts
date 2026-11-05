@@ -13,6 +13,7 @@ import { AsignacionPayload, CrearProfesorPayload, Profesor } from '../../../mode
 import { mensajeErrorHttp, notificarErrorCarga } from '../../../shared/notificar-error';
 import { EstadoFormulario } from '../../../shared/estado-formulario/estado-formulario';
 
+import { errorDeDni, errorDeFechaNacimiento, limitesFechaNacimiento, limpiarDni } from '../../validar-docente';
 @Component({
   selector: 'app-editar-profesor',
   standalone: true,
@@ -193,9 +194,25 @@ export class EditarProfesor implements OnInit {
     });
   }
 
+  /** Rango del selector de fecha de nacimiento (18 a 100 años). */
+  readonly limitesFecha = limitesFechaNacimiento();
+
   private validarFormulario(): boolean {
     if (!this.teacher.nombres || !this.teacher.apellidos || !this.teacher.dni || !this.teacher.email) {
       this.errorMensaje = 'Completa los campos obligatorios: nombres, apellidos, DNI y email.';
+      return false;
+    }
+
+    const errorDni = errorDeDni(this.teacher.dni);
+    if (errorDni) {
+      this.errorMensaje = errorDni;
+      return false;
+    }
+    this.teacher.dni = limpiarDni(this.teacher.dni);
+
+    const errorFecha = errorDeFechaNacimiento(this.teacher.fecha_nacimiento);
+    if (errorFecha) {
+      this.errorMensaje = errorFecha;
       return false;
     }
 

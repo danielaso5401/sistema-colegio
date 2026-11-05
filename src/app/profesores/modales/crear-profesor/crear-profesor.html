@@ -26,12 +26,13 @@
 
       <div class="form-group">
         <label for="f-crear-profesor-3">DNI *</label>
-        <input id="f-crear-profesor-3" [(ngModel)]="teacher.dni" placeholder="Ej: 56479824" />
+        <input id="f-crear-profesor-3" [(ngModel)]="teacher.dni" placeholder="Ej: 56479824" maxlength="8" inputmode="numeric" autocomplete="off" aria-describedby="ayuda-dni-crear-profesor" />
+        <small id="ayuda-dni-crear-profesor" class="ayuda-dni">8 dígitos</small>
       </div>
 
       <div class="form-group">
         <label for="f-crear-profesor-4">Fecha de Nacimiento</label>
-        <input id="f-crear-profesor-4" type="date" [(ngModel)]="teacher.fecha_nacimiento" />
+        <input id="f-crear-profesor-4" type="date" [(ngModel)]="teacher.fecha_nacimiento" [min]="limitesFecha.min" [max]="limitesFecha.max" />
       </div>
 
       <div class="form-group">

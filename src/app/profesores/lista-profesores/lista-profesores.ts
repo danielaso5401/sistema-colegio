@@ -7,11 +7,15 @@ import { CommonModule } from '@angular/common';
 import { VerProfesor } from '../modales/ver-profesor/ver-profesor';
 import { EliminarProfesor } from '../modales/eliminar-profesor/eliminar-profesor';
 import Swal from 'sweetalert2';
-import { firstValueFrom } from 'rxjs';
+import { catchError, firstValueFrom, forkJoin, of } from 'rxjs';
 import { MatDialog } from '@angular/material/dialog';
 import { CrearProfesor } from '../modales/crear-profesor/crear-profesor';
 import { EditarProfesor } from '../modales/editar-profesor/editar-profesor';
 import { AccesoService } from '../../services/acceso';
+import { AcademicoService } from '../../services/academico';
+import { CatalogoGrado, CatalogoNivel } from '../../models/academico.model';
+import { OpcionGrado, opcionesDeGrado } from '../../estudiantes/grados-por-nivel';
+import { ordenDeNivel } from '../../gradosSecciones/estructura';
 
 import { Paginacion } from '../../shared/paginacion';
 import { Paginador } from '../../shared/paginador/paginador';
@@ -33,14 +37,20 @@ export class ListaProfesores implements OnInit {
   error = '';
 
   asignaciones: AsignacionProfesor[] = [];
-  asignacionesFiltradas: AsignacionProfesor[] = [];
 
   mostrarModalVerProfesor = false;
   profesorSeleccionado: Profesor | null = null;
 
-  busqueda = '';
-  filtroNivel = '';
+  /** Filtros: nivel y grado por id (el nombre del grado se repite entre niveles) y estado. Un
+   * profesor coincide si tiene alguna asignación en ese nivel o grado. */
+  filtroNivel: number | null = null;
+  filtroGrado: number | null = null;
   filtroEstado = '';
+  niveles: CatalogoNivel[] = [];
+  grados: OpcionGrado[] = [];
+  private gradosCatalogo: CatalogoGrado[] = [];
+  private nivelesDe = new Map<number, Set<number>>();
+  private gradosDe = new Map<number, Set<number>>();
   totalDocentes = 0;
 
   constructor(
@@ -48,22 +58,35 @@ export class ListaProfesores implements OnInit {
     private cdr: ChangeDetectorRef,
     private dialog: MatDialog,
     public accesoService: AccesoService,
+    private academicoService: AcademicoService,
   ) {}
 
   ngOnInit(): void {
     this.cargarProfesores();
-    // this.cargarAsignaciones();
     this.accesoService.cargar().subscribe(() => this.cdr.detectChanges());
   }
 
+  /** Profesores con sus asignaciones (para filtrar por nivel y grado) y el catálogo de niveles y grados.
+   * Si fallan las asignaciones o el catálogo, la lista se muestra igual (solo sin esos filtros). */
   cargarProfesores(): void {
     this.cargando = true;
     this.error = '';
-    this.profesoresService.getProfesores().subscribe({
-      next: (data) => {
-        this.profesores = data;
-        this.profesoresFiltrados = data;
-        this.totalDocentes = data.length;
+    forkJoin({
+      profesores: this.profesoresService.getProfesores(),
+      asignaciones: this.profesoresService.getProfesoresAsignaciones().pipe(catchError(() => of([] as AsignacionProfesor[]))),
+      niveles: this.academicoService.getNiveles().pipe(catchError(() => of([] as CatalogoNivel[]))),
+      grados: this.academicoService.getGrados().pipe(catchError(() => of([] as CatalogoGrado[]))),
+    }).subscribe({
+      next: ({ profesores, asignaciones, niveles, grados }) => {
+        this.profesores = profesores;
+        this.totalDocentes = profesores.length;
+        this.asignaciones = asignaciones ?? [];
+        this.nivelesDe = this.agrupar(this.asignaciones, a => a.id_level);
+        this.gradosDe = this.agrupar(this.asignaciones, a => a.id_grado);
+        this.niveles = [...niveles].sort((a, b) => ordenDeNivel(a.nombre) - ordenDeNivel(b.nombre));
+        this.gradosCatalogo = grados;
+        this.actualizarOpcionesDeGrado();
+        this.aplicarFiltrosProfesores();
         this.cargando = false;
         this.cdr.detectChanges();
       },
@@ -75,15 +98,25 @@ export class ListaProfesores implements OnInit {
     });
   }
 
-  cargarAsignaciones(): void {
-    this.profesoresService.getProfesoresAsignaciones().subscribe({
-      next: (data) => {
-        this.asignaciones = data;
-        this.asignacionesFiltradas = data;
-        this.cdr.detectChanges();
-      },
-      error: (err) => notificarErrorCarga(err, 'No se pudieron cargar las asignaciones.'),
-    });
+  private agrupar(asignaciones: AsignacionProfesor[], clave: (a: AsignacionProfesor) => number): Map<number, Set<number>> {
+    const mapa = new Map<number, Set<number>>();
+    for (const a of asignaciones) {
+      if (!mapa.has(a.id_docente)) mapa.set(a.id_docente, new Set());
+      mapa.get(a.id_docente)!.add(clave(a));
+    }
+    return mapa;
+  }
+
+  /** Al cambiar de nivel solo quedan sus grados; si el grado elegido era de otro nivel, se limpia. */
+  cambiarNivel(idNivel: number | null): void {
+    this.filtroNivel = idNivel;
+    this.actualizarOpcionesDeGrado();
+    if (this.filtroGrado != null && !this.grados.some(g => g.id === this.filtroGrado)) this.filtroGrado = null;
+    this.aplicarFiltrosProfesores();
+  }
+
+  private actualizarOpcionesDeGrado(): void {
+    this.grados = opcionesDeGrado(this.gradosCatalogo, this.niveles, this.filtroNivel);
   }
 
   get totalAsignaciones(): number {
@@ -98,31 +131,12 @@ export class ListaProfesores implements OnInit {
     return this.profesoresFiltrados.filter((p) => p.status === 'INACTIVO').length;
   }
 
-  get niveles(): string[] {
-    return [...new Set(this.asignaciones.map((a) => a.nivel))];
-  }
-
-  aplicarFiltrosAsignaciones(): void {
-    this.asignacionesFiltradas = this.asignaciones.filter((a) => {
-      const texto = this.busqueda.toLowerCase();
-      const coincideBusqueda =
-        a.docente?.toLowerCase().includes(texto) || a.curso.toLowerCase().includes(texto);
-
-      const coincideNivel = this.filtroNivel ? a.nivel === this.filtroNivel : true;
-      const coincideEstado = this.filtroEstado ? a.status === this.filtroEstado : true;
-
-      return coincideBusqueda && coincideNivel && coincideEstado;
-    });
-  }
   aplicarFiltrosProfesores(): void {
-    const texto = this.busqueda.toLowerCase();
     this.profesoresFiltrados = this.profesores.filter((p) => {
-      const coincideBusqueda =
-        p.nombres.toLowerCase().includes(texto) ||
-        p.apellidos.toLowerCase().includes(texto) ||
-        (p.especialidad && p.especialidad.toLowerCase().includes(texto));
-      const coincideEstado = this.filtroEstado ? p.status === this.filtroEstado : true;
-      return coincideBusqueda && coincideEstado;
+      if (this.filtroEstado && p.status !== this.filtroEstado) return false;
+      if (this.filtroNivel != null && !this.nivelesDe.get(p.id_docente)?.has(this.filtroNivel)) return false;
+      if (this.filtroGrado != null && !this.gradosDe.get(p.id_docente)?.has(this.filtroGrado)) return false;
+      return true;
     });
   }
 
@@ -232,9 +246,6 @@ export class ListaProfesores implements OnInit {
     this.profesoresService.eliminarAsignacion(asignacion.id_asignacion).subscribe({
       next: () => {
         this.asignaciones = this.asignaciones.filter(
-          (a) => a.id_asignacion !== asignacion.id_asignacion,
-        );
-        this.asignacionesFiltradas = this.asignacionesFiltradas.filter(
           (a) => a.id_asignacion !== asignacion.id_asignacion,
         );
         this.cdr.detectChanges();

@@ -12,6 +12,23 @@ import { errorBaseDatos, mensajeErrorHttp, tituloErrorBaseDatos } from '../../sh
 /** Si el servidor no responde en este tiempo se deja de esperar y se ofrece reintentar. */
 const TIEMPO_MAXIMO_LOGIN_MS = 20000;
 
+/** Duración de la animación de salida al ingresar (ver .login-card.login-saliendo en login.css). */
+export const SALIDA_MS = 450;
+
+/** Útiles escolares que flotan en el fondo: posición horizontal, tamaño, duración y retraso
+ * fijos (no aleatorios) para que la animación sea igual cada vez y no cambie en cada render. */
+export const UTILES_FLOTANTES = [
+  { icono: 'menu_book', izquierda: 6, tamano: 44, duracion: 19, retraso: 0 },
+  { icono: 'school', izquierda: 16, tamano: 56, duracion: 23, retraso: 6 },
+  { icono: 'edit', izquierda: 27, tamano: 34, duracion: 17, retraso: 11 },
+  { icono: 'calculate', izquierda: 38, tamano: 40, duracion: 21, retraso: 3 },
+  { icono: 'science', izquierda: 61, tamano: 46, duracion: 20, retraso: 8 },
+  { icono: 'auto_stories', izquierda: 72, tamano: 38, duracion: 24, retraso: 1 },
+  { icono: 'straighten', izquierda: 83, tamano: 42, duracion: 18, retraso: 13 },
+  { icono: 'emoji_objects', izquierda: 92, tamano: 36, duracion: 22, retraso: 5 },
+  { icono: 'public', izquierda: 50, tamano: 30, duracion: 26, retraso: 15 },
+];
+
 @Component({
   selector: 'app-login',
   standalone: true,
@@ -26,6 +43,11 @@ export class Login implements OnInit {
   password = '';
   mostrarPassword = false;
   cargando = false;
+  /** Sacude la tarjeta cuando las credenciales no son válidas. */
+  error = false;
+  /** Animación de salida antes de abrir el sistema. */
+  saliendo = false;
+  readonly utiles = UTILES_FLOTANTES;
 
   // La app no usa zone.js: sin esto, al fallar el login la vista no se enteraba de que
   // `cargando` volvió a false y el botón se quedaba en "Ingresando..." para siempre.
@@ -55,6 +77,7 @@ export class Login implements OnInit {
         title: 'Completa tus datos',
         text: 'Ingresa usuario y contraseña para continuar.'
       });
+      this.sacudir();
       return;
     }
 
@@ -67,25 +90,48 @@ export class Login implements OnInit {
 
     this.auth.login(request).pipe(timeout(TIEMPO_MAXIMO_LOGIN_MS)).subscribe({
       next: () => {
-        this.router.navigate(['/app'])
-          .then((navego) => {
-            // Si navegó, este componente ya se destruyó: no hay nada que actualizar.
-            if (navego) return;
-            this.cambiarCargando(false);
-            this.notificarError('No se pudo abrir el sistema', 'Intenta ingresar nuevamente.', true);
-          })
-          .catch((err) => {
-            // P. ej. no se pudo descargar el módulo de la app (conexión caída a mitad de camino).
-            console.error('Error al navegar después del login', err);
-            this.cambiarCargando(false);
-            this.notificarError('No se pudo abrir el sistema', 'Verifica tu conexión e intenta nuevamente.', true);
-          });
+        this.saliendo = true;
+        this.cdr.detectChanges();
+        setTimeout(() => this.abrirSistema(), this.sinMovimiento() ? 0 : SALIDA_MS);
       },
       error: (err) => {
         this.cambiarCargando(false);
         this.manejarError(err);
       }
     });
+  }
+
+  /** Abre el sistema; si la navegación falla, la tarjeta vuelve y se ofrece reintentar. */
+  private abrirSistema(): void {
+    this.router.navigate(['/app'])
+      .then((navego) => {
+        // Si navegó, este componente ya se destruyó: no hay nada que actualizar.
+        if (navego) return;
+        this.saliendo = false;
+        this.cambiarCargando(false);
+        this.notificarError('No se pudo abrir el sistema', 'Intenta ingresar nuevamente.', true);
+      })
+      .catch((err) => {
+        // P. ej. no se pudo descargar el módulo de la app (conexión caída a mitad de camino).
+        console.error('Error al navegar después del login', err);
+        this.saliendo = false;
+        this.cambiarCargando(false);
+        this.notificarError('No se pudo abrir el sistema', 'Verifica tu conexión e intenta nuevamente.', true);
+      });
+  }
+
+  /** Reinicia la animación de "sacudida" aunque se repita el error. */
+  private sacudir(): void {
+    this.error = false;
+    this.cdr.detectChanges();
+    requestAnimationFrame(() => {
+      this.error = true;
+      this.cdr.detectChanges();
+    });
+  }
+
+  private sinMovimiento(): boolean {
+    return typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
   }
 
   private cambiarCargando(valor: boolean): void {
@@ -117,7 +163,7 @@ export class Login implements OnInit {
     // 400 / 401 / 403: credenciales incorrectas, usuario inactivo, etc. Reintentar con los mismos
     // datos no sirve: se limpia la contraseña para que la vuelva a escribir.
     this.password = '';
-    this.cdr.detectChanges();
+    this.sacudir();
     this.notificarError('No se pudo iniciar sesión', mensajeErrorHttp(err, 'Usuario o contraseña incorrectos.'), false);
   }
 

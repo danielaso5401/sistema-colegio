@@ -3,18 +3,40 @@
 =====================================================*/
 
 .login-wrapper {
+  position: relative;
   min-height: 100vh;
   padding: 16px 0;
   box-sizing: border-box;
   display: flex;
   justify-content: center;
   align-items: center;
-  background: linear-gradient(135deg,#3a73ed,#2563eb);
+  overflow: hidden;
+  background: linear-gradient(135deg, #1e40af, #2563eb, #3a73ed, #259feb, #2563eb);
+  background-size: 300% 300%;
+  animation: login-degradado 18s ease infinite;
+}
+
+.login-escena {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+/* La entrada va en un contenedor aparte: así el temblor y la salida de la tarjeta no la repiten. */
+.login-card-entrada {
+  width: 100%;
+  display: flex;
+  justify-content: center;
+  animation: login-entrada .7s cubic-bezier(.2,.8,.2,1) both;
 }
 
 .login-card{
   width:420px;
   max-width:90%;
+  box-sizing:border-box;
 
   background:#fff;
   border-radius:20px;
@@ -294,6 +316,171 @@
 }
 
 /*=====================================================
+=                  ANIMACIÓN
+=====================================================*/
+
+/* --- Fondo: manchas de luz que respiran y útiles escolares que suben flotando --- */
+.login-fondo {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.login-mancha {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(60px);
+  opacity: .45;
+  animation: login-respirar 12s ease-in-out infinite;
+}
+
+.login-mancha-1 { width: 420px; height: 420px; background: #60a5fa; top: -120px; left: -100px; }
+.login-mancha-2 { width: 360px; height: 360px; background: #a5b4fc; bottom: -140px; right: -80px; animation-delay: -4s; }
+.login-mancha-3 { width: 260px; height: 260px; background: #67e8f9; top: 40%; left: 55%; animation-delay: -8s; opacity: .3; }
+
+.login-util {
+  position: absolute;
+  bottom: -80px;
+  color: rgba(255, 255, 255, .16);
+  animation: login-flotar linear infinite;
+}
+
+/* --- Marca EduSistem sobre la tarjeta --- */
+.login-marca {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 22px;
+  color: #fff;
+  animation: login-bajar .6s cubic-bezier(.2,.8,.2,1) both;
+}
+
+.login-marca-icono {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 46px;
+  height: 46px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, .18);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .3);
+  backdrop-filter: blur(6px);
+}
+
+.login-marca-icono mat-icon {
+  font-size: 28px;
+  width: 28px;
+  height: 28px;
+  animation: login-birrete 1.2s cubic-bezier(.3,1.4,.5,1) .3s both;
+}
+
+.login-marca-texto {
+  font-size: 28px;
+  font-weight: 800;
+  letter-spacing: -.02em;
+  text-shadow: 0 2px 12px rgba(15, 23, 42, .25);
+}
+
+/* --- Entrada escalonada del contenido de la tarjeta --- */
+.login-paso {
+  animation: login-subir .55s cubic-bezier(.2,.8,.2,1) both;
+  animation-delay: calc(.25s + var(--paso, 0) * .08s);
+}
+
+/* --- Datos incorrectos: la tarjeta tiembla --- */
+.login-card.login-error {
+  animation: login-sacudir .45s cubic-bezier(.36,.07,.19,.97) both;
+}
+
+/* --- Ingreso correcto: la tarjeta se va antes de abrir el sistema --- */
+.login-card.login-saliendo {
+  animation: login-salida .45s cubic-bezier(.4,0,.2,1) forwards;
+}
+
+.login-btn:not(:disabled)::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(120deg, transparent 30%, rgba(255,255,255,.35) 50%, transparent 70%);
+  transform: translateX(-100%);
+  animation: login-brillo 4s ease-in-out 1.4s infinite;
+}
+
+.login-btn { position: relative; overflow: hidden; }
+
+@keyframes login-degradado {
+  0%, 100% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+}
+
+@keyframes login-respirar {
+  0%, 100% { transform: translate(0, 0) scale(1); }
+  50% { transform: translate(30px, -20px) scale(1.12); }
+}
+
+@keyframes login-flotar {
+  0% { transform: translateY(0) rotate(0deg); opacity: 0; }
+  10% { opacity: 1; }
+  90% { opacity: 1; }
+  100% { transform: translateY(-115vh) rotate(260deg); opacity: 0; }
+}
+
+@keyframes login-entrada {
+  from { opacity: 0; transform: translateY(40px) scale(.96); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes login-bajar {
+  from { opacity: 0; transform: translateY(-24px); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes login-subir {
+  from { opacity: 0; transform: translateY(14px); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes login-birrete {
+  0% { transform: translateY(0) rotate(0); }
+  45% { transform: translateY(-14px) rotate(-18deg); }
+  100% { transform: translateY(0) rotate(0); }
+}
+
+@keyframes login-sacudir {
+  10%, 90% { transform: translateX(-2px); }
+  20%, 80% { transform: translateX(4px); }
+  30%, 50%, 70% { transform: translateX(-8px); }
+  40%, 60% { transform: translateX(8px); }
+}
+
+@keyframes login-salida {
+  to { opacity: 0; transform: translateY(-30px) scale(.94); }
+}
+
+@keyframes login-brillo {
+  0%, 60% { transform: translateX(-100%); }
+  100% { transform: translateX(100%); }
+}
+
+/* Si el sistema pide menos movimiento, todo queda quieto (WCAG 2.3.3). */
+@media (prefers-reduced-motion: reduce) {
+  .login-wrapper,
+  .login-mancha,
+  .login-util,
+  .login-marca,
+  .login-marca-icono mat-icon,
+  .login-card,
+  .login-card-entrada,
+  .login-paso,
+  .login-btn::after {
+    animation: none !important;
+  }
+
+  .login-util { display: none; }
+}
+
+/*=====================================================
 =                  RESPONSIVE
 =====================================================*/
 
@@ -309,6 +496,18 @@
 .logo{
 
     width:140px;
+
+}
+
+.login-marca-texto{
+
+    font-size:24px;
+
+}
+
+.login-util{
+
+    opacity:.6;
 
 }
 

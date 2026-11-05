@@ -103,17 +103,6 @@
   align-items: center;
 }
 
-.search-input-wrapper { flex: 1; }
-
-.search-input-wrapper input {
-  width: 100%;
-  padding: 10px 12px;
-  border: 1px solid #cbd5e1;
-  border-radius: 8px;
-  font-size: 14px;
-  box-sizing: border-box;
-}
-
 .filter-select {
   padding: 10px 16px;
   border: 1px solid #cbd5e1;
@@ -121,7 +110,7 @@
   background-color: white;
   font-size: 14px;
   color: #334155;
-  min-width: 160px;
+  min-width: 180px;
   cursor: pointer;
 }
 
@@ -237,10 +226,6 @@
     flex-wrap: wrap;
     gap: 10px;
     padding: 12px;
-  }
-
-  .search-input-wrapper {
-    flex: 1 1 100%;
   }
 
   .filter-select {

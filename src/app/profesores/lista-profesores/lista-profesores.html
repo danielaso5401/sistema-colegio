@@ -43,23 +43,20 @@
   </div>
 
   <div class="filter-bar">
-    <div class="search-input-wrapper">
-      <input aria-label="Buscar profesor, curso, grado"
-        type="text"
-        [(ngModel)]="busqueda"
-        (ngModelChange)="aplicarFiltrosProfesores()"
-        placeholder="Buscar profesor, curso, grado...">
-    </div>
+    <select aria-label="Filtrar por nivel" [ngModel]="filtroNivel" (ngModelChange)="cambiarNivel($event)" class="filter-select">
+      <option [ngValue]="null">Todos los niveles</option>
+      <option *ngFor="let nivel of niveles" [ngValue]="nivel.id">{{ nivel.nombre }}</option>
+    </select>
 
-    <select aria-label="Filtrar por nivel" [(ngModel)]="filtroNivel" (ngModelChange)="aplicarFiltrosProfesores()" class="filter-select">
-      <option value="">Todos</option>
-      <option *ngFor="let nivel of niveles" [value]="nivel">{{ nivel }}</option>
+    <select aria-label="Filtrar por grado" [(ngModel)]="filtroGrado" (ngModelChange)="aplicarFiltrosProfesores()" class="filter-select">
+      <option [ngValue]="null">{{ filtroNivel == null ? 'Todos los grados' : 'Todos los grados del nivel' }}</option>
+      <option *ngFor="let grado of grados" [ngValue]="grado.id">{{ grado.etiqueta }}</option>
     </select>
 
     <select aria-label="Filtrar por estado" [(ngModel)]="filtroEstado" (ngModelChange)="aplicarFiltrosProfesores()" class="filter-select">
-      <option value="">Todos</option>
-      <option value="ACTIVO">ACTIVO</option>
-      <option value="INACTIVO">INACTIVO</option>
+      <option value="">Todos los estados</option>
+      <option value="ACTIVO">Activos</option>
+      <option value="INACTIVO">Inactivos</option>
     </select>
   </div>
 

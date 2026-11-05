@@ -1,47 +1,71 @@
 <div class="login-wrapper">
 
-  <div class="login-card">
+  <!-- Fondo animado: manchas de luz y útiles escolares que flotan (decorativo) -->
+  <div class="login-fondo" aria-hidden="true">
+    <span class="login-mancha login-mancha-1"></span>
+    <span class="login-mancha login-mancha-2"></span>
+    <span class="login-mancha login-mancha-3"></span>
+    <mat-icon *ngFor="let u of utiles" class="login-util"
+              [style.left.%]="u.izquierda" [style.font-size.px]="u.tamano"
+              [style.width.px]="u.tamano" [style.height.px]="u.tamano"
+              [style.animation-duration.s]="u.duracion" [style.animation-delay.s]="-u.retraso">{{ u.icono }}</mat-icon>
+  </div>
 
-    <!-- Logo -->
-    <img src="assets/images/logo_colegio.png" class="logo" alt="Logo Colegio">
+  <div class="login-escena">
 
-    <h2>Iniciar sesión</h2>
+    <!-- Marca -->
+    <div class="login-marca">
+      <span class="login-marca-icono"><mat-icon>school</mat-icon></span>
+      <span class="login-marca-texto">EduSistem</span>
+    </div>
 
-    <form class="login-form" (ngSubmit)="login()">
+    <div class="login-card-entrada">
+    <div class="login-card" [class.login-error]="error" [class.login-saliendo]="saliendo"
+         (animationend)="$event.animationName === 'login-sacudir' && (error = false)">
 
-      <!-- Usuario -->
-      <div class="input-container">
-        <mat-icon class="input-icon">person</mat-icon>
-        <input aria-label="Usuario" [(ngModel)]="username" name="username" type="text" placeholder="Usuario"
-               [disabled]="cargando" autocomplete="username">
-      </div>
+      <!-- Logo -->
+      <img src="assets/images/logo_colegio.png" class="logo login-paso" style="--paso: 1" alt="Logo Colegio">
 
-      <!-- Contraseña -->
-      <div class="input-container password-container">
-        <mat-icon class="input-icon">lock</mat-icon>
-        <input aria-label="Contraseña" [(ngModel)]="password" name="password" [type]="mostrarPassword ? 'text' : 'password'"
-               placeholder="Contraseña" [disabled]="cargando" autocomplete="current-password">
+      <h2 class="login-paso" style="--paso: 2">Iniciar sesión</h2>
 
-        <button type="button" class="btn-show-password" [disabled]="cargando"
-                (click)="mostrarPassword = !mostrarPassword" [attr.aria-label]="mostrarPassword ? 'Ocultar contraseña' : 'Mostrar contraseña'" [attr.aria-pressed]="mostrarPassword">
-          <mat-icon>{{ mostrarPassword ? 'visibility_off' : 'visibility' }}</mat-icon>
+      <form class="login-form" (ngSubmit)="login()">
+
+        <!-- Usuario -->
+        <div class="input-container login-paso" style="--paso: 3">
+          <mat-icon class="input-icon">person</mat-icon>
+          <input aria-label="Usuario" [(ngModel)]="username" name="username" type="text" placeholder="Usuario"
+                 [disabled]="cargando" autocomplete="username">
+        </div>
+
+        <!-- Contraseña -->
+        <div class="input-container password-container login-paso" style="--paso: 4">
+          <mat-icon class="input-icon">lock</mat-icon>
+          <input aria-label="Contraseña" [(ngModel)]="password" name="password" [type]="mostrarPassword ? 'text' : 'password'"
+                 placeholder="Contraseña" [disabled]="cargando" autocomplete="current-password">
+
+          <button type="button" class="btn-show-password" [disabled]="cargando"
+                  (click)="mostrarPassword = !mostrarPassword" [attr.aria-label]="mostrarPassword ? 'Ocultar contraseña' : 'Mostrar contraseña'" [attr.aria-pressed]="mostrarPassword">
+            <mat-icon>{{ mostrarPassword ? 'visibility_off' : 'visibility' }}</mat-icon>
+          </button>
+        </div>
+
+        <!-- Recuperar contraseña -->
+        <div class="forgot-container login-paso" style="--paso: 5">
+          <button type="button" class="link-olvide" [disabled]="cargando" (click)="irRecuperar()">
+            ¿Olvidaste tu contraseña?
+          </button>
+        </div>
+
+        <!-- Botón Login -->
+        <button type="submit" class="login-btn login-paso" style="--paso: 6" [disabled]="cargando" [class.login-btn-cargando]="cargando">
+          <mat-spinner *ngIf="cargando" diameter="20" class="login-spinner"></mat-spinner>
+          <span>{{ saliendo ? '¡Bienvenido!' : (cargando ? 'Ingresando...' : 'Ingresar') }}</span>
         </button>
-      </div>
 
-      <!-- Recuperar contraseña -->
-      <div class="forgot-container">
-        <button type="button" class="link-olvide" [disabled]="cargando" (click)="irRecuperar()">
-          ¿Olvidaste tu contraseña?
-        </button>
-      </div>
+      </form>
 
-      <!-- Botón Login -->
-      <button type="submit" class="login-btn" [disabled]="cargando" [class.login-btn-cargando]="cargando">
-        <mat-spinner *ngIf="cargando" diameter="20" class="login-spinner"></mat-spinner>
-        <span>{{ cargando ? 'Ingresando...' : 'Ingresar' }}</span>
-      </button>
-
-    </form>
+    </div>
+    </div>
 
   </div>
 
